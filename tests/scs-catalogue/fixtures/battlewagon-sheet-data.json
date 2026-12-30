@@ -1,0 +1,82 @@
+{
+  "id": "raider-battlewagon-v3-2e-sf",
+  "name": "Raider Battlewagon",
+  "class": "capital",
+  "source": {
+    "publication": "Raider Battlewagon SCS",
+    "revision": "Version 3: 2E/SF",
+    "page": 1,
+    "archiveMember": "raider battlewagon v3.pdf",
+    "sha256": "5aff058121a4d6ab365db7cc42fcb48f9ae65d2adbd94c283b632df31f8c0749"
+  },
+  "serviceYear": 2242,
+  "combatPoints": 540,
+  "rammingFactor": 260,
+  "jumpDelay": 24,
+  "initiativeBonus": 0,
+  "extraPower": 0,
+  "engineEfficiency": {
+    "power": 3,
+    "thrust": 1
+  },
+  "accelerationCost": 3,
+  "pivotCost": [
+    3,
+    3
+  ],
+  "rollCost": [
+    1,
+    1
+  ],
+  "turnCost": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+  ],
+  "turnDelay": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+  ],
+  "turnCostRatio": {
+    "numerator": 4,
+    "denominator": 3
+  },
+  "turnDelayRatio": {
+    "numerator": 4,
+    "denominator": 3
+  },
+  "defence": {
+    "forward": 14,
+    "aft": 14,
+    "port": 16,
+    "starboard": 16
+  },
+  "sensorStrength": 6,
+  "systems": [
+    {
+      "id": "sensors",
+      "kind": "sensor",
+      "sensorStrength": 6,
+      "iconValue": 6
+    }
+  ]
+}

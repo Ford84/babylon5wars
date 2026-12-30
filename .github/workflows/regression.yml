@@ -28,6 +28,20 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: SCS catalogue and ship sheet data tests
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^(scripts/scs-catalogue/|assets/scs-catalogue/|tests/scs-catalogue/|tests/ship-(sheet|placement)-data|docs/scs-)'; then
+            python3 -S scripts/scs-catalogue/build-sheet-template.py --check
+            python3 -S -m unittest discover -s tests/scs-catalogue
+            node --test tests/ship-sheet-data.test.mjs tests/ship-placement-data.test.mjs
+            python3 -S scripts/scs-catalogue/compose.py compose assets/scs-catalogue/templates/examples/ship-sheet-data.json "$RUNNER_TEMP/ship-sheet.svg"
+            python3 -S scripts/scs-catalogue/compose.py validate-sheet "$RUNNER_TEMP/ship-sheet.svg"
+            python3 -S scripts/scs-catalogue/compose.py compose assets/scs-catalogue/templates/examples/automatic-placement-source.json "$RUNNER_TEMP/placement.svg"
+            python3 -S scripts/scs-catalogue/compose.py validate-sheet "$RUNNER_TEMP/placement.svg"
+          fi
       - name: Focused change and dependency validation
         if: needs.scope.outputs.mode == 'fast'
         env:

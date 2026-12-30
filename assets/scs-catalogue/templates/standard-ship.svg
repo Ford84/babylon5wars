@@ -75,6 +75,32 @@
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="9.492" font-family="City" font-weight="500" id="scscan1404"><tspan y="-583.8047" x="108.4452 113.39053 117.73787 121.29737 125.84404 129.99205 132.56438 135.1367 141.46787">Target #4</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="9.492" font-family="City" font-weight="500" id="scscan1405"><tspan y="-573.961" x="108.4452 113.39053 117.73787 121.29737 125.84404 129.99205 132.56438 135.1367 141.46787">Target #5</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="9.492" font-family="City" font-weight="500" id="scscan1406"><tspan y="-564.1173" x="108.4452 113.39053 117.73787 121.29737 125.84404 129.99205 132.56438 135.1367 141.46787">Target #6</tspan></text>
+<path transform="matrix(1,0,0,-1,0,793)" d="M197.5077 620.367V629.8592H162.703V620.367H197.5077Z" fill="#ffffff" id="scscan1407" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M197.5077 620.367V629.8592H162.703V620.367H197.5077Z" id="scscan1408" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 610.8748V620.367H146.8827V610.8748H172.1952Z" fill="#ffffff" id="scscan1409" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 610.8748V620.367H146.8827V610.8748H172.1952Z" id="scscan1410" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 610.8748V620.367H197.5077V610.8748H172.1952Z" fill="#ffffff" id="scscan1411" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 610.8748V620.367H197.5077V610.8748H172.1952Z" id="scscan1412" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 601.3827V610.8748H146.8827V601.3827H172.1952Z" fill="#ffffff" id="scscan1413" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 601.3827V610.8748H146.8827V601.3827H172.1952Z" id="scscan1414" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 601.3827V610.8748H197.5077V601.3827H172.1952Z" fill="#ffffff" id="scscan1415" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 601.3827V610.8748H197.5077V601.3827H172.1952Z" id="scscan1416" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 591.8905V601.3827H146.8827V591.8905H172.1952Z" fill="#ffffff" id="scscan1417" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 591.8905V601.3827H146.8827V591.8905H172.1952Z" id="scscan1418" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 591.8905V601.3827H197.5077V591.8905H172.1952Z" fill="#ffffff" id="scscan1419" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 591.8905V601.3827H197.5077V591.8905H172.1952Z" id="scscan1420" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 582.3983V591.8905H146.8827V582.3983H172.1952Z" fill="#ffffff" id="scscan1421" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 582.3983V591.8905H146.8827V582.3983H172.1952Z" id="scscan1422" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 582.3983V591.8905H197.5077V582.3983H172.1952Z" fill="#ffffff" id="scscan1423" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 582.3983V591.8905H197.5077V582.3983H172.1952Z" id="scscan1424" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 572.906V582.3983H146.8827V572.906H172.1952Z" fill="#ffffff" id="scscan1425" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 572.906V582.3983H146.8827V572.906H172.1952Z" id="scscan1426" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 572.906V582.3983H197.5077V572.906H172.1952Z" fill="#ffffff" id="scscan1427" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 572.906V582.3983H197.5077V572.906H172.1952Z" id="scscan1428" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 563.414V572.906H146.8827V563.414H172.1952Z" fill="#ffffff" id="scscan1429" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 563.414V572.906H146.8827V563.414H172.1952Z" id="scscan1430" />
+<path transform="matrix(1,0,0,-1,0,793)" d="M172.1952 563.414V572.906H197.5077V563.414H172.1952Z" fill="#ffffff" id="scscan1431" />
+<path transform="matrix(1,0,0,-1,0,793)" stroke-width=".9375" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M172.1952 563.414V572.906H197.5077V563.414H172.1952Z" id="scscan1432" />
 <path transform="matrix(1,0,0,-1,0,793)" d="M101.25 15.75V205.873H15.75V15.75H101.25Z" fill="#ffffff" id="scscan1490" />
 <path transform="matrix(1,0,0,-1,0,793)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M101.25 15.75V205.873H15.75V15.75H101.25Z" id="scscan1491" />
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="10.125" font-family="City" font-weight="500" id="scscan1580"><tspan y="-196.873" x="18 20.743876 25.806376 31.294127 37.622255 40.366128 46.269 51.54413 56.60663 62.09438 67.58213 73.910259 76.65413 81.92925 84.67313 90.16087">ICON RECOGNITION</tspan></text>

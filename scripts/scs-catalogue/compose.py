@@ -34,6 +34,91 @@ def hit_charts_module():
     return module
 
 @lru_cache(maxsize=1)
+def placement_layout_module():
+    spec=importlib.util.spec_from_file_location("scs_placement_layout",pathlib.Path(__file__).with_name("placement-layout.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=512)
+def source_placement(hull,system):
+    import subprocess
+    script=pathlib.Path(__file__).with_name("export-placement-data.mjs")
+    result=subprocess.run(["node",str(script),hull,system],cwd=ROOT,text=True,capture_output=True)
+    if result.returncode: raise ValueError("Cannot read source placement: "+result.stderr.strip())
+    return json.loads(result.stdout)
+
+def placement_evidence(entry,section,arc_id,rotation,mount_info):
+    if rotation is not None: rotation=placement_layout_module().num(rotation,"arc rotation",-540,540)
+    if mount_info:
+        if arc_id is not None and arc_id!=mount_info["arcId"]:
+            raise ValueError("Placement arc differs from mount arc")
+        if rotation is not None and abs(rotation-mount_info["arcRotation"])>1e-7:
+            raise ValueError("Placement rotation differs from mount rotation")
+        arc_id=mount_info["arcId"];rotation=mount_info["arcRotation"]
+    if (section is None or arc_id is None) and entry.get("hull") and entry.get("system"):
+        source=source_placement(entry["hull"],entry["system"])
+        if section is None: section=source.get("section")
+        if arc_id is None and source.get("arc"):
+            a=source["arc"];start=a.get("start");end=a.get("end");coverage=a.get("coverageDegrees")
+            matches=[e["id"] for e in catalogue().values() if e.get("kind")=="weapon-arc"
+                     and start is not None and end is not None
+                     and e.get("start",0)%360==start%360 and e.get("end",0)%360==end%360
+                     and e.get("coverageDegrees")==coverage]
+            if len(matches)==1: arc_id=matches[0]
+    if section not in placement_layout_module().SECTIONS:
+        raise ValueError("A forward, port, starboard, aft or primary section is required: "+entry["id"])
+    arc=catalogue().get(arc_id,{})
+    if arc.get("kind")!="weapon-arc":
+        raise ValueError("A catalogue placement arc is required: "+entry["id"])
+    arc_metadata(arc)
+    rotation=placement_layout_module().num(0 if rotation is None else rotation,"arc rotation",-540,540)
+    return section,arc_id,rotation
+
+@lru_cache(maxsize=1)
+def ship_sheet_module():
+    spec=importlib.util.spec_from_file_location("scs_ship_sheet_data",pathlib.Path(__file__).with_name("ship-sheet-data.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
+def armour_module():
+    spec=importlib.util.spec_from_file_location("scs_armour",pathlib.Path(__file__).with_name("armour-placement.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
+def weapon_mounts_module():
+    spec=importlib.util.spec_from_file_location("scs_weapon_mounts",pathlib.Path(__file__).with_name("weapon-mounts.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
+def component_geometry_module():
+    spec=importlib.util.spec_from_file_location("scs_component_geometry",pathlib.Path(__file__).with_name("component-geometry.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def geometry_entry(entry, item, defaults):
+    """Resolve an optional custom geometry without altering the catalogue record."""
+    spec=item.get("geometry",defaults.get(entry["id"]))
+    if spec is None or spec is False: return entry,None
+    if entry.get("kind")!="ship-component":
+        raise ValueError("Component geometry requires a ship component")
+    return {**entry,"viewBox":component_geometry_module().dimensions(spec)},spec
+
+@lru_cache(maxsize=1)
+def component_key_module():
+    spec=importlib.util.spec_from_file_location("scs_component_key",pathlib.Path(__file__).with_name("component-key.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def source_index():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:
         return json.load(f)
@@ -314,11 +399,7 @@ def arc_metadata(entry):
     return {"start":start,"end":360 if coverage==360 else end,
             "coverageDegrees":coverage,"verified":False}
 
-def place(parent, entry, item, index, used_ids, weapon_card_id=None):
-    x,y = finite(item["x"]),finite(item["y"])
-    vx,vy,w,h = rect(entry["viewBox"])
-    source = fragment(entry,item.get("fields"))
-    prefix = f"scscat-{index}-"
+def prefix_source(source,prefix,used_ids):
     ids = {n.get("id"):prefix+n.get("id") for n in source.iter() if n.get("id")}
     if len(set(ids.values())) != len(ids) or any(v in used_ids for v in ids.values()):
         raise ValueError("SVG ID collision")
@@ -338,10 +419,35 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None):
                         raise ValueError("Unresolved SVG reference")
                     return "url(#"+ids[target]+")"
                 node.set(key,re.sub(r"url\(#([^)]*)\)",replace,value))
+
+def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=None, assembly=None, mount_spec=None):
+    x,y = finite(item["x"]),finite(item["y"])
+    vx,vy,w,h = rect(entry["viewBox"])
+    if assembly is not None:
+        if item.get("fields"): raise ValueError("Mount assembly does not accept SVG fields")
+        source=assembly
+    elif geometry is not None:
+        if item.get("fields"): raise ValueError("Generated component geometry does not accept SVG fields")
+        source=ET.Element(S+"svg")
+        source.append(component_geometry_module().render(geometry))
+    else:
+        source = fragment(entry,item.get("fields"))
+    prefix_source(source,f"scscat-{index}-",used_ids)
     group = ET.SubElement(parent,S+"g",{
         "transform":f"translate({x-vx:.15g} {y-vy:.15g})",
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
+        "data-catalogue-index":str(index),
         "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    if item.get("_autoPlaced"): group.set("data-auto-placement","1")
+    if "armourClean" in item:
+        if type(item["armourClean"]) is not bool or entry["kind"]!="ship-component":
+            raise ValueError("armourClean requires a boolean on a ship component")
+        if item["armourClean"]: group.set("data-armour-clean","true")
+    if geometry is not None:
+        group.set("data-component-geometry",component_geometry_module().metadata(geometry))
+    if mount_spec is not None:
+        group.set("data-mount-assembly",weapon_mounts_module().metadata(mount_spec))
+        group.set("data-mount-instance",str(index))
     critical=critical_link(entry)
     if critical:
         group.set("data-critical-table-id",critical["tableId"])
@@ -368,6 +474,59 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None):
     group.extend(list(source))
     return x,y,w,h
 
+def mount_base(entry, geometry, spec):
+    if geometry is not None:
+        if "artwork" in spec: raise ValueError("Choose generated geometry or source mount artwork")
+        return geometry_entry(entry,{"geometry":geometry},{})[0],None
+    registry=json.loads((CAT/"mount-artwork.json").read_text())
+    if registry["version"]!=1: raise ValueError("Unsupported mount artwork registry")
+    art=spec.get("artwork",registry["mounts"].get(entry["id"]))
+    if art is None:
+        raise ValueError("Mount needs clean artwork selection or generated geometry: "+entry["id"])
+    if not isinstance(art,dict) or set(art)!={"elements","box"}:
+        raise ValueError("Invalid mount artwork selection")
+    ids=art["elements"]
+    if not isinstance(ids,list) or not ids or len(set(ids))!=len(ids) or not set(ids)<=set(entry.get("elements",[])):
+        raise ValueError("Mount artwork elements must be selected from the catalogue component")
+    box=rect(art["box"])
+    if not templates_module().contains(rect(entry["viewBox"]),box):
+        raise ValueError("Mount artwork box outside catalogue component")
+    return {**entry,"viewBox":list(box)},art
+
+def mount_entry(entry, geometry, spec):
+    if spec is None: return entry,None
+    base,_=mount_base(entry,geometry,spec)
+    wm=weapon_mounts_module()
+    info=wm.layout(spec,base["viewBox"],catalogue(),arc_metadata,templates_module().text_width)
+    _,_,w,h=info["bounds"]
+    return {**entry,"viewBox":[0,0,w,h]},info
+
+def mount_artwork(original, geometry, spec, info):
+    base_entry,selection=mount_base(original,geometry,spec)
+    if geometry is not None:
+        base=ET.Element(S+"svg")
+        base.append(component_geometry_module().render(geometry))
+    else:
+        source=original["source"]
+        base=artwork_module().extract(source,source_index()["sources"][source],
+            selection["elements"],selection["box"],clip=True)
+    arc=fragment(catalogue()[spec["arcId"]])
+    return weapon_mounts_module().render(spec,base,base_entry["viewBox"],
+        arc,info,lambda src,prefix:prefix_source(src,prefix,set()))
+
+def armour_targets(root):
+    targets={}
+    for n in root.iter():
+        if n.get("data-catalogue-kind")!="ship-component": continue
+        index=n.get("data-catalogue-index")
+        if index is None or not re.fullmatch(r"[0-9]+",index) or int(index) in targets:
+            raise ValueError("Invalid armour component index")
+        # Imported fragments may already contain printed armour markers.
+        clean=(n.get("data-component-geometry") is not None or
+               n.get("data-mount-assembly") is not None or n.get("data-armour-clean")=="true")
+        targets[int(index)]=(rect(list(map(float,n.get("data-catalogue-box","").split()))),clean)
+    return targets
+
 def compose(plan, base=None, template=None):
     entries = catalogue()
     selected=template or plan.get("template")
@@ -378,12 +537,29 @@ def compose(plan, base=None, template=None):
     if plan.get("templateFields") and not selected:
         raise ValueError("Template fields require a template")
     layout=None
+    sheet_data=None
+    if not isinstance(plan.get("templateFields",{}),dict): raise ValueError("Template fields must be an object")
+    fields=dict(plan.get("templateFields",{}))
+    if "sensorPanel" in plan and "shipData" not in plan:
+        raise ValueError("sensorPanel requires shipData")
+    if "shipData" in plan:
+        if not selected: raise ValueError("Ship data requires a supported sheet template")
+        manifest=templates_module().manifest(selected)
+        if "sensorPanelLayout" not in manifest: raise ValueError("Template does not support ship data")
+        sheet_data=ship_sheet_module().prepare(plan["shipData"],plan.get("sensorPanel"),manifest["slots"])
+        for key,value in sheet_data["fields"].items():
+            if key in fields and fields[key]!=value:
+                raise ValueError("Conflicting ship data field: "+key+"; use shipData.fieldOverrides")
+            fields[key]=value
     if selected:
-        root,layout=templates_module().fill(selected,plan.get("templateFields",{}),plan.get("allowIncompleteTemplate",False))
+        root,layout=templates_module().fill(selected,fields,plan.get("allowIncompleteTemplate",False))
     elif base is None:
         root = ET.Element(S+"svg",{"viewBox":"0 0 612 792","width":"612","height":"792"})
     else:
         root = parse_svg(base)
+    if sheet_data is not None:
+        root.set("data-ship-sheet-version","1")
+        ship_sheet_module().render(root,sheet_data,layout,templates_module().text_width)
     if "hitChartPlan" in plan:
         if not layout or "hitChartLayout" not in layout:
             raise ValueError("Generated hit charts require a supported sheet template")
@@ -393,6 +569,15 @@ def compose(plan, base=None, template=None):
         result=hc.generate(plan["hitChartPlan"])
         bottom=hc.render(root,result,layout["hitChartLayout"],templates_module().text_width)
         layout["regions"]["hitCharts"]["bounds"][3]=bottom-layout["regions"]["hitCharts"]["bounds"][1]
+    if "componentKey" in plan and (not layout or "componentKeyLayout" not in layout):
+        raise ValueError("Component keys require a supported sheet template")
+    if layout and "componentKeyLayout" in layout:
+        ck=component_key_module()
+        items=ck.resolve(plan,entries,critical_link,weapon_records())
+        root.set("data-component-key-version","0" if items is None else "1")
+        if items is not None:
+            bottom=ck.render(root,items,layout,entries,artwork_module(),fragment,templates_module().text_width)
+            layout["regions"]["legend"]["bounds"][3]=bottom-layout["regions"]["legend"]["bounds"][1]
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
     occupied = [rect(r) for r in plan.get("occupied",[])]
@@ -401,6 +586,41 @@ def compose(plan, base=None, template=None):
         occupied.extend(rect(r) for r in layout.get("reserved",[]))
     present,existing_boxes=existing_weapon_cards(root,base,plan,entries)
     occupied.extend(existing_boxes)
+    geometry_defaults=plan.get("componentGeometry",{})
+    if not isinstance(geometry_defaults,dict):
+        raise ValueError("Expected componentGeometry catalogue ID mapping")
+    for cid,spec in geometry_defaults.items():
+        if cid not in entries or entries[cid].get("kind")!="ship-component":
+            raise ValueError("Invalid componentGeometry catalogue ID: "+str(cid))
+        if spec is not False: component_geometry_module().layout(spec)
+    wm=weapon_mounts_module()
+    mounts=wm.resolve(plan.get("placements",[]),entries,plan.get("weaponMountAssembly"))
+    pl=placement_layout_module()
+    placement_config=None; placement_records=[]; manual_boxes=[]
+    if "placementLayout" in plan:
+        if not layout: raise ValueError("Placement layout requires a supported sheet template")
+        region_bounds={k:rect(layout["regions"][k]["bounds"]) for k in ("shipDiagram","upperDiagram")}
+        placement_config=pl.config(plan["placementLayout"],region_bounds)
+        for cid,assignment in placement_config["assignments"].items():
+            e=entries.get(cid,{})
+            if e.get("kind")!="ship-component" or e.get("systemKind")!="weapon":
+                raise ValueError("Invalid placement assignment: "+str(cid))
+            if "section" in assignment and assignment["section"] not in pl.SECTIONS:
+                raise ValueError("Invalid placement section: "+str(cid))
+            if "arcId" in assignment:
+                arc_metadata(entries.get(assignment["arcId"],{}))
+        # Reserve explicit coordinates before allocating any automatic positions.
+        for i,item in enumerate(plan.get("placements",[])):
+            if ("x" in item)!=("y" in item): raise ValueError("Specify both x and y")
+            if "x" not in item: continue
+            if item.get("autoPlace") is True: raise ValueError("Choose explicit coordinates or autoPlace")
+            e=entries.get(item.get("id"))
+            if not e: raise ValueError("Unknown catalogue ID: "+str(item.get("id")))
+            e,g=geometry_entry(e,item,geometry_defaults)
+            e,_=mount_entry(e,g,mounts.get(i))
+            manual_boxes.append((finite(item["x"]),finite(item["y"]),*rect(e["viewBox"])[2:]))
+    elif any(p.get("autoPlace") for p in plan.get("placements",[])):
+        raise ValueError("autoPlace requires placementLayout")
     required={}
     bindings=dict(present)
     # Honour explicitly placed cards even when they occur after their mounts.
@@ -409,7 +629,11 @@ def compose(plan, base=None, template=None):
         if card.get("kind")=="weapon-card" and card.get("weaponId"):
             bindings.setdefault(card["weaponId"],card["id"])
     def insert(item,index):
-        entry=entries[item["id"]]
+        original=entries[item["id"]]
+        entry,geometry=geometry_entry(original,item,geometry_defaults)
+        mount_spec=mounts.get(index)
+        entry,info=mount_entry(entry,geometry,mount_spec)
+        assembly=mount_artwork(original,geometry,mount_spec,info) if info else None
         x,y=finite(item["x"]),finite(item["y"])
         _,_,w,h=rect(entry["viewBox"])
         box=(x,y,w,h)
@@ -425,15 +649,42 @@ def compose(plan, base=None, template=None):
         if any(overlaps(box,r) for r in occupied):
             raise ValueError("Placement overlaps a reserved area: "+entry["id"])
         place(root,entry,item,index,used_ids,
-              bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None)
+              bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None,
+              geometry=geometry,assembly=assembly,mount_spec=mount_spec)
         occupied.append(box)
     for i,item in enumerate(plan.get("placements",[])):
         if item.get("id") not in entries:
             raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
         entry=entries[item["id"]]
-        if "region" in item:
+        placement_entry,geometry=geometry_entry(entry,item,geometry_defaults)
+        mount_spec=mounts.get(i)
+        auto=(placement_config is not None and placement_config["enabled"] and
+              entry.get("systemKind")=="weapon" and "x" not in item and
+              item.get("region",placement_config["region"])==placement_config["region"] and item.get("autoPlace",True))
+        if "autoPlace" in item and type(item["autoPlace"]) is not bool:
+            raise ValueError("Invalid autoPlace flag")
+        if item.get("autoPlace") and not auto:
+            raise ValueError("autoPlace requires an enabled placement layout and an unpositioned weapon")
+        if mount_spec is not None and "arcId" not in mount_spec and placement_config:
+            assignment=placement_config["assignments"].get(entry["id"],{})
+            section,aid,_=placement_evidence(entry,item.get("section",assignment.get("section")),
+                item.get("placementArc",assignment.get("arcId")),item.get("placementArcRotation"),None)
+            mount_spec["arcId"]=aid
+        placement_entry,info=mount_entry(placement_entry,geometry,mount_spec)
+        if auto:
+            assignment=placement_config["assignments"].get(entry["id"],{})
+            section,aid,rotation=placement_evidence(entry,item.get("section",assignment.get("section")),
+                item.get("placementArc",assignment.get("arcId")),item.get("placementArcRotation"),info)
+            guide=pl.guide(placement_config,section,arc_metadata(entries[aid]),rotation)
+            _,_,w,h=rect(placement_entry["viewBox"])
+            anchor=pl.pair(item.get("placementAnchor",[w/2,h/2]),"anchor")
+            box=pl.choose(placement_config,guide,(w,h),anchor,occupied+manual_boxes)
+            item={**item,"x":box[0],"y":box[1],"_autoPlaced":True}
+            placement_records.append({"index":i,"section":section,"arcId":aid,"rotation":rotation,
+                                      "anchor":list(anchor),"box":list(box)})
+        elif "region" in item:
             if not layout: raise ValueError("Named regions require a template")
-            item=templates_module().locate(item,entry,layout,occupied)
+            item=templates_module().locate(item,placement_entry,layout,occupied)
         if entry["kind"]=="weapon-card" and entry.get("weaponId"):
             if entry["weaponId"] in present:continue
             present[entry["weaponId"]]=entry["id"]
@@ -455,6 +706,17 @@ def compose(plan, base=None, template=None):
                 item=next_card_position(card,area,gap,occupied)
                 insert(item,len(plan.get("placements",[]))+j)
                 present[wid]=card["id"]
+    if placement_config is not None and placement_records:
+        root.set("data-placement-layout-version","1")
+        pl.draw(root,placement_config,placement_records,entries,arc_metadata,plan.get("occupied",[]))
+    if "armourPlan" in plan:
+        if not layout: raise ValueError("Armour placement requires a supported sheet template")
+        targets=armour_targets(root)
+        root.set("data-armour-version","1")
+        blocked=occupied+[rect(layout["regions"]["weaponCards"]["bounds"])]
+        areas=[rect(layout["regions"][k]["bounds"]) for k in ("shipDiagram","upperDiagram")]
+        armour_module().render(root,plan["armourPlan"],viewport,blocked,targets,
+                               templates_module().text_width,plan.get("occupied",[]),areas)
     return root
 
 
@@ -507,10 +769,39 @@ def validate_template_sheet(root):
             if actual is None or actual.get("d")!=expected_frame.get("d"):
                 raise ValueError("Generated hit-chart frame differs from its data")
         m["regions"]["hitCharts"]["bounds"][3]=bottom-m["regions"]["hitCharts"]["bounds"][1]
+    keys=[n for n in root.iter() if n.get("data-generated-component-key")]
+    version=root.get("data-component-key-version")
+    if version not in (None,"0","1") or len(keys)!=(1 if version=="1" else 0):
+        raise ValueError("Invalid component key metadata")
+    if keys:
+        if "componentKeyLayout" not in m: raise ValueError("Template does not support component keys")
+        metadata=[n for n in keys[0].iter() if n.get("data-component-key-data")]
+        if len(metadata)!=1: raise ValueError("Missing component key data")
+        items=json.loads(metadata[0].text or "")
+        if not isinstance(items,list): raise ValueError("Invalid component key data")
+        # Resolve the recorded catalogue IDs and overrides again to verify identities.
+        spec={"items":[i["catalogueId"] for i in items],
+              "labels":{i["catalogueId"]:i["label"] for i in items},
+              "icons":{i["catalogueId"]:i["icon"] for i in items}}
+        ck=component_key_module()
+        resolved=ck.resolve({"componentKey":spec},catalogue(),critical_link,weapon_records())
+        if resolved!=items: raise ValueError("Component key identities differ from catalogue")
+        expected=tm.shell(m)
+        bottom=ck.render(expected,resolved,m,catalogue(),artwork_module(),fragment,tm.text_width)
+        expected_group=next(n for n in expected.iter() if n.get("data-generated-component-key"))
+        if ET.tostring(expected_group)!=ET.tostring(keys[0]):
+            raise ValueError("Component key artwork differs from its data")
+        for fid in m["componentKeyLayout"]["frameElements"]:
+            actual=next((n for n in root.iter() if n.get("id")==fid),None)
+            frame=next(n for n in expected.iter() if n.get("id")==fid)
+            if actual is None or actual.get("d")!=frame.get("d"):
+                raise ValueError("Component key frame differs from its data")
+        m["regions"]["legend"]["bounds"][3]=bottom-m["regions"]["legend"]["bounds"][1]
     occupied=[rect(r["bounds"]) for r in m["regions"].values() if r.get("protected")]
     occupied.extend(rect(r) for r in m.get("reserved",[]))
     card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
     cards=set()
+    mount_numbers=set()
     for n in root.iter():
         if not n.get("data-catalogue-id"): continue
         entry=catalogue().get(n.get("data-catalogue-id"))
@@ -521,6 +812,49 @@ def validate_template_sheet(root):
                      n.get("data-critical-weapon-id")!=link.get("weaponId") or
                      n.get("data-critical-weapon-candidates")!=candidates):
             raise ValueError("Component critical link mismatch: "+n.get("data-catalogue-id"))
+        mount_data=n.get("data-mount-assembly")
+        mount_groups=[c for c in n.iter() if c.get("data-generated-mount-assembly")]
+        if mount_data is not None or mount_groups:
+            if not entry or entry.get("systemKind")!="weapon" or mount_data is None or len(mount_groups)!=1:
+                raise ValueError("Invalid mount assembly metadata")
+            spec=json.loads(mount_data)
+            geom=json.loads(n.get("data-component-geometry")) if n.get("data-component-geometry") else None
+            _,info=mount_entry(entry,geom,spec)
+            if info["number"] in mount_numbers: raise ValueError("Duplicate weapon mount number")
+            mount_numbers.add(info["number"])
+            attachment=weapon_attachment(entry,catalogue(),n.get("data-weapon-card-id"))
+            if (not attachment or n.get("data-weapon-id")!=attachment["weaponId"] or
+                json.loads(n.get("data-weapon-record") or "null")!=attachment["weaponRecord"]):
+                raise ValueError("Generated mount weapon record differs")
+            expected=mount_artwork(entry,geom,spec,info)
+            instance=n.get("data-mount-instance","")
+            if not re.fullmatch(r"[0-9]+",instance): raise ValueError("Invalid mount instance")
+            prefix_source(expected,"scscat-"+instance+"-",set())
+            expected_group=next(c for c in expected.iter() if c.get("data-generated-mount-assembly"))
+            if ET.tostring(expected_group)!=ET.tostring(mount_groups[0]):
+                raise ValueError("Generated mount assembly differs from its data")
+            box=rect(list(map(float,n.get("data-catalogue-box","").split())))
+            if any(abs(a-b)>1e-6 for a,b in zip(box[2:],info["bounds"][2:])):
+                raise ValueError("Generated mount assembly bounds differ")
+            if n.get("transform")!=f"translate({box[0]:.15g} {box[1]:.15g})":
+                raise ValueError("Generated mount assembly position differs")
+        geom=n.get("data-component-geometry")
+        generated_geometry=[c for c in n.iter() if c.get("data-generated-component-geometry")]
+        if geom is not None or generated_geometry:
+            if not entry or entry.get("kind")!="ship-component" or geom is None or len(generated_geometry)!=1:
+                raise ValueError("Invalid component geometry metadata")
+            spec=json.loads(geom)
+            cg=component_geometry_module()
+            expected=cg.render(spec)
+            if ET.tostring(expected)!=ET.tostring(generated_geometry[0]):
+                raise ValueError("Generated component geometry differs from its data")
+            box=rect(list(map(float,n.get("data-catalogue-box","").split())))
+            dims=cg.dimensions(spec)
+            if not mount_groups and any(abs(a-b)>1e-6 for a,b in zip(box[2:],dims[2:])):
+                raise ValueError("Generated component geometry bounds differ")
+            transform=f"translate({box[0]:.15g} {box[1]:.15g})"
+            if not mount_groups and n.get("transform")!=transform:
+                raise ValueError("Generated component geometry position differs")
         box=rect(list(map(float,n.get("data-catalogue-box","").split())))
         if not tm.contains(viewport,box) or any(overlaps(box,r) for r in occupied):
             raise ValueError("Overlapping or out-of-page placement: "+n.get("data-catalogue-id"))
@@ -536,7 +870,112 @@ def validate_template_sheet(root):
         wid=n.get("data-weapon-id")
         if n.get("data-catalogue-kind")=="ship-component" and wid and wid not in cards:
             raise ValueError("Missing weapon card: "+wid)
-    return {"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
+    sheet_groups=[n for n in root.iter() if n.get("data-generated-sensor-panel")]
+    sheet_meta=[n for n in root.iter() if n.get("data-ship-sheet-data")]
+    version=root.get("data-ship-sheet-version")
+    if version not in (None,"1") or len(sheet_groups)!=(1 if version=="1" else 0) or len(sheet_meta)!=len(sheet_groups):
+        raise ValueError("Invalid ship sheet data metadata")
+    sheet_notes=[]
+    if sheet_groups:
+        if "sensorPanelLayout" not in m: raise ValueError("Template does not support ship data")
+        data=json.loads(sheet_meta[0].text or "")
+        ss=ship_sheet_module()
+        rebuilt=ss.snapshot(data["record"],data["options"],data["panel"],m["slots"])
+        if rebuilt!=data: raise ValueError("Ship sheet data differs from its source")
+        for key,value in data["fields"].items():
+            slot=m["slots"][key];node=slots[key]
+            if "table" in slot:
+                actual=[n.text or "" for n in node if n.get("data-column") is not None]
+                if actual!=list(map(str,value)): raise ValueError("Generated ship table differs: "+key)
+            elif "".join(node.itertext())!=slot.get("prefix","")+str(value):
+                raise ValueError("Generated ship field differs: "+key)
+        expected=ET.Element(S+"svg")
+        group=ss.render(expected,rebuilt,m,tm.text_width)
+        if ET.tostring(group)!=ET.tostring(sheet_groups[0]):
+            raise ValueError("Generated sensor panel differs from ship data")
+        shell=tm.shell(m)
+        actual_ids={n.get("id"):n for n in root.iter() if n.get("id")}
+        expected_ids={n.get("id"):n for n in shell.iter() if n.get("id")}
+        for i in range(1407,1433):
+            key="scscan"+str(i)
+            if key not in actual_ids or actual_ids[key].attrib!=expected_ids[key].attrib:
+                raise ValueError("Sensor panel grid differs from template")
+        sheet_notes=data["notes"]
+    armour=[n for n in root.iter() if n.get("data-generated-armour")]
+    version=root.get("data-armour-version")
+    if version not in (None,"1") or len(armour)!=(1 if version=="1" else 0):
+        raise ValueError("Invalid generated armour metadata")
+    if armour:
+        metadata=[n for n in armour[0].iter() if n.get("data-armour-plan")]
+        if len(metadata)!=1: raise ValueError("Missing armour plan")
+        data=json.loads(metadata[0].text or "")
+        targets=armour_targets(root)
+        expected=ET.Element(S+"svg")
+        blocked=occupied+[card_area_box]+[rect(r) for r in data["reserved"]]
+        areas=[rect(m["regions"][k]["bounds"]) for k in ("shipDiagram","upperDiagram")]
+        group=armour_module().render(expected,data["plan"],viewport,blocked,targets,tm.text_width,data["reserved"],areas)
+        if ET.tostring(group)!=ET.tostring(armour[0]):
+            raise ValueError("Generated armour differs from its plan")
+    guides=[n for n in root.iter() if n.get("data-placement-guides")]
+    auto_nodes=[n for n in root.iter() if n.get("data-auto-placement")]
+    version=root.get("data-placement-layout-version")
+    if version not in (None,"1") or len(guides)!=(1 if version=="1" else 0) or (auto_nodes and not guides):
+        raise ValueError("Invalid placement guide metadata")
+    if guides:
+        pl=placement_layout_module()
+        meta=[n for n in guides[0].iter() if n.get("data-placement-layout-data")]
+        if len(meta)!=1: raise ValueError("Missing placement layout data")
+        data=json.loads(meta[0].text or "")
+        saved=data["config"]
+        raw={k:saved[k] for k in ("enabled","showGuides","containFootprint","region","hullBounds",
+                                  "origin","sections","gap","grid","assignments")}
+        regions={k:rect(m["regions"][k]["bounds"]) for k in ("shipDiagram","upperDiagram")}
+        cfg=pl.config(raw,regions)
+        if cfg!=saved: raise ValueError("Placement guide configuration differs")
+        nodes={}
+        for n in root.iter():
+            if not n.get("data-catalogue-id"): continue
+            index=n.get("data-catalogue-index","")
+            if not re.fullmatch(r"[0-9]+",index) or int(index) in nodes:
+                raise ValueError("Invalid placement index")
+            nodes[int(index)]=n
+        auto_indices={int(n.get("data-catalogue-index")) for n in auto_nodes}
+        records=data["placements"]
+        if len(records)!=len(auto_indices) or {r["index"] for r in records}!=auto_indices:
+            raise ValueError("Placement guide indices differ")
+        static=[rect(r["bounds"]) for r in m["regions"].values() if r.get("protected")]
+        static.extend(rect(r) for r in m.get("reserved",[]))
+        static.extend(rect(r) for r in data["reserved"])
+        boxes={i:rect(list(map(float,n.get("data-catalogue-box","").split()))) for i,n in nodes.items()}
+        for r in records:
+            i=r["index"];n=nodes[i];entry=catalogue().get(n.get("data-catalogue-id"),{})
+            if entry.get("systemKind")!="weapon": raise ValueError("Invalid guided component")
+            box=rect(r["box"])
+            if any(abs(a-b)>1e-6 for a,b in zip(box,boxes[i])): raise ValueError("Placement guide box differs")
+            anchor=pl.pair(r["anchor"],"anchor")
+            if not 0<=anchor[0]<=box[2] or not 0<=anchor[1]<=box[3]: raise ValueError("Invalid placement anchor")
+            arc=catalogue().get(r["arcId"],{})
+            bearings=arc_metadata(arc)
+            rotation=pl.num(r["rotation"],"rotation",-540,540)
+            g=pl.guide(cfg,r["section"],bearings,rotation)
+            if not pl.permitted(g,(box[0]+anchor[0],box[1]+anchor[1])):
+                raise ValueError("Component outside section and arc guide")
+            domain=cfg["hullBounds"] if cfg["containFootprint"] else cfg["regionBounds"]
+            if not pl.contains(domain,box): raise ValueError("Component outside placement domain")
+            space=pl.expand(box,cfg["gap"])
+            if any(pl.overlaps(space,b) for b in static+ [v for j,v in boxes.items() if j!=i]):
+                raise ValueError("Placement clearance differs")
+            if n.get("data-mount-assembly"):
+                spec=json.loads(n.get("data-mount-assembly"))
+                if spec["arcId"]!=r["arcId"]: raise ValueError("Placement arc differs from mount")
+                _,info=mount_entry(entry,json.loads(n.get("data-component-geometry")) if n.get("data-component-geometry") else None,spec)
+                if abs(info["arcRotation"]-rotation)>1e-6: raise ValueError("Placement rotation differs from mount")
+        expected=ET.Element(S+"svg")
+        group=pl.draw(expected,cfg,records,catalogue(),arc_metadata,data["reserved"])
+        if ET.tostring(group)!=ET.tostring(guides[0]): raise ValueError("Placement guide artwork differs")
+    result={"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
+    if sheet_notes: result["shipDataWarnings"]=sheet_notes
+    return result
 
 
 def preview():

@@ -95,3 +95,48 @@ FontTools installed from `scripts/scs-requirements.txt`.
 python3 scripts/scs-catalogue/build-template-font-metrics.py
 python3 scripts/scs-catalogue/build-template-font-metrics.py --check
 ```
+
+## Component recognition key
+
+The standard sheet automatically builds the bottom-left ICON RECOGNITION key
+from placed ship components. Each distinct system kind or mechanical weapon
+gets one row, in first-placement order. Structure is omitted. The fixed-width
+frame grows or shrinks with the rows. Recognised icons come from the pinned
+Battlewagon source artwork in `legend-icons.json`. Other systems use the
+selected catalogue component drawing, scaled to fit, with text removed.
+
+The optional `componentKey` plan object supports `items` (replace the
+automatic catalogue ID list), `extra` (append IDs), `exclude` (catalogue IDs
+or identities), `labels` (short labels keyed by catalogue ID or identity)
+and `icons` (source icon names from the registry or catalogue component IDs,
+keyed the same way). Identities use `system:<kind>` or `weapon:<id>`.
+Use `"componentKey": false` to retain the original empty frame.
+
+For example, use `"labels": {"weapon:medium-laser-cannon": "Med Laser"}`
+inside `componentKey` if a label exceeds the available width. The composer
+rejects labels that do not fit and keys that exceed the page limit. SVG
+validation checks the generated artwork and frame against the recorded
+catalogue data.
+
+## Component geometry
+
+Use [SCS component geometry](scs-component-geometry.md) to generate centred
+damage grids and enclosing outlines for custom components. The composer
+uses the generated bounds for placement and validates the resulting SVG.
+
+## Weapon mount assembly
+
+Use [SCS weapon mount assembly](scs-weapon-mounts.md) to number mounts, attach
+catalogue arcs and reserve clearance around the assembly.
+
+## Armour placement
+
+Use [SCS armour placement](scs-armour-placement.md) for facing and component
+markers, value labels, coverage checks and clearance validation.
+
+## Ship data and sensors
+
+Use [SCS ship sheet data](scs-ship-sheet-data.md) to populate header fields,
+movement tables and the sensor panel from a hull record.
+
+See [section and arc placement guides](scs-placement-layout.md) for automatic weapon placement.

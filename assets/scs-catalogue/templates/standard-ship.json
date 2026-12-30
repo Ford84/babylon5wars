@@ -12,7 +12,7 @@
     "sha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f"
   },
   "shell": "standard-ship.svg",
-  "shellSha256": "f4f3be2b11fe862a0dca8b7df42f9bad81bdd136db2e6637ca0a156d9cf1cd22",
+  "shellSha256": "4e85da87604333b3a5a884aa44ab2c13307bc1261fddff6939ff31bd2019d9f9",
   "staticElements": [
     "scscan3",
     "scscan4",
@@ -45,6 +45,32 @@
     "scscan1404",
     "scscan1405",
     "scscan1406",
+    "scscan1407",
+    "scscan1408",
+    "scscan1409",
+    "scscan1410",
+    "scscan1411",
+    "scscan1412",
+    "scscan1413",
+    "scscan1414",
+    "scscan1415",
+    "scscan1416",
+    "scscan1417",
+    "scscan1418",
+    "scscan1419",
+    "scscan1420",
+    "scscan1421",
+    "scscan1422",
+    "scscan1423",
+    "scscan1424",
+    "scscan1425",
+    "scscan1426",
+    "scscan1427",
+    "scscan1428",
+    "scscan1429",
+    "scscan1430",
+    "scscan1431",
+    "scscan1432",
     "scscan604",
     "scscan610",
     "scscan768",
@@ -110,12 +136,12 @@
     },
     "legend": {
       "bounds": [
-        19,
-        600,
-        79,
-        173
+        15.375,
+        586.75,
+        86.25,
+        191.125
       ],
-      "gap": 4
+      "protected": true
     }
   },
   "slots": {
@@ -367,30 +393,6 @@
       65.5,
       91,
       13
-    ],
-    [
-      15.3,
-      586.7,
-      86.5,
-      13.3
-    ],
-    [
-      15.3,
-      600,
-      3.7,
-      177
-    ],
-    [
-      98,
-      600,
-      3.8,
-      177
-    ],
-    [
-      19,
-      773,
-      79,
-      4
     ]
   ],
   "hitChartLayout": {
@@ -439,5 +441,40 @@
     "maxBottom": 582,
     "textWidth": 81,
     "headingPrototypeBaseline": 208.1875
+  },
+  "componentKeyLayout": {
+    "frameElements": [
+      "scscan1490",
+      "scscan1491"
+    ],
+    "sourceY": 793,
+    "firstRow": 600,
+    "rowPitch": 14,
+    "bottomPadding": 3,
+    "maxBottom": 780,
+    "iconBox": [
+      19.5,
+      1,
+      17.5,
+      12
+    ],
+    "labelX": 40.5,
+    "baseline": 9,
+    "fontSize": 6.75,
+    "labelWidth": 57.5
+  },
+  "sensorPanelLayout": {
+    "strengthX": 191,
+    "strengthBaseline": 158.5,
+    "strengthFont": 6,
+    "strengthWidth": 15,
+    "defensiveX": 180.1,
+    "defensiveBaseline": 169.9,
+    "targetX": 159.54,
+    "offensiveX": 184.85,
+    "firstBaseline": 179.55,
+    "rowPitch": 9.4922,
+    "fontSize": 7.5,
+    "cellWidth": 23
   }
 }

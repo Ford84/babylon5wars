@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "mounts": {
+    "component-raider-battlewagon-v3-2e-sf-w-01": {
+      "elements": [
+        "scscan1476",
+        "scscan1477",
+        "scscan1478",
+        "scscan1479",
+        "scscan1480",
+        "scscan1481",
+        "scscan1482",
+        "scscan1483",
+        "scscan1484",
+        "scscan1485",
+        "scscan1486",
+        "scscan1487",
+        "scscan1488",
+        "scscan1489"
+      ],
+      "box": [
+        298.375,
+        260.97,
+        24.25,
+        46.9053
+      ]
+    },
+    "component-raider-battlewagon-v3-2e-sf-w-02": {
+      "elements": [
+        "scscan1162",
+        "scscan1163",
+        "scscan1164",
+        "scscan1165",
+        "scscan1166",
+        "scscan1167",
+        "scscan1168",
+        "scscan1169",
+        "scscan1170",
+        "scscan1171",
+        "scscan1172",
+        "scscan1173",
+        "scscan1174",
+        "scscan1175"
+      ],
+      "box": [
+        224.125,
+        254.485,
+        35.5,
+        33.1402
+      ]
+    },
+    "component-raider-battlewagon-v3-2e-sf-w-03": {
+      "elements": [
+        "scscan1196",
+        "scscan1197",
+        "scscan1198",
+        "scscan1199",
+        "scscan1200",
+        "scscan1201",
+        "scscan1202",
+        "scscan1203",
+        "scscan1204",
+        "scscan1205",
+        "scscan1206",
+        "scscan1207",
+        "scscan1208",
+        "scscan1209"
+      ],
+      "box": [
+        361.375,
+        254.485,
+        35.5,
+        33.1402
+      ]
+    }
+  }
+}
