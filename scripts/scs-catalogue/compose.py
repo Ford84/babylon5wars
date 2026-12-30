@@ -20,6 +20,20 @@ ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 XML = "{http://www.w3.org/XML/1998/namespace}"
 
 @lru_cache(maxsize=1)
+def templates_module():
+    spec=importlib.util.spec_from_file_location("scs_sheet_templates",pathlib.Path(__file__).with_name("sheet-templates.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
+def hit_charts_module():
+    spec=importlib.util.spec_from_file_location("scs_hit_charts",pathlib.Path(__file__).with_name("hit-charts.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def source_index():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:
         return json.load(f)
@@ -47,6 +61,43 @@ def catalogue():
         if e["id"] in entries:raise ValueError("Duplicate catalogue ID")
         entries[e["id"]]=e
     return entries
+
+@lru_cache(maxsize=1)
+def critical_registry():
+    data=json.loads((CAT/"critical-links.json").read_text())
+    if data["version"]!=1: raise ValueError("Unsupported critical link registry")
+    return data
+
+@lru_cache(maxsize=1)
+def critical_overrides():
+    return json.loads((CAT/"critical-component-overrides.json").read_text())
+
+def critical_link(entry):
+    """Resolve a catalogue item to the game's critical profile."""
+    if entry.get("kind") not in ("ship-component","weapon-card"): return None
+    registry=critical_registry()
+    override=critical_overrides().get(entry["id"],{})
+    kind=override.get("kind",entry.get("systemKind"))
+    wid=override.get("weaponId",entry.get("weaponId"))
+    if entry.get("kind")=="weapon-card" or kind=="weapon":
+        table=registry["byWeapon"].get(wid,registry["byKind"]["weapon"])
+    else:
+        table=registry["byKind"].get(kind,registry["byKind"]["unresolved"])
+    candidates=override.get("candidateWeaponIds",[])
+    if candidates:
+        possible={registry["byWeapon"].get(w) for w in candidates}
+        if len(possible)==1 and None not in possible: table=possible.pop()
+    link={"tableId":table,"status":registry["profiles"][table]["status"]}
+    if candidates:
+        link.update(status="conditional",candidateWeaponIds=candidates)
+    if kind: link["systemKind"]=kind
+    if wid: link["weaponId"]=wid
+    return link
+
+def critical_details(entry):
+    link=critical_link(entry)
+    if link is None: raise ValueError("Item has no component critical link")
+    return {**link,"profile":critical_registry()["profiles"][link["tableId"]]}
 
 def finite(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
@@ -288,9 +339,16 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None):
                     return "url(#"+ids[target]+")"
                 node.set(key,re.sub(r"url\(#([^)]*)\)",replace,value))
     group = ET.SubElement(parent,S+"g",{
-        "transform":f"translate({x-vx:g} {y-vy:g})",
+        "transform":f"translate({x-vx:.15g} {y-vy:.15g})",
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
-        "data-catalogue-box":f"{x:g} {y:g} {w:g} {h:g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+        "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    critical=critical_link(entry)
+    if critical:
+        group.set("data-critical-table-id",critical["tableId"])
+        group.set("data-critical-status",critical["status"])
+        if critical.get("weaponId"): group.set("data-critical-weapon-id",critical["weaponId"])
+        if critical.get("candidateWeaponIds"):
+            group.set("data-critical-weapon-candidates",json.dumps(critical["candidateWeaponIds"],separators=(",",":")))
     attachment=weapon_attachment(entry,catalogue(),weapon_card_id)
     if attachment:
         group.attrib.update({"data-weapon-id":attachment["weaponId"],
@@ -310,15 +368,37 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None):
     group.extend(list(source))
     return x,y,w,h
 
-def compose(plan, base=None):
+def compose(plan, base=None, template=None):
     entries = catalogue()
-    if base is None:
+    selected=template or plan.get("template")
+    if template and plan.get("template") and template!=plan["template"]:
+        raise ValueError("Conflicting sheet templates")
+    if selected and base:
+        raise ValueError("Choose a template or a base SVG")
+    if plan.get("templateFields") and not selected:
+        raise ValueError("Template fields require a template")
+    layout=None
+    if selected:
+        root,layout=templates_module().fill(selected,plan.get("templateFields",{}),plan.get("allowIncompleteTemplate",False))
+    elif base is None:
         root = ET.Element(S+"svg",{"viewBox":"0 0 612 792","width":"612","height":"792"})
     else:
         root = parse_svg(base)
+    if "hitChartPlan" in plan:
+        if not layout or "hitChartLayout" not in layout:
+            raise ValueError("Generated hit charts require a supported sheet template")
+        if any(re.fullmatch(r"(forward|side|aft|primary)Hits[0-9]+",k) for k in plan.get("templateFields",{})):
+            raise ValueError("Choose generated hit charts or manual chart fields")
+        hc=hit_charts_module()
+        result=hc.generate(plan["hitChartPlan"])
+        bottom=hc.render(root,result,layout["hitChartLayout"],templates_module().text_width)
+        layout["regions"]["hitCharts"]["bounds"][3]=bottom-layout["regions"]["hitCharts"]["bounds"][1]
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
     occupied = [rect(r) for r in plan.get("occupied",[])]
+    if layout:
+        occupied.extend(rect(r["bounds"]) for r in layout["regions"].values() if r.get("protected"))
+        occupied.extend(rect(r) for r in layout.get("reserved",[]))
     present,existing_boxes=existing_weapon_cards(root,base,plan,entries)
     occupied.extend(existing_boxes)
     required={}
@@ -336,6 +416,12 @@ def compose(plan, base=None):
         X,Y,W,H=viewport
         if x<X or y<Y or x+w>X+W or y+h>Y+H:
             raise ValueError("Placement outside sheet: "+entry["id"])
+        if layout:
+            cards=rect(layout["regions"]["weaponCards"]["bounds"])
+            if entry["kind"]=="weapon-card" and not templates_module().contains(cards,box):
+                raise ValueError("Weapon card outside template card area: "+entry["id"])
+            if entry["kind"]!="weapon-card" and overlaps(box,cards):
+                raise ValueError("Only weapon cards may occupy the card area: "+entry["id"])
         if any(overlaps(box,r) for r in occupied):
             raise ValueError("Placement overlaps a reserved area: "+entry["id"])
         place(root,entry,item,index,used_ids,
@@ -345,6 +431,9 @@ def compose(plan, base=None):
         if item.get("id") not in entries:
             raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
         entry=entries[item["id"]]
+        if "region" in item:
+            if not layout: raise ValueError("Named regions require a template")
+            item=templates_module().locate(item,entry,layout,occupied)
         if entry["kind"]=="weapon-card" and entry.get("weaponId"):
             if entry["weaponId"] in present:continue
             present[entry["weaponId"]]=entry["id"]
@@ -367,6 +456,87 @@ def compose(plan, base=None):
                 insert(item,len(plan.get("placements",[]))+j)
                 present[wid]=card["id"]
     return root
+
+
+def validate_template_sheet(root):
+    """Check the recorded placement boxes on a composed template sheet."""
+    tm=templates_module()
+    name=root.get("data-template-id")
+    if not name: raise ValueError("SVG has no sheet template ID")
+    m=tm.manifest(name)
+    tm.shell(m)
+    if root.get("data-template-version")!=str(m["version"]):
+        raise ValueError("Template version mismatch")
+    viewport=rect(list(map(float,root.get("viewBox","").split())))
+    if viewport!=rect(m["page"]): raise ValueError("Template page mismatch")
+    slots={n.get("data-slot"):n for n in root.iter() if n.get("data-slot")}
+    if set(slots)!=set(m["slots"]): raise ValueError("Template slots missing")
+    missing=[]
+    for key,slot in m["slots"].items():
+        node=slots[key]
+        value="".join(node.itertext())
+        if slot.get("required") and value==slot.get("prefix",""):
+            missing.append(key)
+        if "table" in slot:
+            for span in node:
+                if span.get("data-column") is not None and tm.text_width(span.text or "",node.get("font-family"),float(node.get("font-size")))>slot["table"]["cellWidth"]-1:
+                    raise ValueError("Table cell exceeds its allotted width: "+key)
+            continue
+        if tm.text_width(value,node.get("font-family"),float(node.get("font-size"))) > slot["maxWidth"]+1e-6:
+            raise ValueError("Template field exceeds its allotted width: "+key)
+    if missing: raise ValueError("Incomplete template fields: "+", ".join(missing))
+    ids=[n.get("id") for n in root.iter() if n.get("id")]
+    if len(ids)!=len(set(ids)): raise ValueError("Duplicate SVG IDs")
+    generated=[n for n in root.iter() if n.get("data-generated-hit-charts")]
+    metadata=[n for n in root.iter() if n.get("data-hit-chart-data")]
+    if len(generated)!=len(metadata) or len(generated)>1: raise ValueError("Invalid generated chart metadata")
+    if generated:
+        if "hitChartLayout" not in m: raise ValueError("Template does not support generated charts")
+        hc=hit_charts_module()
+        result=json.loads(metadata[0].text or "")
+        exact=hc.generate({"labels":result["labels"],"charts":{
+            k:{"rows":v} for k,v in result["hitCharts"].items()}})
+        expected=tm.shell(m)
+        bottom=hc.render(expected,exact,m["hitChartLayout"],tm.text_width)
+        expected_group=next(n for n in expected.iter() if n.get("data-generated-hit-charts"))
+        if ET.tostring(expected_group)!=ET.tostring(generated[0]):
+            raise ValueError("Generated hit-chart artwork differs from its data")
+        for key in m["hitChartLayout"]["frameElements"]:
+            actual=next((n for n in root.iter() if n.get("id")==key),None)
+            expected_frame=next(n for n in expected.iter() if n.get("id")==key)
+            if actual is None or actual.get("d")!=expected_frame.get("d"):
+                raise ValueError("Generated hit-chart frame differs from its data")
+        m["regions"]["hitCharts"]["bounds"][3]=bottom-m["regions"]["hitCharts"]["bounds"][1]
+    occupied=[rect(r["bounds"]) for r in m["regions"].values() if r.get("protected")]
+    occupied.extend(rect(r) for r in m.get("reserved",[]))
+    card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
+    cards=set()
+    for n in root.iter():
+        if not n.get("data-catalogue-id"): continue
+        entry=catalogue().get(n.get("data-catalogue-id"))
+        link=critical_link(entry) if entry else None
+        candidates=json.dumps(link["candidateWeaponIds"],separators=(",",":")) if link and link.get("candidateWeaponIds") else None
+        if link and (n.get("data-critical-table-id")!=link["tableId"] or
+                     n.get("data-critical-status")!=link["status"] or
+                     n.get("data-critical-weapon-id")!=link.get("weaponId") or
+                     n.get("data-critical-weapon-candidates")!=candidates):
+            raise ValueError("Component critical link mismatch: "+n.get("data-catalogue-id"))
+        box=rect(list(map(float,n.get("data-catalogue-box","").split())))
+        if not tm.contains(viewport,box) or any(overlaps(box,r) for r in occupied):
+            raise ValueError("Overlapping or out-of-page placement: "+n.get("data-catalogue-id"))
+        if n.get("data-catalogue-kind")=="weapon-card":
+            if not tm.contains(card_area_box,box): raise ValueError("Card outside card area")
+            wid=n.get("data-weapon-id")
+            if wid and wid in cards: raise ValueError("Duplicate weapon card: "+wid)
+            if wid: cards.add(wid)
+        elif overlaps(box,card_area_box):
+            raise ValueError("Component in weapon card area")
+        occupied.append(box)
+    for n in root.iter():
+        wid=n.get("data-weapon-id")
+        if n.get("data-catalogue-kind")=="ship-component" and wid and wid not in cards:
+            raise ValueError("Missing weapon card: "+wid)
+    return {"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
 
 
 def preview():
@@ -399,6 +569,8 @@ def main():
     search=sub.add_parser("search"); search.add_argument("query")
     search.add_argument("--kind",choices=["weapon-card","ship-component","weapon-arc"])
     weapon=sub.add_parser("weapon"); weapon.add_argument("id")
+    critical=sub.add_parser("critical",help="Inspect the critical profile linked to a catalogue item")
+    critical.add_argument("id")
     arc=sub.add_parser("arc",help="Look up a source arc by clockwise bearings from bow")
     arc.add_argument("start",type=int);arc.add_argument("end",type=int)
     arc_info=sub.add_parser("arc-info",help="Read mechanical bearings by catalogue ID")
@@ -406,9 +578,29 @@ def main():
     sub.add_parser("audit")
     show=sub.add_parser("show"); show.add_argument("id")
     prev=sub.add_parser("preview"); prev.add_argument("output")
-    build=sub.add_parser("compose"); build.add_argument("plan"); build.add_argument("output"); build.add_argument("--base")
+    build=sub.add_parser("compose"); build.add_argument("plan"); build.add_argument("output"); build.add_argument("--base"); build.add_argument("--template")
+    hits=sub.add_parser("hit-charts",help="Generate d20 hit-chart ranges from a plan")
+    hits.add_argument("plan")
+    validate=sub.add_parser("validate-sheet"); validate.add_argument("svg")
+    template_cmd=sub.add_parser("template",help="List, inspect or verify sheet templates")
+    template_cmd.add_argument("action",choices=["list","show","check"])
+    template_cmd.add_argument("id",nargs="?")
     args=p.parse_args()
-    if args.command in ("list","search"):
+    if args.command=="hit-charts":
+        data=json.loads(pathlib.Path(args.plan).read_text())
+        print(json.dumps(hit_charts_module().generate(data.get("hitChartPlan",data)),indent=2))
+    elif args.command=="validate-sheet":
+        print(json.dumps(validate_template_sheet(parse_svg(args.svg)),indent=2))
+    elif args.command=="template":
+        tm=templates_module()
+        if args.action=="list":
+            print(json.dumps(tm.names(),indent=2))
+        else:
+            if not args.id: raise ValueError("Specify a template ID")
+            m=tm.manifest(args.id)
+            tm.shell(m)
+            print(json.dumps(m if args.action=="show" else {"id":m["id"],"valid":True},indent=2))
+    elif args.command in ("list","search"):
         query=getattr(args,"query","").lower().split()
         for e in catalogue().values():
             if args.kind and e["kind"]!=args.kind:continue
@@ -429,6 +621,8 @@ def main():
         if entry is None:raise ValueError("Unknown catalogue ID: "+args.id)
         print(json.dumps({"id":entry["id"],"bearingReference":"bow-clockwise",
             "arc":arc_metadata(entry)},indent=2))
+    elif args.command=="critical":
+        print(json.dumps(critical_details(catalogue()[args.id]),indent=2))
     elif args.command=="weapon":
         records=json.loads((CAT/"weapon-records.json").read_text())
         if args.id not in records:raise ValueError("Unknown weapon record")
@@ -440,6 +634,7 @@ def main():
     elif args.command=="show":
         entry=catalogue()[args.id]
         result=dict(entry)
+        if critical_link(entry): result["criticalLink"]=critical_details(entry)
         if entry.get("kind")=="ship-component" and entry.get("systemKind")=="weapon":
             result.update(weapon_attachment(entry,catalogue()))
         print(json.dumps(result,indent=2))
@@ -447,7 +642,7 @@ def main():
         write_new(args.output,preview())
     else:
         plan=json.loads(pathlib.Path(args.plan).read_text())
-        write_new(args.output,compose(plan,args.base))
+        write_new(args.output,compose(plan,args.base,args.template))
 
 if __name__=="__main__":
     main()

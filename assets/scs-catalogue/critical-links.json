@@ -1,0 +1,731 @@
+{
+  "version": 1,
+  "profiles": {
+    "thruster": {
+      "id": "thruster",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Overthrust also triggers a separate check.",
+      "rows": [
+        [
+          1,
+          14,
+          "No additional effect"
+        ],
+        [
+          15,
+          19,
+          "Outlet failure; rating reduced and first thrust point lost"
+        ],
+        [
+          20,
+          24,
+          "Reduced thrust efficiency"
+        ],
+        [
+          25,
+          null,
+          "Both outlet and efficiency effects"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "engine": {
+      "id": "engine",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "An engine short can require a secondary roll.",
+      "rows": [
+        [
+          1,
+          14,
+          "No additional effect"
+        ],
+        [
+          15,
+          20,
+          "Free thrust reduced by 2"
+        ],
+        [
+          21,
+          27,
+          "Engine short: roll a second unmodified d20"
+        ],
+        [
+          28,
+          null,
+          "Both thrust loss and engine short"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs",
+      "secondaryRows": [
+        [
+          1,
+          14,
+          "No engine thrust next turn"
+        ],
+        [
+          15,
+          20,
+          "Maximum thrust forces acceleration next turn"
+        ]
+      ]
+    },
+    "sensor": {
+      "id": "sensor",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Multiple sensor arrays and starbases can apply effects locally.",
+      "rows": [
+        [
+          1,
+          14,
+          "No additional effect"
+        ],
+        [
+          15,
+          18,
+          "Lose 1 EW"
+        ],
+        [
+          19,
+          22,
+          "Lose 2 EW"
+        ],
+        [
+          23,
+          26,
+          "Lose 3 EW"
+        ],
+        [
+          27,
+          null,
+          "Lose 4 EW"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "reactor": {
+      "id": "reactor",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Hull type and previous containment breaches affect the outcome.",
+      "rows": [
+        [
+          1,
+          10,
+          "No additional effect"
+        ],
+        [
+          11,
+          14,
+          "Lose 2 reactor power"
+        ],
+        [
+          15,
+          18,
+          "Lose 4 reactor power"
+        ],
+        [
+          19,
+          26,
+          "Lose 8 reactor power"
+        ],
+        [
+          27,
+          null,
+          "Lose 10 power and containment breach"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs",
+      "variants": {
+        "noContainmentBreach": [
+          [
+            1,
+            10,
+            "No additional effect"
+          ],
+          [
+            11,
+            14,
+            "Lose 2 reactor power"
+          ],
+          [
+            15,
+            18,
+            "Lose 4 reactor power"
+          ],
+          [
+            19,
+            26,
+            "Lose 8 reactor power"
+          ],
+          [
+            27,
+            null,
+            "Lose 10 power; light combat vessel does not suffer containment breach"
+          ]
+        ]
+      }
+    },
+    "command": {
+      "id": "command",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Backup command and destroyed command systems have special handling.",
+      "rows": [
+        [
+          1,
+          8,
+          "EW fixed next turn"
+        ],
+        [
+          9,
+          11,
+          "Initiative reduced by 1"
+        ],
+        [
+          12,
+          14,
+          "All fire control reduced by 1"
+        ],
+        [
+          15,
+          17,
+          "Lose 2 EW; no more than half offensive EW"
+        ],
+        [
+          18,
+          20,
+          "Initiative −4 next turn, then −2 for the scenario"
+        ],
+        [
+          21,
+          23,
+          "Sensor controls and major communications effects"
+        ],
+        [
+          24,
+          null,
+          "Systems disabled next turn, plus fire-control, sensor and communications effects"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "hangar": {
+      "id": "hangar",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Independent bays can track effects separately.",
+      "rows": [
+        [
+          1,
+          12,
+          "No additional critical effect"
+        ],
+        [
+          13,
+          18,
+          "Docking activities take twice as long"
+        ],
+        [
+          19,
+          24,
+          "Partial bay collapse; repeated collapses worsen capacity"
+        ],
+        [
+          25,
+          null,
+          "Both docking damage and collapse"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "control-sensor": {
+      "id": "control-sensor",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Uses sensor effects while operational; destruction can invoke command effects.",
+      "rows": [
+        [
+          1,
+          14,
+          "No additional effect"
+        ],
+        [
+          15,
+          18,
+          "Lose 1 EW"
+        ],
+        [
+          19,
+          22,
+          "Lose 2 EW"
+        ],
+        [
+          23,
+          26,
+          "Lose 3 EW"
+        ],
+        [
+          27,
+          null,
+          "Lose 4 EW"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "weapon-unresolved": {
+      "id": "weapon-unresolved",
+      "status": "needs-review",
+      "tableSource": null,
+      "effectSource": null,
+      "detail": "A registered weapon ID is required.",
+      "rows": []
+    },
+    "defensive": {
+      "id": "defensive",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/advanced-defences.mjs",
+      "detail": "Defensive equipment uses its specialised resolver.",
+      "rows": []
+    },
+    "self-repair": {
+      "id": "self-repair",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Self-repair rate can be halved.",
+      "rows": [
+        [
+          1,
+          18,
+          "No additional effect"
+        ],
+        [
+          19,
+          null,
+          "Self-repair rate halved"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "energy-diffuser": {
+      "id": "energy-diffuser",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/shadow-equipment.mjs",
+      "detail": "Tendril selection and capacity depend on the system state.",
+      "rows": [
+        [
+          1,
+          10,
+          "No additional effect"
+        ],
+        [
+          11,
+          15,
+          "Destroy one tendril"
+        ],
+        [
+          16,
+          19,
+          "Destroy one tendril; discharge −1"
+        ],
+        [
+          20,
+          24,
+          "Destroy one tendril; discharge −2; surviving capacity −2"
+        ],
+        [
+          25,
+          null,
+          "Destroy two tendrils; discharge −3; surviving capacity −4"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "capacitor": {
+      "id": "capacitor",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/vorlon-power.mjs",
+      "detail": "Capacitor charge and recharge effects depend on current state.",
+      "rows": []
+    },
+    "aegis-sensor-pod": {
+      "id": "aegis-sensor-pod",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "A specialised pod check can disable the pod.",
+      "rows": []
+    },
+    "regenerative-projector": {
+      "id": "regenerative-projector",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/regenerative-shields.mjs",
+      "detail": "Regeneration and destruction use the regenerative shield resolver.",
+      "rows": []
+    },
+    "structure": {
+      "id": "structure",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Ordinary structure has no damage critical; attached external rails can require a check.",
+      "rows": []
+    },
+    "warp-engine": {
+      "id": "warp-engine",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/battle-warp.mjs",
+      "detail": "Warp damage is handled by the specialised warp rules.",
+      "rows": []
+    },
+    "pilot": {
+      "id": "pilot",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/shadow-equipment.mjs",
+      "detail": "Specialised pilot damage handling depends on the hull.",
+      "rows": []
+    },
+    "phasing-drive": {
+      "id": "phasing-drive",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/shadow-equipment.mjs",
+      "detail": "Specialised phasing damage handling depends on the hull.",
+      "rows": []
+    },
+    "reload-rack": {
+      "id": "reload-rack",
+      "status": "specialised",
+      "tableSource": null,
+      "effectSource": "shared/missile-magazine.mjs",
+      "detail": "Magazine criticals depend on the launcher and ammunition state.",
+      "rows": []
+    },
+    "jump-engine": {
+      "id": "jump-engine",
+      "status": "no-ordinary-check",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Excluded from ordinary damage critical checks.",
+      "rows": []
+    },
+    "cargo": {
+      "id": "cargo",
+      "status": "no-ordinary-check",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Excluded from ordinary damage critical checks.",
+      "rows": []
+    },
+    "passengers": {
+      "id": "passengers",
+      "status": "no-ordinary-check",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Excluded from ordinary damage critical checks.",
+      "rows": []
+    },
+    "quarters": {
+      "id": "quarters",
+      "status": "no-ordinary-check",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Excluded from ordinary damage critical checks.",
+      "rows": []
+    },
+    "tractor": {
+      "id": "tractor",
+      "status": "no-ordinary-check",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Excluded from ordinary damage critical checks.",
+      "rows": []
+    },
+    "grappling-claw": {
+      "id": "grappling-claw",
+      "status": "no-ordinary-check",
+      "tableSource": null,
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Excluded from ordinary damage critical checks.",
+      "rows": []
+    },
+    "unresolved": {
+      "id": "unresolved",
+      "status": "needs-review",
+      "tableSource": null,
+      "effectSource": null,
+      "detail": "No ordinary critical rule has been linked for this component kind.",
+      "rows": []
+    },
+    "weapon-basic": {
+      "id": "weapon-basic",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "The printed basic table omits 13; the current scenario treats it as no additional effect.",
+      "rows": [
+        [
+          1,
+          12,
+          "No additional effect"
+        ],
+        [
+          13,
+          13,
+          "No additional effect (scenario interpretation: printed chart omits 13)"
+        ],
+        [
+          14,
+          18,
+          "Range penalty worsens by 1 per hex"
+        ],
+        [
+          19,
+          24,
+          "Damage reduced by 2 per die (minimum 1)"
+        ],
+        [
+          25,
+          null,
+          "Both range and damage penalties"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "weapon-antimatter": {
+      "id": "weapon-antimatter",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Range and accuracy penalties do not stack.",
+      "rows": [
+        [
+          1,
+          13,
+          "No additional effect"
+        ],
+        [
+          14,
+          18,
+          "Add 3 to range calculations (non-stacking)"
+        ],
+        [
+          19,
+          24,
+          "Reduce X by 2, minimum 0 (non-stacking)"
+        ],
+        [
+          25,
+          null,
+          "Both range and accuracy penalties (non-stacking)"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "weapon-array": {
+      "id": "weapon-array",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "A barrel can be destroyed; a repeat can destroy the array.",
+      "rows": [
+        [
+          1,
+          12,
+          "No additional effect"
+        ],
+        [
+          13,
+          13,
+          "No additional effect (scenario interpretation: printed chart omits 13)"
+        ],
+        [
+          14,
+          18,
+          "Range penalty worsens by 1 per hex"
+        ],
+        [
+          19,
+          19,
+          "Damage reduced by 2 per die (minimum 1)"
+        ],
+        [
+          20,
+          null,
+          "One gun destroyed; a second such critical destroys the array"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    },
+    "weapon-blast": {
+      "id": "weapon-blast",
+      "status": "ordinary",
+      "tableSource": "shared/critical-tables.mjs",
+      "effectSource": "shared/ship-condition.mjs",
+      "detail": "Ammunition loss depends on the modified roll and remaining ammunition.",
+      "rows": [
+        [
+          1,
+          18,
+          "No additional effect"
+        ],
+        [
+          19,
+          null,
+          "Destroy ammunition equal to modified roll minus 18; owner chooses remaining rounds"
+        ]
+      ],
+      "displaySource": "shared/critical-tables.mjs"
+    }
+  },
+  "byKind": {
+    "thruster": "thruster",
+    "engine": "engine",
+    "drive": "engine",
+    "sensor": "sensor",
+    "reactor": "reactor",
+    "command": "command",
+    "hangar": "hangar",
+    "control": "control-sensor",
+    "weapon": "weapon-unresolved",
+    "shield": "defensive",
+    "jammer": "defensive",
+    "shield-generator": "defensive",
+    "shield-projector": "defensive",
+    "self-repair": "self-repair",
+    "energy-diffuser": "energy-diffuser",
+    "capacitor": "capacitor",
+    "aegis-sensor-pod": "aegis-sensor-pod",
+    "regenerative-projector": "regenerative-projector",
+    "structure": "structure",
+    "warp-engine": "warp-engine",
+    "pilot": "pilot",
+    "phasing-drive": "phasing-drive",
+    "reload-rack": "reload-rack",
+    "jump-engine": "jump-engine",
+    "cargo": "cargo",
+    "passengers": "passengers",
+    "quarters": "quarters",
+    "tractor": "tractor",
+    "grappling-claw": "grappling-claw",
+    "regenerative-generator": "unresolved",
+    "unresolved": "unresolved"
+  },
+  "byWeapon": {
+    "mass-driver": "weapon-basic",
+    "improved-neutron-laser": "weapon-basic",
+    "molecular-pulsar": "weapon-basic",
+    "particle-projector": "weapon-basic",
+    "light-particle-beam": "weapon-basic",
+    "tactical-laser": "weapon-basic",
+    "assault-laser": "weapon-basic",
+    "sentinel-point-defence": "weapon-basic",
+    "medium-plasma-cannon": "weapon-basic",
+    "neutron-laser": "weapon-basic",
+    "fusion-cannon": "weapon-basic",
+    "electro-pulse-gun": "weapon-basic",
+    "molecular-disruptor": "weapon-basic",
+    "antimatter-converter": "weapon-antimatter",
+    "gravity-net": "weapon-basic",
+    "shock-cannon": "weapon-basic",
+    "light-pulse-cannon": "weapon-basic",
+    "medium-pulse-cannon": "weapon-basic",
+    "heavy-pulse-cannon": "weapon-basic",
+    "light-plasma-cannon": "weapon-basic",
+    "heavy-plasma-cannon": "weapon-basic",
+    "medium-laser-cannon": "weapon-basic",
+    "heavy-laser-cannon": "weapon-basic",
+    "mag-gun": "weapon-basic",
+    "ion-torpedo": "weapon-basic",
+    "class-s-missile-rack": "weapon-basic",
+    "energy-mine": "weapon-basic",
+    "pulsar-mine": "weapon-basic",
+    "burst-beam": "weapon-basic",
+    "imperial-laser": "weapon-basic",
+    "heavy-particle-beam": "weapon-basic",
+    "light-particle-cannon": "weapon-basic",
+    "particle-cannon": "weapon-basic",
+    "railgun": "weapon-basic",
+    "light-laser-cannon": "weapon-basic",
+    "interceptor-prototype": "weapon-basic",
+    "interceptor-mk-i": "weapon-basic",
+    "interceptor-mk-ii": "weapon-basic",
+    "heavy-interceptor-battery": "weapon-basic",
+    "class-l-missile-rack": "weapon-basic",
+    "class-b-missile-rack": "weapon-basic",
+    "class-a-missile-rack": "weapon-basic",
+    "class-r-missile-rack": "weapon-basic",
+    "class-so-missile-rack": "weapon-basic",
+    "class-lh-missile-rack": "weapon-basic",
+    "quad-particle-array": "weapon-array",
+    "laser-pulse-array": "weapon-basic",
+    "heavy-laser-pulse-array": "weapon-basic",
+    "heavy-bolter": "weapon-basic",
+    "medium-bolter": "weapon-basic",
+    "light-bolter": "weapon-basic",
+    "heavy-particle-cannon": "weapon-basic",
+    "lightning-cannon": "weapon-basic",
+    "discharge-gun": "weapon-basic",
+    "discharge-cannon": "weapon-basic",
+    "lightning-gun": "weapon-basic",
+    "discharge-pulsar": "weapon-basic",
+    "light-molecular-slicer-beam": "weapon-basic",
+    "heavy-phasing-pulse-cannon": "weapon-basic",
+    "medium-phasing-pulse-cannon": "weapon-basic",
+    "multiphased-cutter": "weapon-basic",
+    "light-multiphased-cutter": "weapon-basic",
+    "molecular-slicer-beam": "weapon-basic",
+    "heavy-molecular-slicer-beam": "weapon-basic",
+    "vortex-disruptor": "weapon-basic",
+    "federation-medium-phaser-bank": "weapon-basic",
+    "federation-light-phaser-bank": "weapon-basic",
+    "confederation-mk-xviii-phaser": "weapon-basic",
+    "confederation-mk-viii-interceptor": "weapon-basic",
+    "confederation-mk-xii-interceptor": "weapon-basic",
+    "confederation-photon-torpedo": "weapon-basic",
+    "particle-hammer": "weapon-basic",
+    "flak-cannon": "weapon-basic",
+    "medium-blast-cannon": "weapon-blast",
+    "light-blast-cannon": "weapon-blast",
+    "heavy-blast-cannon": "weapon-blast",
+    "ballistic-torpedo": "weapon-basic",
+    "plasma-accelerator": "weapon-basic",
+    "heavy-array": "weapon-array",
+    "twin-array": "weapon-array",
+    "battle-laser": "weapon-basic",
+    "plasma-stream": "weapon-basic",
+    "matter-cannon": "weapon-basic",
+    "standard-particle-beam": "weapon-basic",
+    "guardian-array": "weapon-basic",
+    "light-particle-gun": "weapon-basic",
+    "ultralight-particle-beam": "weapon-basic",
+    "ion-bolt": "weapon-basic",
+    "light-fusion-cannon": "weapon-basic",
+    "paired-particle-gun": "weapon-basic",
+    "fighter-light-particle-beam": "weapon-basic",
+    "uni-pulse-cannon": "weapon-basic",
+    "gatling-pulse-cannon": "weapon-basic",
+    "planet-cracker-beam": "weapon-basic",
+    "y-fighter-missile": "weapon-basic",
+    "basic-fighter-missile": "weapon-basic",
+    "light-ballistic-torpedo": "weapon-basic",
+    "light-ion-torpedo": "weapon-basic",
+    "federation-photon-torpedo": "weapon-basic"
+  }
+}

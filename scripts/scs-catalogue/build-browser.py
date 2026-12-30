@@ -7,6 +7,18 @@ import compose
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 CAT=ROOT/"assets/scs-catalogue"
 
+def write_critical_browser(catalogue):
+    registry=compose.critical_registry()
+    components={}
+    for entry in catalogue.values():
+        link=compose.critical_link(entry)
+        if link:
+            components[entry["id"]]=[link["tableId"],link.get("weaponId")]
+            if link.get("candidateWeaponIds"): components[entry["id"]].append(link["candidateWeaponIds"])
+    data={"profiles":registry["profiles"],"components":components}
+    (CAT/"critical-browser.js").write_text("window.SCS_CRITICAL_LINKS="+
+        json.dumps(data,ensure_ascii=True,separators=(",",":"))+";\n")
+
 def main():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:index=json.load(f)
     curated=json.loads((CAT/"catalogue.json").read_text())["entries"]
@@ -39,6 +51,7 @@ def main():
         rows.append({"id":e["id"],"kind":e["kind"],"label":e["label"],
                      "status":e["status"],"image":"arcs/"+e["id"]+".svg",
                      "crop":[0,0,w,h],"size":[w,h],"source":e["source"]})
+    write_critical_browser(catalogue)
     (CAT/"browser-data.js").write_text("window.SCS_CATALOGUE="+
         json.dumps(rows,ensure_ascii=True,separators=(",",":"))+";\n")
 

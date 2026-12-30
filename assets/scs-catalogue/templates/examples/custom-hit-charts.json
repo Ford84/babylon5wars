@@ -1,0 +1,199 @@
+{
+  "template": "standard-ship",
+  "templateFields": {
+    "shipName": "Custom Cruiser",
+    "shipClass": "Cruiser",
+    "inService": 2258,
+    "pointValue": 540,
+    "rammingFactor": 260,
+    "jumpDelay": "24 Turns",
+    "turnCost": "4/3 Speed",
+    "turnDelay": "4/3 Speed",
+    "accelDecel": "3 Thrust",
+    "pivotCost": "3+3 Thrust",
+    "rollCost": "1+1 Thrust",
+    "forwardAftDefense": 14,
+    "starboardPortDefense": 16,
+    "engineEfficiency": "3/1",
+    "extraPower": 0,
+    "initiativeBonus": 0,
+    "versionLabel": "Version 1: Draft",
+    "speedTable": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "turnCostTable": [
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16
+    ],
+    "turnDelayTable": [
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16
+    ]
+  },
+  "placements": [],
+  "hitChartPlan": {
+    "systems": [
+      {
+        "id": "retro_thrust",
+        "label": "Retro Thrust",
+        "sections": [
+          "forward"
+        ],
+        "weight": 3
+      },
+      {
+        "id": "pulse_cannon",
+        "label": "Pulse Cannon",
+        "sections": [
+          "forward"
+        ],
+        "weight": 2
+      },
+      {
+        "id": "medium_laser",
+        "label": "Medium Laser",
+        "sections": [
+          "forward"
+        ],
+        "weight": 1
+      },
+      {
+        "id": "particle_beam",
+        "label": "Particle Beam",
+        "sections": [
+          "forward",
+          "side"
+        ],
+        "weight": 2
+      },
+      {
+        "id": "forward_structure",
+        "label": "Forward Struct",
+        "sections": [
+          "forward"
+        ],
+        "weight": 6
+      },
+      {
+        "id": "side_thrust",
+        "label": "Port/Stb Thrust",
+        "sections": [
+          "side"
+        ],
+        "weight": 2
+      },
+      {
+        "id": "side_structure",
+        "label": "Port/Stb Struct",
+        "sections": [
+          "side"
+        ],
+        "weight": 6
+      },
+      {
+        "id": "main_thrust",
+        "label": "Main Thrust",
+        "sections": [
+          "aft"
+        ],
+        "weight": 3
+      },
+      {
+        "id": "aft_structure",
+        "label": "Aft Struct",
+        "sections": [
+          "aft"
+        ],
+        "weight": 6
+      },
+      {
+        "id": "primary_structure",
+        "label": "Primary Struct",
+        "sections": [
+          "primary"
+        ],
+        "weight": 7
+      },
+      {
+        "id": "sensors",
+        "label": "Sensors",
+        "sections": [
+          "primary"
+        ],
+        "weight": 3
+      },
+      {
+        "id": "custom_lab",
+        "label": "Research Lab",
+        "sections": [
+          "primary"
+        ],
+        "weight": 2
+      },
+      {
+        "id": "reactor",
+        "label": "Reactor",
+        "sections": [
+          "primary"
+        ],
+        "weight": 3
+      },
+      {
+        "id": "command",
+        "label": "C & C",
+        "sections": [
+          "primary"
+        ],
+        "weight": 2
+      }
+    ],
+    "charts": {
+      "forward": {
+        "fromSystems": true,
+        "preset": "section"
+      },
+      "side": {
+        "fromSystems": true,
+        "preset": "section"
+      },
+      "aft": {
+        "fromSystems": true,
+        "preset": "section"
+      },
+      "primary": {
+        "fromSystems": true
+      }
+    }
+  }
+}
