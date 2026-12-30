@@ -279,10 +279,10 @@
       "coverageDegrees": 360,
       "source": "public/images/centauri-civilian-freighter-v1-2e-rp2-live.svg",
       "viewBox": [
-        313.856,
-        525.262,
-        17.35,
-        17.35
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan691",
@@ -313,7 +313,14 @@
         533.9375
       ],
       "status": "source-selection",
-      "occurrences": 66
+      "occurrences": 66,
+      "sourceViewBox": [
+        313.856,
+        525.262,
+        17.35,
+        17.35
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-000-060",
@@ -352,15 +359,22 @@
         "scscan2430"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-030",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         255.7676,
         169.8235,
         16.6987,
         18.4669
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-030",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-000-090",
@@ -371,10 +385,10 @@
       "coverageDegrees": 90,
       "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
       "viewBox": [
-        401.93,
-        332.909,
-        13.437,
-        14.453
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2019",
@@ -405,7 +419,14 @@
         341.4902
       ],
       "status": "source-selection",
-      "occurrences": 2
+      "occurrences": 2,
+      "sourceViewBox": [
+        401.93,
+        332.909,
+        13.437,
+        14.453
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-000-120",
@@ -416,10 +437,10 @@
       "coverageDegrees": 120,
       "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
       "viewBox": [
-        579.337,
-        623.559,
-        12.393,
-        12.934
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2322",
@@ -450,7 +471,14 @@
         631.2061
       ],
       "status": "source-selection",
-      "occurrences": 262
+      "occurrences": 262,
+      "sourceViewBox": [
+        579.337,
+        623.559,
+        12.393,
+        12.934
+      ],
+      "gridScale": 0.99999637
     },
     {
       "id": "arc-000-150",
@@ -489,15 +517,22 @@
         "scscan2644"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         562.3344,
         496.2236,
         20.2206,
         20.446
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-120",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-000-180",
@@ -508,10 +543,10 @@
       "coverageDegrees": 180,
       "source": "public/images/centauri-centaurum-upgraded-v1-2e-s5-live.svg",
       "viewBox": [
-        548.49,
-        513.2,
-        13.673,
-        16.692
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan1578",
@@ -542,7 +577,14 @@
         521.7813
       ],
       "status": "source-selection",
-      "occurrences": 217
+      "occurrences": 217,
+      "sourceViewBox": [
+        548.49,
+        513.2,
+        13.673,
+        16.692
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-000-240",
@@ -553,10 +595,10 @@
       "coverageDegrees": 240,
       "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
       "viewBox": [
-        413.522,
-        699.699,
-        14.913,
-        15.598
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan787",
@@ -587,7 +629,14 @@
         707.4596
       ],
       "status": "source-selection",
-      "occurrences": 15
+      "occurrences": 15,
+      "sourceViewBox": [
+        413.522,
+        699.699,
+        14.913,
+        15.598
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-030-090",
@@ -626,15 +675,22 @@
         "scscan2430"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-030",
+      "rotationDegrees": 60,
+      "occurrences": 0,
+      "sourceViewBox": [
         255.467,
         171.2,
         18.4669,
         16.7896
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-030",
-      "rotationDegrees": 60,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-030-120",
@@ -673,15 +729,22 @@
         "scscan2027"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-090",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         399.6828,
         331.4885,
         18.8633,
         19.2352
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-000-090",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-030-150",
@@ -692,10 +755,10 @@
       "coverageDegrees": 120,
       "source": "public/images/federation-constellation-live.svg",
       "viewBox": [
-        501.522,
-        446.952,
-        15.287,
-        15.1
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan1084",
@@ -726,7 +789,14 @@
         454.502
       ],
       "status": "source-selection",
-      "occurrences": 2
+      "occurrences": 2,
+      "sourceViewBox": [
+        501.522,
+        446.952,
+        15.287,
+        15.1
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-030-180",
@@ -765,15 +835,22 @@
         "scscan2644"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": 60,
+      "occurrences": 0,
+      "sourceViewBox": [
         562.0664,
         497.545,
         20.446,
         20.4292
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-120",
-      "rotationDegrees": 60,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-030-210",
@@ -812,15 +889,22 @@
         "scscan1586"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-180",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         545.1233,
         511.7798,
         20.1872,
         21.2922
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-000-180",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-030-270",
@@ -859,15 +943,22 @@
         "scscan795"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-240",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         410.6158,
         696.9602,
         20.714,
         20.9648
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-000-240",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-060-120",
@@ -906,15 +997,22 @@
         "scscan673"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": -90,
+      "occurrences": 0,
+      "sourceViewBox": [
         298.8763,
         220.221,
         15.329,
         15.329
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-150-210",
-      "rotationDegrees": -90,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-060-150",
@@ -953,15 +1051,22 @@
         "scscan2149"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-090-180",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         398.6825,
         612.0454,
         18.8628,
         19.2343
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-090-180",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-060-180",
@@ -972,10 +1077,10 @@
       "coverageDegrees": 120,
       "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
       "viewBox": [
-        579.337,
-        749.387,
-        12.393,
-        12.932
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2419",
@@ -1006,7 +1111,14 @@
         754.6729
       ],
       "status": "source-selection",
-      "occurrences": 78
+      "occurrences": 78,
+      "sourceViewBox": [
+        579.337,
+        749.387,
+        12.393,
+        12.932
+      ],
+      "gridScale": 0.99999637
     },
     {
       "id": "arc-060-210",
@@ -1045,15 +1157,22 @@
         "scscan2644"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": 90,
+      "occurrences": 0,
+      "sourceViewBox": [
         563.8498,
         497.545,
         15.3092,
         18.7572
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-120",
-      "rotationDegrees": 90,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-060-240",
@@ -1064,10 +1183,10 @@
       "coverageDegrees": 180,
       "source": "public/images/centauri-astur-v2-2e-wcr-1985-live.svg",
       "viewBox": [
-        302.664,
-        755.373,
-        16.006,
-        14.587
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan4158",
@@ -1098,7 +1217,14 @@
         761.245
       ],
       "status": "source-selection",
-      "occurrences": 65
+      "occurrences": 65,
+      "sourceViewBox": [
+        302.664,
+        755.373,
+        16.006,
+        14.587
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-060-300",
@@ -1109,10 +1235,10 @@
       "coverageDegrees": 240,
       "source": "public/images/centauri-javelin-v1-2e-rp2-live.svg",
       "viewBox": [
-        304.089,
-        652.492,
-        16.085,
-        14.147
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan609",
@@ -1143,7 +1269,14 @@
         658.3633
       ],
       "status": "source-selection",
-      "occurrences": 22
+      "occurrences": 22,
+      "sourceViewBox": [
+        304.089,
+        652.492,
+        16.085,
+        14.147
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-090-150",
@@ -1182,15 +1315,22 @@
         "scscan673"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": -60,
+      "occurrences": 0,
+      "sourceViewBox": [
         297.073,
         218.7477,
         18.5038,
         16.8023
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-150-210",
-      "rotationDegrees": -60,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-090-180",
@@ -1201,10 +1341,10 @@
       "coverageDegrees": 90,
       "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
       "viewBox": [
-        400.93,
-        615.407,
-        13.437,
-        14.452
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2141",
@@ -1235,7 +1375,14 @@
         621.2793
       ],
       "status": "source-selection",
-      "occurrences": 2
+      "occurrences": 2,
+      "sourceViewBox": [
+        400.93,
+        615.407,
+        13.437,
+        14.452
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-090-210",
@@ -1274,15 +1421,22 @@
         "scscan2427"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-060-180",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         576.1362,
         747.773,
         17.1987,
         17.3959
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-060-180",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.99999637
     },
     {
       "id": "arc-090-240",
@@ -1321,15 +1475,22 @@
         "scscan2644"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": 120,
+      "occurrences": 0,
+      "sourceViewBox": [
         559.9182,
         497.545,
         20.446,
         22.1532
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-120",
-      "rotationDegrees": 120,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-090-270",
@@ -1340,10 +1501,10 @@
       "coverageDegrees": 180,
       "source": "public/images/balvarin-live.svg",
       "viewBox": [
-        304.2,
-        761.075,
-        15.1,
-        14.287
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan1618",
@@ -1374,7 +1535,14 @@
         767.1249
       ],
       "status": "source-selection",
-      "occurrences": 110
+      "occurrences": 110,
+      "sourceViewBox": [
+        304.2,
+        761.075,
+        15.1,
+        14.287
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-090-330",
@@ -1413,15 +1581,22 @@
         "scscan617"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-060-300",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         301.0336,
         649.2389,
         21.0035,
         20.2942
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-060-300",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-120-000",
@@ -1432,10 +1607,10 @@
       "coverageDegrees": 240,
       "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
       "viewBox": [
-        189.938,
-        699.699,
-        14.913,
-        15.598
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan778",
@@ -1466,7 +1641,14 @@
         707.4596
       ],
       "status": "source-selection",
-      "occurrences": 15
+      "occurrences": 15,
+      "sourceViewBox": [
+        189.938,
+        699.699,
+        14.913,
+        15.598
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-120-180",
@@ -1505,15 +1687,22 @@
         "scscan673"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         297.3851,
         218.428,
         16.7205,
         18.5038
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-150-210",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-120-210",
@@ -1552,15 +1741,22 @@
         "scscan2149"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-090-180",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         397.3288,
         613.6236,
         18.8628,
         19.2343
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-090-180",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-120-240",
@@ -1571,10 +1767,10 @@
       "coverageDegrees": 120,
       "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
       "viewBox": [
-        530.966,
-        749.238,
-        13.48,
-        13.668
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2373",
@@ -1605,7 +1801,14 @@
         754.6807
       ],
       "status": "source-selection",
-      "occurrences": 129
+      "occurrences": 129,
+      "sourceViewBox": [
+        530.966,
+        749.238,
+        13.48,
+        13.668
+      ],
+      "gridScale": 1.0
     },
     {
       "id": "arc-120-270",
@@ -1644,15 +1847,22 @@
         "scscan2635"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": -120,
+      "occurrences": 0,
+      "sourceViewBox": [
         23.9021,
         510.246,
         20.446,
         22.1532
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-240-030",
-      "rotationDegrees": -120,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-120-300",
@@ -1663,10 +1873,10 @@
       "coverageDegrees": 180,
       "source": "public/images/centauri-orto-v3-2e-wcr-live.svg",
       "viewBox": [
-        207.82,
-        688.462,
-        16.005,
-        14.587
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan1074",
@@ -1697,7 +1907,14 @@
         694.334
       ],
       "status": "source-selection",
-      "occurrences": 65
+      "occurrences": 65,
+      "sourceViewBox": [
+        207.82,
+        688.462,
+        16.005,
+        14.587
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-150-030",
@@ -1736,15 +1953,22 @@
         "scscan786"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-120-000",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         187.0049,
         697.0603,
         20.714,
         20.9648
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-120-000",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-150-210",
@@ -1755,10 +1979,10 @@
       "coverageDegrees": 60,
       "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
       "viewBox": [
-        299.729,
-        220.221,
-        10.457,
-        15.329
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan663",
@@ -1789,7 +2013,14 @@
         226.3125
       ],
       "status": "source-selection",
-      "occurrences": 1
+      "occurrences": 1,
+      "sourceViewBox": [
+        299.729,
+        220.221,
+        10.457,
+        15.329
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-150-240",
@@ -1828,15 +2059,22 @@
         "scscan2091"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-180-270",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         202.3105,
         610.6238,
         18.8628,
         19.2343
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-180-270",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-150-270",
@@ -1875,15 +2113,22 @@
         "scscan2381"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-120-240",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         527.7564,
         746.5971,
         18.508,
         18.5768
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-120-240",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 1.0
     },
     {
       "id": "arc-150-300",
@@ -1922,15 +2167,22 @@
         "scscan2635"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": -90,
+      "occurrences": 0,
+      "sourceViewBox": [
         25.108,
         510.246,
         15.3087,
         18.7571
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-240-030",
-      "rotationDegrees": -90,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-150-330",
@@ -1969,15 +2221,22 @@
         "scscan1082"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-120-300",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         204.5944,
         685.0244,
         21.1542,
         20.6352
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-120-300",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-180-000",
@@ -1988,10 +2247,10 @@
       "coverageDegrees": 180,
       "source": "public/images/centauri-astur-v2-2e-wcr-2005-live.svg",
       "viewBox": [
-        117.83,
-        448.987,
-        13.673,
-        16.692
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan3794",
@@ -2022,7 +2281,14 @@
         457.5679
       ],
       "status": "source-selection",
-      "occurrences": 220
+      "occurrences": 220,
+      "sourceViewBox": [
+        117.83,
+        448.987,
+        13.673,
+        16.692
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-180-060",
@@ -2033,10 +2299,10 @@
       "coverageDegrees": 240,
       "source": "public/images/centauri-tatros-v3-2e-wcr-live.svg",
       "viewBox": [
-        222.916,
-        403.15,
-        14.912,
-        15.598
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan716",
@@ -2067,7 +2333,14 @@
         410.9873
       ],
       "status": "source-selection",
-      "occurrences": 53
+      "occurrences": 53,
+      "sourceViewBox": [
+        222.916,
+        403.15,
+        14.912,
+        15.598
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-180-240",
@@ -2106,15 +2379,22 @@
         "scscan673"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         295.8121,
         218.4177,
         16.7205,
         18.5038
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-150-210",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-180-270",
@@ -2125,10 +2405,10 @@
       "coverageDegrees": 90,
       "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
       "viewBox": [
-        204.135,
-        612.407,
-        13.437,
-        14.452
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2083",
@@ -2159,7 +2439,14 @@
         618.2793
       ],
       "status": "source-selection",
-      "occurrences": 2
+      "occurrences": 2,
+      "sourceViewBox": [
+        204.135,
+        612.407,
+        13.437,
+        14.452
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-180-300",
@@ -2170,10 +2457,10 @@
       "coverageDegrees": 120,
       "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
       "viewBox": [
-        506.024,
-        749.497,
-        12.394,
-        12.932
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2428",
@@ -2204,7 +2491,14 @@
         754.7822
       ],
       "status": "source-selection",
-      "occurrences": 78
+      "occurrences": 78,
+      "sourceViewBox": [
+        506.024,
+        749.497,
+        12.394,
+        12.932
+      ],
+      "gridScale": 1.00005922
     },
     {
       "id": "arc-180-330",
@@ -2243,15 +2537,22 @@
         "scscan2635"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": -60,
+      "occurrences": 0,
+      "sourceViewBox": [
         21.7542,
         510.246,
         20.446,
         20.429
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-240-030",
-      "rotationDegrees": -60,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-210-000",
@@ -2290,15 +2591,22 @@
         "scscan2635"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         21.7119,
         508.9244,
         20.2206,
         20.446
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-240-030",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-210-030",
@@ -2337,15 +2645,22 @@
         "scscan3802"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-180-000",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         114.9177,
         445.87,
         20.1872,
         21.2922
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-180-000",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-210-090",
@@ -2384,15 +2699,22 @@
         "scscan724"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-180-060",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         220.0212,
         400.5217,
         20.7132,
         20.9643
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-180-060",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-210-270",
@@ -2431,15 +2753,22 @@
         "scscan673"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": 60,
+      "occurrences": 0,
+      "sourceViewBox": [
         294.3485,
         218.7298,
         18.5038,
         16.8202
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-150-210",
-      "rotationDegrees": 60,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-210-300",
@@ -2478,15 +2807,22 @@
         "scscan2091"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-180-270",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         200.9568,
         609.0452,
         18.8628,
         19.2343
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-180-270",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-210-330",
@@ -2497,10 +2833,10 @@
       "coverageDegrees": 120,
       "source": "public/images/federation-constellation-live.svg",
       "viewBox": [
-        113.383,
-        452.659,
-        15.288,
-        15.1
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan1075",
@@ -2531,7 +2867,14 @@
         460.209
       ],
       "status": "source-selection",
-      "occurrences": 2
+      "occurrences": 2,
+      "sourceViewBox": [
+        113.383,
+        452.659,
+        15.288,
+        15.1
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-240-000",
@@ -2542,10 +2885,10 @@
       "coverageDegrees": 120,
       "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
       "viewBox": [
-        506.024,
-        623.45,
-        12.394,
-        12.932
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2331",
@@ -2576,7 +2919,14 @@
         631.0967
       ],
       "status": "source-selection",
-      "occurrences": 259
+      "occurrences": 259,
+      "sourceViewBox": [
+        506.024,
+        623.45,
+        12.394,
+        12.932
+      ],
+      "gridScale": 1.00006604
     },
     {
       "id": "arc-240-030",
@@ -2587,10 +2937,10 @@
       "coverageDegrees": 150,
       "source": "public/images/narn-jastat-live.svg",
       "viewBox": [
-        25.108,
-        510.246,
-        14.577,
-        15.193
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2627",
@@ -2621,7 +2971,14 @@
         519.5667
       ],
       "status": "source-selection",
-      "occurrences": 1
+      "occurrences": 1,
+      "sourceViewBox": [
+        25.108,
+        510.246,
+        14.577,
+        15.193
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-240-060",
@@ -2632,10 +2989,10 @@
       "coverageDegrees": 180,
       "source": "public/images/earth-apollo-live.svg",
       "viewBox": [
-        195.827,
-        348.95,
-        16.005,
-        14.587
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2012",
@@ -2666,7 +3023,14 @@
         357.665
       ],
       "status": "source-selection",
-      "occurrences": 132
+      "occurrences": 132,
+      "sourceViewBox": [
+        195.827,
+        348.95,
+        16.005,
+        14.587
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-240-120",
@@ -2677,10 +3041,10 @@
       "coverageDegrees": 240,
       "source": "public/images/narn-tnorr-live.svg",
       "viewBox": [
-        302.393,
-        223.082,
-        16.085,
-        14.148
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan368",
@@ -2711,7 +3075,14 @@
         231.3579
       ],
       "status": "source-selection",
-      "occurrences": 109
+      "occurrences": 109,
+      "sourceViewBox": [
+        302.393,
+        223.082,
+        16.085,
+        14.148
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-240-300",
@@ -2750,15 +3121,22 @@
         "scscan673"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-150-210",
+      "rotationDegrees": 90,
+      "occurrences": 0,
+      "sourceViewBox": [
         295.7303,
         220.221,
         15.329,
         15.329
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-150-210",
-      "rotationDegrees": 90,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-240-330",
@@ -2797,15 +3175,22 @@
         "scscan1626"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-270-000",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         201.9563,
         334.4896,
         18.8628,
         19.2343
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-270-000",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-270-000",
@@ -2816,10 +3201,10 @@
       "coverageDegrees": 90,
       "source": "public/images/centauri-worthus-v2-2e-wcr-live.svg",
       "viewBox": [
-        205.135,
-        335.91,
-        13.437,
-        14.452
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan1618",
@@ -2850,7 +3235,14 @@
         344.4905
       ],
       "status": "source-selection",
-      "occurrences": 2
+      "occurrences": 2,
+      "sourceViewBox": [
+        205.135,
+        335.91,
+        13.437,
+        14.452
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-270-030",
@@ -2889,15 +3281,22 @@
         "scscan2339"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-000",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         504.4195,
         620.6002,
         17.1995,
         17.3964
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-240-000",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 1.00006604
     },
     {
       "id": "arc-270-060",
@@ -2936,15 +3335,22 @@
         "scscan2635"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-030",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         23.4361,
         506.7765,
         20.2206,
         20.446
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-240-030",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-270-090",
@@ -2955,10 +3361,10 @@
       "coverageDegrees": 180,
       "source": "public/images/centauri-daverous-v2-2e-wcr-live.svg",
       "viewBox": [
-        353.2,
-        357.95,
-        15.1,
-        14.287
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan583",
@@ -2989,7 +3395,14 @@
         366.1874
       ],
       "status": "source-selection",
-      "occurrences": 203
+      "occurrences": 203,
+      "sourceViewBox": [
+        353.2,
+        357.95,
+        15.1,
+        14.287
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-270-150",
@@ -3028,15 +3441,22 @@
         "scscan376"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-240-120",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         300.5395,
         220.1508,
         21.004,
         20.295
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-240-120",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-270-330",
@@ -3075,15 +3495,22 @@
         "scscan2430"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-030",
+      "rotationDegrees": -60,
+      "occurrences": 0,
+      "sourceViewBox": [
         252.7063,
         171.2,
         18.4669,
         16.79
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-030",
-      "rotationDegrees": -60,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-300-000",
@@ -3122,15 +3549,22 @@
         "scscan2430"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-030",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         254.1737,
         169.8237,
         16.6987,
         18.4669
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-030",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-300-030",
@@ -3169,15 +3603,22 @@
         "scscan1626"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-270-000",
+      "rotationDegrees": 30,
+      "occurrences": 0,
+      "sourceViewBox": [
         203.3108,
         332.9111,
         18.8628,
         19.2343
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-270-000",
-      "rotationDegrees": 30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-300-060",
@@ -3188,10 +3629,10 @@
       "coverageDegrees": 120,
       "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
       "viewBox": [
-        530.966,
-        622.973,
-        13.48,
-        13.668
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2182",
@@ -3222,7 +3663,14 @@
         631.1982
       ],
       "status": "source-selection",
-      "occurrences": 392
+      "occurrences": 392,
+      "sourceViewBox": [
+        530.966,
+        622.973,
+        13.48,
+        13.668
+      ],
+      "gridScale": 1.0
     },
     {
       "id": "arc-300-090",
@@ -3261,15 +3709,22 @@
         "scscan2644"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-330-120",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         560.6104,
         494.0754,
         20.2206,
         20.446
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-330-120",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-300-120",
@@ -3280,10 +3735,10 @@
       "coverageDegrees": 180,
       "source": "public/images/centauri-talvan-v2-2e-wcr-1990-live.svg",
       "viewBox": [
-        565.36,
-        710.331,
-        16.005,
-        14.586
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan1615",
@@ -3314,7 +3769,14 @@
         719.047
       ],
       "status": "source-selection",
-      "occurrences": 127
+      "occurrences": 127,
+      "sourceViewBox": [
+        565.36,
+        710.331,
+        16.005,
+        14.586
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-300-180",
@@ -3325,10 +3787,10 @@
       "coverageDegrees": 240,
       "source": "public/images/accelerator-primus-2090-live.svg",
       "viewBox": [
-        477.939,
-        492.703,
-        14.913,
-        15.598
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan1575",
@@ -3359,7 +3821,14 @@
         500.5405
       ],
       "status": "source-selection",
-      "occurrences": 53
+      "occurrences": 53,
+      "sourceViewBox": [
+        477.939,
+        492.703,
+        14.913,
+        15.598
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-330-030",
@@ -3370,10 +3839,10 @@
       "coverageDegrees": 60,
       "source": "public/images/earth-hyperion-command-cruiser-live.svg",
       "viewBox": [
-        258.092,
-        171.2,
-        10.456,
-        15.287
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2422",
@@ -3404,7 +3873,14 @@
         180.4374
       ],
       "status": "source-selection",
-      "occurrences": 7
+      "occurrences": 7,
+      "sourceViewBox": [
+        258.092,
+        171.2,
+        10.456,
+        15.287
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-330-060",
@@ -3443,15 +3919,22 @@
         "scscan2027"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-090",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         398.3281,
         329.9103,
         18.8633,
         19.2352
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-000-090",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-330-090",
@@ -3490,15 +3973,22 @@
         "scscan2330"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-120",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         576.1357,
         620.7092,
         17.1997,
         17.3977
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-000-120",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.99999637
     },
     {
       "id": "arc-330-120",
@@ -3509,10 +3999,10 @@
       "coverageDegrees": 150,
       "source": "public/images/narn-jastat-live.svg",
       "viewBox": [
-        564.582,
-        497.545,
-        14.577,
-        15.193
+        -10,
+        -10,
+        20,
+        20
       ],
       "elements": [
         "scscan2636",
@@ -3543,7 +4033,14 @@
         506.8655
       ],
       "status": "source-selection",
-      "occurrences": 1
+      "occurrences": 1,
+      "sourceViewBox": [
+        564.582,
+        497.545,
+        14.577,
+        15.193
+      ],
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-330-150",
@@ -3582,15 +4079,22 @@
         "scscan1586"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-180",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         544.888,
         510.0831,
         20.1872,
         21.2922
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-000-180",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     },
     {
       "id": "arc-330-210",
@@ -3629,15 +4133,60 @@
         "scscan795"
       ],
       "viewBox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "status": "source-rotated",
+      "sourceId": "arc-000-240",
+      "rotationDegrees": -30,
+      "occurrences": 0,
+      "sourceViewBox": [
         410.6542,
         697.0608,
         20.714,
         20.9648
       ],
-      "status": "source-rotated",
-      "sourceId": "arc-000-240",
-      "rotationDegrees": -30,
-      "occurrences": 0
+      "gridScale": 0.88486341
     }
-  ]
+  ],
+  "gridReference": {
+    "id": "arc-300-060",
+    "source": "public/images/centauri-centaurum-v2-2e-wcr-2005-live.svg",
+    "elements": [
+      "scscan2182",
+      "scscan2183",
+      "scscan2185",
+      "scscan2184",
+      "scscan2186",
+      "scscan2187",
+      "scscan2188",
+      "scscan2189",
+      "scscan2190"
+    ],
+    "sectorElements": [
+      "scscan2182",
+      "scscan2183"
+    ],
+    "gridElements": [
+      "scscan2185",
+      "scscan2184",
+      "scscan2186",
+      "scscan2187",
+      "scscan2188",
+      "scscan2189",
+      "scscan2190"
+    ],
+    "center": [
+      537.7061,
+      631.1982
+    ],
+    "viewBox": [
+      530.966,
+      622.973,
+      13.48,
+      13.668
+    ]
+  }
 }

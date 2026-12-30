@@ -82,6 +82,18 @@ class CatalogueTests(unittest.TestCase):
             root=cat.compose({"placements":[{"id":e["id"],"x":10,"y":10}]})
             self.assertEqual(root.find(cat.S+"g").get("data-catalogue-id"),e["id"])
 
+    def test_arc_grids_are_identical_and_centred(self):
+        data=json.loads((cat.CAT/"arc-catalogue.json").read_text())
+        common=None
+        for e in data["entries"]:
+            self.assertEqual(e["viewBox"],[-10,-10,20,20])
+            self.assertGreater(e["gridScale"],0)
+            preview=cat.parse_svg(cat.CAT/"arcs"/(e["id"]+".svg"))
+            grid=next(n for n in preview if n.get("data-arc-layer")=="grid")
+            encoded=ET.tostring(grid)
+            if common is None:common=encoded
+            self.assertEqual(encoded,common,e["id"])
+
     def test_arc_lookup_and_rotated_grid(self):
         import subprocess
         cli=ROOT/"scripts/scs-catalogue/compose.py"
@@ -136,3 +148,4 @@ class CatalogueTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+

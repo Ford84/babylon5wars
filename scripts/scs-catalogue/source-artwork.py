@@ -81,7 +81,7 @@ def extract(path,expected,ids,box,clip=False):
     return root
 
 
-def extract_symbol(entry, expected):
+def extract_raw_symbol(entry, expected):
     """Layer the source shading below all seven grid outlines."""
     angle=entry.get("rotationDegrees",0)
     if "sectorElements" not in entry:
@@ -110,3 +110,29 @@ def extract_symbol(entry, expected):
         group=ET.SubElement(root,S+"g",attrs)
         group.extend(list(part))
     return root
+
+
+def normalise_symbol(raw, reference, entry, reference_entry):
+    """Use a single source grid and scale the source sector about its hub."""
+    root=ET.Element(S+"svg",{"viewBox":" ".join(map(str,entry["viewBox"])),
+                            "width":str(entry["viewBox"][2]),"height":str(entry["viewBox"][3])})
+    sector=next(n for n in raw if n.get("data-arc-layer")=="sector")
+    grid=next(n for n in reference if n.get("data-arc-layer")=="grid")
+    cx,cy=entry["center"];gx,gy=reference_entry["center"]
+    sector_group=ET.SubElement(root,S+"g",{"data-arc-layer":"sector",
+        "transform":f"scale({entry['gridScale']}) translate({-cx} {-cy})"})
+    sector_group.append(copy.deepcopy(sector))
+    grid_group=ET.SubElement(root,S+"g",{"data-arc-layer":"grid",
+        "transform":f"translate({-gx} {-gy})"})
+    grid_group.append(copy.deepcopy(grid))
+    return root
+
+def extract_symbol(entry, expected, grid_reference=None, grid_expected=None):
+    if "gridScale" not in entry:
+        return extract_raw_symbol(entry,expected)
+    if grid_reference is None or grid_expected is None:
+        raise ValueError("Standardised arcs require the catalogue grid reference")
+    raw_entry={**entry,"viewBox":entry["sourceViewBox"]}
+    raw=extract_raw_symbol(raw_entry,expected)
+    reference=extract_raw_symbol(grid_reference,grid_expected)
+    return normalise_symbol(raw,reference,entry,grid_reference)

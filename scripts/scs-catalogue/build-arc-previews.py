@@ -17,8 +17,11 @@ def main():
     out=CAT/"arcs"
     out.mkdir(exist_ok=True)
     for e in data["entries"]:
-        root=art.extract_symbol(e,data["sources"][e["source"]])
+        reference=data.get("gridReference")
+        root=art.extract_symbol(e,data["sources"][e["source"]],reference,
+            data["sources"][reference["source"]] if reference else None)
         ET.ElementTree(root).write(out/(e["id"]+".svg"),encoding="utf-8",xml_declaration=True)
     print(f"Exported {len(data['entries'])} source arc previews.")
 
 if __name__=="__main__":main()
+
