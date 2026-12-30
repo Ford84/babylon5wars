@@ -1,3 +1,4 @@
+import {isReleasedCustomConversion} from './reviewed-custom-conversions.mjs';
 import {customGeometryDraftIssues,isCustomGeometryDraftSystem} from './custom-geometry-review.mjs';
 import {reviewedShadowOutpostProfile} from './shadow-outpost-source.mjs';
 import {validCompositeArc} from './hex-lane-arcs.mjs';
@@ -50,7 +51,7 @@ export function validateShipRecord(ship){
  for(const k of ['id','name','faction','class'])if(typeof ship[k]!=='string'||!ship[k].trim())bad(k,'Required text');
  const unpricedDraft=ship.combatPoints===null&&ship.valuationStatus==='unpriced'&&ship.selectable===false&&ship.automaticCombatReady===false;
  if(ship.valuationStatus==='unpriced'&&!unpricedDraft)bad('valuationStatus','Unpriced records must remain disabled with null combat points');
- if(!fixedGate&&!unpricedDraft&&!reviewedShadowOutpostProfile(ship)&&!planetKillerScenarioValuation(ship)&&(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true))bad('combatPoints','Zero requires a provisional unknown printed valuation or the exact user-authorised Planet-Killer N/A source with zero game points');
+ if(!fixedGate&&!unpricedDraft&&!isReleasedCustomConversion(ship)&&!reviewedShadowOutpostProfile(ship)&&!planetKillerScenarioValuation(ship)&&(ship.combatPoints===0?ship.provisionalCombatPoints!==true||ship.source?.printedPointValue!=='?':!integer(ship.combatPoints,1)||ship.provisionalCombatPoints===true))bad('combatPoints','Zero requires a provisional unknown printed valuation or the exact user-authorised Planet-Killer N/A source with zero game points');
  for(const k of ['sensorStrength','dataRevision'])if(!integer(ship[k],1))bad(k,'Expected positive integer');
  if(!ship.source?.publication||!ship.source?.revision)bad('source','Publication and revision required');
  for(const k of ['forward','aft','port','starboard'])if(!integer(ship.defence?.[k],1))bad('defence.'+k,'Missing defence value');
