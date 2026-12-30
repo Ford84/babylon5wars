@@ -65,7 +65,8 @@ function select(e){
   :e.status==='generated-from-record'
   ?'Generated from the weapon record using the source card frame. No icon or armour is inferred.'
   :'Source-region preview. Check labels, adjacent artwork and damage geometry before inserting.';
- $('command').textContent='python3 scripts/scs-catalogue/compose.py show '+e.id;
+ $('command').textContent='python3 scripts/scs-catalogue/compose.py '+
+  (e.kind==='weapon-arc'?'arc-info ':'show ')+e.id;
 }
 if(new URLSearchParams(location.search).get('type')==='arcs') $('kind').value='weapon-arc';
 $('query').oninput=$('kind').onchange=()=>{limit=100;render()};

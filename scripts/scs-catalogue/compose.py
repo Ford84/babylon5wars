@@ -141,6 +141,22 @@ def fragment(entry, fields=None):
         node.set("data-original-text",original)
     return root
 
+def arc_metadata(entry):
+    """Return catalogue bearings; artwork alone does not verify a mount."""
+    if entry.get("kind") != "weapon-arc":
+        raise ValueError("Expected a weapon arc catalogue entry")
+    start,end,coverage=(entry[k] for k in ("start","end","coverageDegrees"))
+    if any(isinstance(v,bool) or not isinstance(v,int) for v in (start,end,coverage)):
+        raise ValueError("Arc bearings must be integer degrees")
+    if not (0<=start<360 and 0<=end<360 and 0<coverage<=360):
+        raise ValueError("Invalid arc bearings")
+    if coverage == 360 and start != 0:
+        raise ValueError("Full-circle arcs must start at zero")
+    if coverage != ((end-start)%360 or 360):
+        raise ValueError("Arc coverage does not match its bearings")
+    return {"start":start,"end":360 if coverage==360 else end,
+            "coverageDegrees":coverage,"verified":False}
+
 def place(parent, entry, item, index, used_ids):
     x,y = finite(item["x"]),finite(item["y"])
     vx,vy,w,h = rect(entry["viewBox"])
@@ -168,6 +184,13 @@ def place(parent, entry, item, index, used_ids):
     group = ET.SubElement(parent,S+"g",{
         "transform":f"translate({x-vx:g} {y-vy:g})",
         "data-catalogue-id":entry["id"],"data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    if entry.get("kind")=="weapon-arc":
+        arc=arc_metadata(entry)
+        group.attrib.update({"data-arc-start":str(arc["start"]),
+            "data-arc-end":str(arc["end"]),
+            "data-arc-coverage-degrees":str(arc["coverageDegrees"]),
+            "data-arc-bearing-reference":"bow-clockwise",
+            "data-arc-verified":"false"})
     group.extend(list(source))
     return x,y,w,h
 
@@ -228,6 +251,8 @@ def main():
     weapon=sub.add_parser("weapon"); weapon.add_argument("id")
     arc=sub.add_parser("arc",help="Look up a source arc by clockwise bearings from bow")
     arc.add_argument("start",type=int);arc.add_argument("end",type=int)
+    arc_info=sub.add_parser("arc-info",help="Read mechanical bearings by catalogue ID")
+    arc_info.add_argument("id")
     sub.add_parser("audit")
     show=sub.add_parser("show"); show.add_argument("id")
     prev=sub.add_parser("preview"); prev.add_argument("output")
@@ -248,8 +273,12 @@ def main():
         entry=catalogue().get(key)
         if entry is None:
             raise ValueError("No source artwork for "+key+"; search --kind weapon-arc")
-        print(json.dumps({"artwork":entry,"arc":{"start":args.start,"end":args.end,
-            "coverageDegrees":360 if full else (args.end-args.start)%360,"verified":False}},indent=2))
+        print(json.dumps({"artwork":entry,"arc":arc_metadata(entry)},indent=2))
+    elif args.command=="arc-info":
+        entry=catalogue().get(args.id)
+        if entry is None:raise ValueError("Unknown catalogue ID: "+args.id)
+        print(json.dumps({"id":entry["id"],"bearingReference":"bow-clockwise",
+            "arc":arc_metadata(entry)},indent=2))
     elif args.command=="weapon":
         records=json.loads((CAT/"weapon-records.json").read_text())
         if args.id not in records:raise ValueError("Unknown weapon record")
