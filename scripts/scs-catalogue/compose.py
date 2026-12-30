@@ -62,6 +62,43 @@ def catalogue():
         entries[e["id"]]=e
     return entries
 
+@lru_cache(maxsize=1)
+def critical_registry():
+    data=json.loads((CAT/"critical-links.json").read_text())
+    if data["version"]!=1: raise ValueError("Unsupported critical link registry")
+    return data
+
+@lru_cache(maxsize=1)
+def critical_overrides():
+    return json.loads((CAT/"critical-component-overrides.json").read_text())
+
+def critical_link(entry):
+    """Resolve a catalogue item to the game's critical profile."""
+    if entry.get("kind") not in ("ship-component","weapon-card"): return None
+    registry=critical_registry()
+    override=critical_overrides().get(entry["id"],{})
+    kind=override.get("kind",entry.get("systemKind"))
+    wid=override.get("weaponId",entry.get("weaponId"))
+    if entry.get("kind")=="weapon-card" or kind=="weapon":
+        table=registry["byWeapon"].get(wid,registry["byKind"]["weapon"])
+    else:
+        table=registry["byKind"].get(kind,registry["byKind"]["unresolved"])
+    candidates=override.get("candidateWeaponIds",[])
+    if candidates:
+        possible={registry["byWeapon"].get(w) for w in candidates}
+        if len(possible)==1 and None not in possible: table=possible.pop()
+    link={"tableId":table,"status":registry["profiles"][table]["status"]}
+    if candidates:
+        link.update(status="conditional",candidateWeaponIds=candidates)
+    if kind: link["systemKind"]=kind
+    if wid: link["weaponId"]=wid
+    return link
+
+def critical_details(entry):
+    link=critical_link(entry)
+    if link is None: raise ValueError("Item has no component critical link")
+    return {**link,"profile":critical_registry()["profiles"][link["tableId"]]}
+
 def finite(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
         raise ValueError("Expected a finite coordinate")
@@ -305,6 +342,13 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None):
         "transform":f"translate({x-vx:.15g} {y-vy:.15g})",
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
         "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    critical=critical_link(entry)
+    if critical:
+        group.set("data-critical-table-id",critical["tableId"])
+        group.set("data-critical-status",critical["status"])
+        if critical.get("weaponId"): group.set("data-critical-weapon-id",critical["weaponId"])
+        if critical.get("candidateWeaponIds"):
+            group.set("data-critical-weapon-candidates",json.dumps(critical["candidateWeaponIds"],separators=(",",":")))
     attachment=weapon_attachment(entry,catalogue(),weapon_card_id)
     if attachment:
         group.attrib.update({"data-weapon-id":attachment["weaponId"],
@@ -469,6 +513,14 @@ def validate_template_sheet(root):
     cards=set()
     for n in root.iter():
         if not n.get("data-catalogue-id"): continue
+        entry=catalogue().get(n.get("data-catalogue-id"))
+        link=critical_link(entry) if entry else None
+        candidates=json.dumps(link["candidateWeaponIds"],separators=(",",":")) if link and link.get("candidateWeaponIds") else None
+        if link and (n.get("data-critical-table-id")!=link["tableId"] or
+                     n.get("data-critical-status")!=link["status"] or
+                     n.get("data-critical-weapon-id")!=link.get("weaponId") or
+                     n.get("data-critical-weapon-candidates")!=candidates):
+            raise ValueError("Component critical link mismatch: "+n.get("data-catalogue-id"))
         box=rect(list(map(float,n.get("data-catalogue-box","").split())))
         if not tm.contains(viewport,box) or any(overlaps(box,r) for r in occupied):
             raise ValueError("Overlapping or out-of-page placement: "+n.get("data-catalogue-id"))
@@ -517,6 +569,8 @@ def main():
     search=sub.add_parser("search"); search.add_argument("query")
     search.add_argument("--kind",choices=["weapon-card","ship-component","weapon-arc"])
     weapon=sub.add_parser("weapon"); weapon.add_argument("id")
+    critical=sub.add_parser("critical",help="Inspect the critical profile linked to a catalogue item")
+    critical.add_argument("id")
     arc=sub.add_parser("arc",help="Look up a source arc by clockwise bearings from bow")
     arc.add_argument("start",type=int);arc.add_argument("end",type=int)
     arc_info=sub.add_parser("arc-info",help="Read mechanical bearings by catalogue ID")
@@ -567,6 +621,8 @@ def main():
         if entry is None:raise ValueError("Unknown catalogue ID: "+args.id)
         print(json.dumps({"id":entry["id"],"bearingReference":"bow-clockwise",
             "arc":arc_metadata(entry)},indent=2))
+    elif args.command=="critical":
+        print(json.dumps(critical_details(catalogue()[args.id]),indent=2))
     elif args.command=="weapon":
         records=json.loads((CAT/"weapon-records.json").read_text())
         if args.id not in records:raise ValueError("Unknown weapon record")
@@ -578,6 +634,7 @@ def main():
     elif args.command=="show":
         entry=catalogue()[args.id]
         result=dict(entry)
+        if critical_link(entry): result["criticalLink"]=critical_details(entry)
         if entry.get("kind")=="ship-component" and entry.get("systemKind")=="weapon":
             result.update(weapon_attachment(entry,catalogue()))
         print(json.dumps(result,indent=2))

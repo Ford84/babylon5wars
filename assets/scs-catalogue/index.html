@@ -14,6 +14,7 @@ input,select{width:100%;margin-bottom:8px}button{cursor:pointer}
 #results{max-height:65vh;overflow:auto}#results button{display:block;text-align:left;width:100%;margin:3px 0;overflow-wrap:anywhere}
 small{color:#a9b9c9}#stage{overflow:hidden;background:white;position:relative;margin:15px 0;max-width:640px}
 #stage img{position:absolute;max-width:none;pointer-events:none}#detail{overflow-wrap:anywhere}
+#critical{margin:14px 0;padding:10px;border:1px solid #526779}#critical table{border-collapse:collapse;margin-bottom:8px}#critical th,#critical td{padding:4px 8px;text-align:left;border-bottom:1px solid #344454;vertical-align:top}
 code{overflow-wrap:anywhere}#command{display:block;white-space:pre-wrap;background:#202d3a;padding:10px}
 @media(max-width:700px){main{display:block}aside{border-right:0}#results{max-height:35vh}}
 </style>
@@ -32,10 +33,13 @@ code{overflow-wrap:anywhere}#command{display:block;white-space:pre-wrap;backgrou
 <div id="stage" hidden><img id="art" alt="Selected source artwork"></div>
 <p id="note"></p>
 <button id="linked-card" hidden>View linked weapon card</button>
+<details id="critical" hidden><summary>Linked critical profile</summary>
+<p id="critical-detail"></p><table id="critical-rows"></table><small id="critical-source"></small></details>
 <code id="command"></code>
 </article>
 </main>
 <script src="browser-data.js"></script>
+<script src="critical-browser.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let matches=[],limit=100;
@@ -52,7 +56,22 @@ function render(){
  $('count').textContent=matches.length+' matches';
  $('more').hidden=limit>=matches.length;
 }
+function showCritical(e){
+ const link=SCS_CRITICAL_LINKS.components[e.id], panel=$('critical');
+ panel.hidden=!link;panel.open=false;
+ $('critical-rows').replaceChildren();
+ if(!link)return;
+ const [id,weapon,candidates]=link,profile=SCS_CRITICAL_LINKS.profiles[id];
+ $('critical-detail').textContent=id+' · '+(candidates?'conditional':profile.status)+(weapon?' · '+weapon:'')+(candidates?' · Select weapon: '+candidates.join(', '):'')+' · '+profile.detail;
+ $('critical-source').textContent=[profile.displaySource,profile.effectSource].filter(Boolean).join(' · ');
+ for(const [lo,hi,effect] of profile.rows){
+  const tr=document.createElement('tr'),range=document.createElement('th'),text=document.createElement('td');
+  range.textContent=hi===null?lo+'+':lo===hi?lo:lo+'–'+hi;
+  text.textContent=effect;tr.append(range,text);$('critical-rows').append(tr);
+ }
+}
 function select(e){
+ showCritical(e);
  $('title').textContent=e.label;
  $('detail').textContent=e.id+' · '+e.status+' · '+e.source;
  const [x,y,w,h]=e.crop,[sw,sh]=e.size;

@@ -80,3 +80,9 @@ for the separate import and activation process.
 
 Use [SCS hit charts](scs-hit-charts.md) to preserve source ranges or propose
 ranges for custom systems and place the resulting tables on the sheet.
+
+## Component critical profiles
+
+Placed catalogue components carry links to the applicable critical profiles.
+See [SCS component critical links](scs-critical-links.md) for the catalogue
+viewer, CLI inspection and specialised-system review statuses.

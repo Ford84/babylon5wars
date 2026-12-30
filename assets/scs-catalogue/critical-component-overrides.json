@@ -1,0 +1,62 @@
+{
+  "forward-structure": {
+    "kind": "structure"
+  },
+  "primary-structure": {
+    "kind": "structure"
+  },
+  "aft-structure": {
+    "kind": "structure"
+  },
+  "hangar": {
+    "kind": "hangar"
+  },
+  "sensors": {
+    "kind": "sensor"
+  },
+  "command-control": {
+    "kind": "command"
+  },
+  "shield-generator": {
+    "kind": "shield-generator"
+  },
+  "impulse-engine": {
+    "kind": "engine"
+  },
+  "jump-engine": {
+    "kind": "jump-engine"
+  },
+  "reactor": {
+    "kind": "reactor"
+  },
+  "tractor": {
+    "kind": "tractor"
+  },
+  "warp-engine": {
+    "kind": "warp-engine"
+  },
+  "thruster": {
+    "kind": "thruster"
+  },
+  "regenerator": {
+    "kind": "unresolved"
+  },
+  "em-gravitic-shield": {
+    "kind": "shield"
+  },
+  "phaser-mount": {
+    "kind": "weapon",
+    "weaponId": "confederation-mk-xviii-phaser"
+  },
+  "interceptor-mount": {
+    "kind": "weapon",
+    "candidateWeaponIds": [
+      "confederation-mk-viii-interceptor",
+      "confederation-mk-xii-interceptor"
+    ]
+  },
+  "photon-torpedo-mount": {
+    "kind": "weapon",
+    "weaponId": "confederation-photon-torpedo"
+  }
+}
