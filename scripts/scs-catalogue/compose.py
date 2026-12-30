@@ -27,6 +27,13 @@ def templates_module():
     return module
 
 @lru_cache(maxsize=1)
+def hit_charts_module():
+    spec=importlib.util.spec_from_file_location("scs_hit_charts",pathlib.Path(__file__).with_name("hit-charts.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def source_index():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:
         return json.load(f)
@@ -333,6 +340,15 @@ def compose(plan, base=None, template=None):
         root = ET.Element(S+"svg",{"viewBox":"0 0 612 792","width":"612","height":"792"})
     else:
         root = parse_svg(base)
+    if "hitChartPlan" in plan:
+        if not layout or "hitChartLayout" not in layout:
+            raise ValueError("Generated hit charts require a supported sheet template")
+        if any(re.fullmatch(r"(forward|side|aft|primary)Hits[0-9]+",k) for k in plan.get("templateFields",{})):
+            raise ValueError("Choose generated hit charts or manual chart fields")
+        hc=hit_charts_module()
+        result=hc.generate(plan["hitChartPlan"])
+        bottom=hc.render(root,result,layout["hitChartLayout"],templates_module().text_width)
+        layout["regions"]["hitCharts"]["bounds"][3]=bottom-layout["regions"]["hitCharts"]["bounds"][1]
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
     occupied = [rect(r) for r in plan.get("occupied",[])]
@@ -427,6 +443,26 @@ def validate_template_sheet(root):
     if missing: raise ValueError("Incomplete template fields: "+", ".join(missing))
     ids=[n.get("id") for n in root.iter() if n.get("id")]
     if len(ids)!=len(set(ids)): raise ValueError("Duplicate SVG IDs")
+    generated=[n for n in root.iter() if n.get("data-generated-hit-charts")]
+    metadata=[n for n in root.iter() if n.get("data-hit-chart-data")]
+    if len(generated)!=len(metadata) or len(generated)>1: raise ValueError("Invalid generated chart metadata")
+    if generated:
+        if "hitChartLayout" not in m: raise ValueError("Template does not support generated charts")
+        hc=hit_charts_module()
+        result=json.loads(metadata[0].text or "")
+        exact=hc.generate({"labels":result["labels"],"charts":{
+            k:{"rows":v} for k,v in result["hitCharts"].items()}})
+        expected=tm.shell(m)
+        bottom=hc.render(expected,exact,m["hitChartLayout"],tm.text_width)
+        expected_group=next(n for n in expected.iter() if n.get("data-generated-hit-charts"))
+        if ET.tostring(expected_group)!=ET.tostring(generated[0]):
+            raise ValueError("Generated hit-chart artwork differs from its data")
+        for key in m["hitChartLayout"]["frameElements"]:
+            actual=next((n for n in root.iter() if n.get("id")==key),None)
+            expected_frame=next(n for n in expected.iter() if n.get("id")==key)
+            if actual is None or actual.get("d")!=expected_frame.get("d"):
+                raise ValueError("Generated hit-chart frame differs from its data")
+        m["regions"]["hitCharts"]["bounds"][3]=bottom-m["regions"]["hitCharts"]["bounds"][1]
     occupied=[rect(r["bounds"]) for r in m["regions"].values() if r.get("protected")]
     occupied.extend(rect(r) for r in m.get("reserved",[]))
     card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
@@ -489,12 +525,17 @@ def main():
     show=sub.add_parser("show"); show.add_argument("id")
     prev=sub.add_parser("preview"); prev.add_argument("output")
     build=sub.add_parser("compose"); build.add_argument("plan"); build.add_argument("output"); build.add_argument("--base"); build.add_argument("--template")
+    hits=sub.add_parser("hit-charts",help="Generate d20 hit-chart ranges from a plan")
+    hits.add_argument("plan")
     validate=sub.add_parser("validate-sheet"); validate.add_argument("svg")
     template_cmd=sub.add_parser("template",help="List, inspect or verify sheet templates")
     template_cmd.add_argument("action",choices=["list","show","check"])
     template_cmd.add_argument("id",nargs="?")
     args=p.parse_args()
-    if args.command=="validate-sheet":
+    if args.command=="hit-charts":
+        data=json.loads(pathlib.Path(args.plan).read_text())
+        print(json.dumps(hit_charts_module().generate(data.get("hitChartPlan",data)),indent=2))
+    elif args.command=="validate-sheet":
         print(json.dumps(validate_template_sheet(parse_svg(args.svg)),indent=2))
     elif args.command=="template":
         tm=templates_module()

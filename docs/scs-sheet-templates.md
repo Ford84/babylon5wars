@@ -75,3 +75,8 @@ bounds change. The validator checks recorded placement boxes and required
 fields. It cannot certify the shape of a manually edited path or the accuracy
 of the source statistics. Use the [ship import guide](ship-import-guide.md)
 for the separate import and activation process.
+
+## Generated hit charts
+
+Use [SCS hit charts](scs-hit-charts.md) to preserve source ranges or propose
+ranges for custom systems and place the resulting tables on the sheet.

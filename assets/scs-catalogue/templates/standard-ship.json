@@ -392,5 +392,52 @@
       79,
       4
     ]
-  ]
+  ],
+  "hitChartLayout": {
+    "frameElements": [
+      "scscan5",
+      "scscan6"
+    ],
+    "frameBottomSourceY": 450,
+    "rowPrototype": "scscan9",
+    "headingPrototype": "scscan15",
+    "hiddenElements": [
+      "scscan7",
+      "scscan8",
+      "scscan15",
+      "scscan20",
+      "scscan25",
+      "scscan9",
+      "scscan10",
+      "scscan11",
+      "scscan12",
+      "scscan13",
+      "scscan14",
+      "scscan16",
+      "scscan17",
+      "scscan18",
+      "scscan19",
+      "scscan21",
+      "scscan22",
+      "scscan23",
+      "scscan24",
+      "scscan26",
+      "scscan27",
+      "scscan28",
+      "scscan29",
+      "scscan30",
+      "scscan31",
+      "scscan32",
+      "scscan33"
+    ],
+    "firstHeadingBaseline": 155.6875,
+    "firstRowBaseline": 162.4375,
+    "rowPitch": 6.75,
+    "headingGap": 12,
+    "originalBottom": 343.375,
+    "bottomPadding": 2.8125,
+    "maxBottom": 582,
+    "textWidth": 81,
+    "headingPrototypeBaseline": 208.1875
+  }
 }
