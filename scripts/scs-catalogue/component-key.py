@@ -31,6 +31,7 @@ def resolve(plan, entries, critical_link, weapons):
         raise ValueError("Invalid component key overrides")
     placements=[p["id"] for p in plan.get("placements",[]) if p.get("id") in entries
                 and entries[p["id"]].get("kind")=="ship-component"]
+    approved_ids={p["id"] for p in plan.get("placements",[]) if p.get("approvedArtwork") is True}
     ids=spec.get("items",placements)
     extra=spec.get("extra",[])
     if not isinstance(ids,list) or not isinstance(extra,list):
@@ -42,13 +43,17 @@ def resolve(plan, entries, critical_link, weapons):
         e=entries[cid]; link=critical_link(e) or {}
         kind=link.get("systemKind",e.get("systemKind"))
         wid=link.get("weaponId",e.get("weaponId"))
-        if kind=="structure": continue
+        if kind=="structure" and cid not in approved_ids: continue
         identity=("weapon:"+wid if kind=="weapon" and wid else
                   "system:"+kind if kind and kind not in ("weapon","unresolved") else "catalogue:"+cid)
         if cid in exclude or identity in exclude or identity in seen: continue
         seen.add(identity)
         default=WEAPON_ICONS.get(wid) if kind=="weapon" else kind
         icon=overrides.get(cid,overrides.get(identity,default if default in icons else cid))
+        if cid in approved_ids:
+            if (cid in overrides and overrides[cid]!=cid) or (identity in overrides and overrides[identity]!=cid):
+                raise ValueError("Approved artwork requires its reviewed source icon: "+cid)
+            icon=cid
         if not isinstance(icon,str) or (icon not in icons and
                 (icon not in entries or entries[icon].get("kind")!="ship-component")):
             raise ValueError("Unknown component key icon: "+str(icon))
@@ -59,7 +64,9 @@ def resolve(plan, entries, critical_link, weapons):
                    e.get("label",cid).split(" · ")[-1].replace("-"," ").title())
         if not isinstance(label,str) or not label.strip() or any(ord(c)<32 for c in label):
             raise ValueError("Invalid component key label: "+cid)
-        result.append({"identity":identity,"catalogueId":cid,"icon":icon,"label":label})
+        row={"identity":identity,"catalogueId":cid,"icon":icon,"label":label}
+        if cid in approved_ids: row["approvedArtwork"]=True
+        result.append(row)
     return result
 
 def prefix_ids(root,prefix):
@@ -72,7 +79,7 @@ def prefix_ids(root,prefix):
                 if k.split("}")[-1]=="href" and v.startswith("#"): v="#"+mapping.get(v[1:],v[1:])
                 n.set(k,v)
 
-def render(root,items,layout,entries,artwork,fragment,text_width):
+def render(root,items,layout,entries,artwork,fragment,text_width,component_library=None):
     config=layout["componentKeyLayout"]; icons=registry()
     x,y,w,_=layout["regions"]["legend"]["bounds"]
     # Coordinates describe the inside of the original fixed-width frame.
@@ -95,7 +102,12 @@ def render(root,items,layout,entries,artwork,fragment,text_width):
     meta.text=json.dumps(items,ensure_ascii=False,separators=(",",":"))
     for i,item in enumerate(items):
         icon=item["icon"]
-        if icon in icons["icons"]:
+        if item.get("approvedArtwork"):
+            if component_library is None or icon!=item["catalogueId"]:
+                raise ValueError("Missing approved source icon")
+            record=component_library.selection(icon)["icon"]
+            image=component_library.export(icon,part="icon"); box=record["viewBox"]
+        elif icon in icons["icons"]:
             record=icons["icons"][icon]; box=record["viewBox"]
             image=artwork.extract(icons["source"],icons["sha256"],record["elements"],box)
         else:
@@ -103,9 +115,10 @@ def render(root,items,layout,entries,artwork,fragment,text_width):
                 raise ValueError("Invalid component key icon: "+icon)
             box=entries[icon]["viewBox"]; image=fragment(entries[icon])
         # Strip text from fallback component drawings so mount numbers are not duplicated.
-        for parent in image.iter():
-            for child in list(parent):
-                if child.tag==S+"text": parent.remove(child)
+        if not item.get("approvedArtwork"):
+            for parent in image.iter():
+                for child in list(parent):
+                    if child.tag==S+"text": parent.remove(child)
         prefix_ids(image,"key-"+str(i)+"-")
         bx,by,bw,bh=box
         ix,iy,iw,ih=config["iconBox"]
@@ -118,3 +131,4 @@ def render(root,items,layout,entries,artwork,fragment,text_width):
              "font-family":"City","font-size":str(config["fontSize"]),"fill":"#231f20"})
         label.text=item["label"]
     return bottom
+
