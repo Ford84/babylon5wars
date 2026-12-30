@@ -34,6 +34,13 @@ def hit_charts_module():
     return module
 
 @lru_cache(maxsize=1)
+def component_key_module():
+    spec=importlib.util.spec_from_file_location("scs_component_key",pathlib.Path(__file__).with_name("component-key.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def source_index():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:
         return json.load(f)
@@ -393,6 +400,15 @@ def compose(plan, base=None, template=None):
         result=hc.generate(plan["hitChartPlan"])
         bottom=hc.render(root,result,layout["hitChartLayout"],templates_module().text_width)
         layout["regions"]["hitCharts"]["bounds"][3]=bottom-layout["regions"]["hitCharts"]["bounds"][1]
+    if "componentKey" in plan and (not layout or "componentKeyLayout" not in layout):
+        raise ValueError("Component keys require a supported sheet template")
+    if layout and "componentKeyLayout" in layout:
+        ck=component_key_module()
+        items=ck.resolve(plan,entries,critical_link,weapon_records())
+        root.set("data-component-key-version","0" if items is None else "1")
+        if items is not None:
+            bottom=ck.render(root,items,layout,entries,artwork_module(),fragment,templates_module().text_width)
+            layout["regions"]["legend"]["bounds"][3]=bottom-layout["regions"]["legend"]["bounds"][1]
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
     occupied = [rect(r) for r in plan.get("occupied",[])]
@@ -507,6 +523,34 @@ def validate_template_sheet(root):
             if actual is None or actual.get("d")!=expected_frame.get("d"):
                 raise ValueError("Generated hit-chart frame differs from its data")
         m["regions"]["hitCharts"]["bounds"][3]=bottom-m["regions"]["hitCharts"]["bounds"][1]
+    keys=[n for n in root.iter() if n.get("data-generated-component-key")]
+    version=root.get("data-component-key-version")
+    if version not in (None,"0","1") or len(keys)!=(1 if version=="1" else 0):
+        raise ValueError("Invalid component key metadata")
+    if keys:
+        if "componentKeyLayout" not in m: raise ValueError("Template does not support component keys")
+        metadata=[n for n in keys[0].iter() if n.get("data-component-key-data")]
+        if len(metadata)!=1: raise ValueError("Missing component key data")
+        items=json.loads(metadata[0].text or "")
+        if not isinstance(items,list): raise ValueError("Invalid component key data")
+        # Resolve the recorded catalogue IDs and overrides again to verify identities.
+        spec={"items":[i["catalogueId"] for i in items],
+              "labels":{i["catalogueId"]:i["label"] for i in items},
+              "icons":{i["catalogueId"]:i["icon"] for i in items}}
+        ck=component_key_module()
+        resolved=ck.resolve({"componentKey":spec},catalogue(),critical_link,weapon_records())
+        if resolved!=items: raise ValueError("Component key identities differ from catalogue")
+        expected=tm.shell(m)
+        bottom=ck.render(expected,resolved,m,catalogue(),artwork_module(),fragment,tm.text_width)
+        expected_group=next(n for n in expected.iter() if n.get("data-generated-component-key"))
+        if ET.tostring(expected_group)!=ET.tostring(keys[0]):
+            raise ValueError("Component key artwork differs from its data")
+        for fid in m["componentKeyLayout"]["frameElements"]:
+            actual=next((n for n in root.iter() if n.get("id")==fid),None)
+            frame=next(n for n in expected.iter() if n.get("id")==fid)
+            if actual is None or actual.get("d")!=frame.get("d"):
+                raise ValueError("Component key frame differs from its data")
+        m["regions"]["legend"]["bounds"][3]=bottom-m["regions"]["legend"]["bounds"][1]
     occupied=[rect(r["bounds"]) for r in m["regions"].values() if r.get("protected")]
     occupied.extend(rect(r) for r in m.get("reserved",[]))
     card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
