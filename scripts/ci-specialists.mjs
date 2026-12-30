@@ -49,6 +49,7 @@ export function specialistPlan(paths,{full=false}={}){
  const matched=SPECIALISTS.filter(s=>paths.some(p=>s.paths.test(p)));
  const jobs=full?[...FULL_SPECIALIST_JOBS,...matched.filter(s=>!s.group).map(s=>s.id)]:matched.filter(s=>!s.group).map(s=>s.id);
  const tests=new Set(matched.flatMap(s=>s.tests.map(n=>'tests/'+n+'.test.mjs')));
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:review-components\.py|component-review\.html|component-library\.py|component-key\.py|compose\.py)|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_(?:hull_structure|component_review|approved_artwork)\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:component-library|source-artwork)\.py|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_component_library\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/audit-source-artwork\.py|tests\/scs-catalogue\/test_source_artwork_audit\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:freedom-refit-weapon-rules|battle-ai-combat)\.mjs|shared\/weapons\/freedom-refit-cards\.mjs|src\/(?:FleetSetup|WeaponActions)\.jsx)$/.test(p)))for(const name of ['blast-cannons','blast-ui-render','freedom-refit-weapon-rules','battle-ai-combat'])tests.add('tests/'+name+'.test.mjs');
