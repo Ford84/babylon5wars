@@ -1,5 +1,1389 @@
 {
   "entries": {
+    "component-centauri-altaron-v2-2e-v4-assault-1": {
+      "clip": true,
+      "elements": [
+        "scscan1471",
+        "scscan1472",
+        "scscan1473",
+        "scscan1474",
+        "scscan1475",
+        "scscan1476",
+        "scscan1477",
+        "scscan1478",
+        "scscan1479",
+        "scscan1480",
+        "scscan1481",
+        "scscan1482",
+        "scscan1483",
+        "scscan1484"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1471",
+          "scscan1472",
+          "scscan1473",
+          "scscan1474",
+          "scscan1475",
+          "scscan1476",
+          "scscan1477",
+          "scscan1478",
+          "scscan1479",
+          "scscan1480",
+          "scscan1481",
+          "scscan1482",
+          "scscan1483",
+          "scscan1484"
+        ],
+        "viewBox": [
+          248.50900000000001,
+          326.522,
+          39.25,
+          64.1553
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "ffc5f641f61fd1c380e98f806974eec0bdb968650a3e2d67493dd399d73024b1",
+      "status": "approved",
+      "viewBox": [
+        248.50900000000001,
+        326.522,
+        39.25,
+        64.1553
+      ]
+    },
+    "component-centauri-amar-v2-2e-sf-hangar": {
+      "clip": true,
+      "elements": [
+        "scscan781",
+        "scscan782",
+        "scscan783",
+        "scscan784",
+        "scscan785"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan781",
+          "scscan782",
+          "scscan783",
+          "scscan784"
+        ],
+        "viewBox": [
+          218.875,
+          541.625,
+          48.25,
+          42.0303
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "7829cee9e35cb7878df1d66c7fc83eba7f3cf995beb448d2a3825b8b223a5e34",
+      "status": "approved",
+      "viewBox": [
+        218.875,
+        541.625,
+        48.25,
+        42.0303
+      ]
+    },
+    "component-centauri-aurillia-v1-2e-v6-weapon-1": {
+      "clip": true,
+      "elements": [
+        "scscan745",
+        "scscan746",
+        "scscan747"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan745",
+          "scscan746",
+          "scscan747"
+        ],
+        "viewBox": [
+          144.609,
+          273.671,
+          45.077,
+          66.1947
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "edc992fdec8743c9b3afe66f80192868dfc0534b838727877aaff45ac9b020ef",
+      "status": "approved",
+      "viewBox": [
+        144.609,
+        273.671,
+        45.077,
+        66.1947
+      ]
+    },
+    "component-centauri-balvarin-v2-2e-sf-guardian-6": {
+      "clip": true,
+      "elements": [
+        "scscan1410",
+        "scscan1411",
+        "scscan1412",
+        "scscan1413",
+        "scscan1414",
+        "scscan1415",
+        "scscan1416",
+        "scscan1417",
+        "scscan1418",
+        "scscan1419"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1410",
+          "scscan1411",
+          "scscan1412",
+          "scscan1413",
+          "scscan1414",
+          "scscan1415",
+          "scscan1416",
+          "scscan1417",
+          "scscan1418",
+          "scscan1419"
+        ],
+        "viewBox": [
+          96.875,
+          491.625,
+          50.5,
+          39.25
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "691aa806b4011f5b7212c749cf2aa352b502070065335e0abda0992497a28600",
+      "status": "approved",
+      "viewBox": [
+        96.875,
+        491.625,
+        50.5,
+        39.25
+      ]
+    },
+    "component-centauri-daverous-v2-2e-wcr-weapon-10": {
+      "clip": true,
+      "elements": [
+        "scscan1285",
+        "scscan1286",
+        "scscan1287",
+        "scscan1288",
+        "scscan1289",
+        "scscan1290"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1285",
+          "scscan1286",
+          "scscan1287",
+          "scscan1288",
+          "scscan1289",
+          "scscan1290"
+        ],
+        "viewBox": [
+          470.75,
+          562.69,
+          49.75,
+          32.5
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "3b5624d41914393a8dda0b9d8b89ca23f4513cf0f1a08ce114b695db03d39d3a",
+      "status": "approved",
+      "viewBox": [
+        470.75,
+        562.69,
+        49.75,
+        32.5
+      ]
+    },
+    "component-centauri-elutarian-v2-2e-sf-torpedo-1": {
+      "clip": true,
+      "elements": [
+        "scscan1335",
+        "scscan1336",
+        "scscan1337",
+        "scscan1338",
+        "scscan1339",
+        "scscan1340",
+        "scscan1341",
+        "scscan1342",
+        "scscan1343",
+        "scscan1344",
+        "scscan1345",
+        "scscan1346",
+        "scscan1349",
+        "scscan1350",
+        "scscan1351",
+        "scscan1352",
+        "scscan1353",
+        "scscan1354",
+        "scscan1355",
+        "scscan1356",
+        "scscan1357",
+        "scscan1358"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1335",
+          "scscan1336",
+          "scscan1337",
+          "scscan1338",
+          "scscan1339",
+          "scscan1340",
+          "scscan1341",
+          "scscan1342",
+          "scscan1343",
+          "scscan1344",
+          "scscan1345",
+          "scscan1346",
+          "scscan1349",
+          "scscan1350",
+          "scscan1351",
+          "scscan1352",
+          "scscan1353",
+          "scscan1354",
+          "scscan1355",
+          "scscan1356",
+          "scscan1357",
+          "scscan1358"
+        ],
+        "viewBox": [
+          245.875,
+          339.125,
+          46.0,
+          46.0
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "6e147cdeda01174e81c08d15a4b9eeab6c7b11bcf35cf945496f1ecb8ceb112e",
+      "status": "approved",
+      "viewBox": [
+        245.875,
+        339.125,
+        46.0,
+        46.0
+      ]
+    },
+    "component-centauri-equata-v1-2e-v6-reactor": {
+      "clip": true,
+      "elements": [
+        "scscan52",
+        "scscan53",
+        "scscan54"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan52",
+          "scscan53",
+          "scscan54"
+        ],
+        "viewBox": [
+          165.311,
+          472.559,
+          57.593,
+          50.316
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "0e71cc71804fea17e8e68901a82fe97e02e2e7ec146173e2765390a77f5c46ce",
+      "status": "approved",
+      "viewBox": [
+        165.311,
+        472.559,
+        57.593,
+        50.316
+      ]
+    },
+    "component-centauri-equata-v1-2e-v6-weapon-1": {
+      "clip": true,
+      "elements": [
+        "scscan501",
+        "scscan502",
+        "scscan503"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan501",
+          "scscan502",
+          "scscan503"
+        ],
+        "viewBox": [
+          272.188,
+          178.074,
+          43.75,
+          57.5141
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "7b535f118767f49e3ca73a552d003318869ea370a98f6a882bfa6681e5cea478",
+      "status": "approved",
+      "viewBox": [
+        272.188,
+        178.074,
+        43.75,
+        57.5141
+      ]
+    },
+    "component-centauri-javelin-v1-2e-rp2-quarters": {
+      "clip": true,
+      "elements": [
+        "scscan647",
+        "scscan648",
+        "scscan649",
+        "scscan650",
+        "scscan651",
+        "scscan652",
+        "scscan653",
+        "scscan654",
+        "scscan655",
+        "scscan656",
+        "scscan657",
+        "scscan658",
+        "scscan659",
+        "scscan660"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan647",
+          "scscan648",
+          "scscan649",
+          "scscan650",
+          "scscan651",
+          "scscan652",
+          "scscan653",
+          "scscan654",
+          "scscan655",
+          "scscan656",
+          "scscan657",
+          "scscan658",
+          "scscan659",
+          "scscan660"
+        ],
+        "viewBox": [
+          346.068,
+          500.152,
+          50.5883,
+          48.75
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "2755282d8be0f262a3b46022ebd721ccf1154d647c4f4680e4bd0614acd76bb3",
+      "status": "approved",
+      "viewBox": [
+        346.068,
+        500.152,
+        50.5883,
+        48.75
+      ]
+    },
+    "component-centauri-kraken-v2-2e-sf-w-01": {
+      "clip": true,
+      "elements": [
+        "scscan1138",
+        "scscan1139",
+        "scscan1140",
+        "scscan1141",
+        "scscan1142",
+        "scscan1143",
+        "scscan1144",
+        "scscan1145",
+        "scscan1146",
+        "scscan1147",
+        "scscan1148",
+        "scscan1149",
+        "scscan1150",
+        "scscan1151"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1138",
+          "scscan1139",
+          "scscan1140",
+          "scscan1141",
+          "scscan1142",
+          "scscan1143",
+          "scscan1144",
+          "scscan1145",
+          "scscan1146",
+          "scscan1147",
+          "scscan1148",
+          "scscan1149",
+          "scscan1150",
+          "scscan1151"
+        ],
+        "viewBox": [
+          286.375,
+          177.006,
+          46.0,
+          61.8689
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "61943cd7045443a8dc2216cfb230ff00beb3b9486ae2dd956da6757b81a22b2a",
+      "status": "approved",
+      "viewBox": [
+        286.375,
+        177.006,
+        46.0,
+        61.8689
+      ]
+    },
+    "component-centauri-kraken-v2-2e-sf-w-13": {
+      "clip": true,
+      "elements": [
+        "scscan1717",
+        "scscan1718",
+        "scscan1719",
+        "scscan1720",
+        "scscan1721",
+        "scscan1722",
+        "scscan1723",
+        "scscan1724",
+        "scscan1725",
+        "scscan1726",
+        "scscan1727",
+        "scscan1728",
+        "scscan1729",
+        "scscan1730",
+        "scscan1731",
+        "scscan1732"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1717",
+          "scscan1718",
+          "scscan1719",
+          "scscan1720",
+          "scscan1721",
+          "scscan1722",
+          "scscan1723",
+          "scscan1724",
+          "scscan1725",
+          "scscan1726",
+          "scscan1727",
+          "scscan1728",
+          "scscan1729",
+          "scscan1730",
+          "scscan1731",
+          "scscan1732"
+        ],
+        "viewBox": [
+          246.375,
+          170.345,
+          46.0,
+          69.0303
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "2390e08d0952e3c4aec2626360183615d6becfd006b9d4a931c89f61cd527dab",
+      "status": "approved",
+      "viewBox": [
+        246.375,
+        170.345,
+        46.0,
+        69.0303
+      ]
+    },
+    "component-centauri-marcanos-v2-2e-sf-w-01": {
+      "clip": true,
+      "elements": [
+        "scscan1609",
+        "scscan1611",
+        "scscan1613",
+        "scscan1615",
+        "scscan1616",
+        "scscan1617",
+        "scscan1618",
+        "scscan1619",
+        "scscan1620",
+        "scscan1621",
+        "scscan1622",
+        "scscan1623",
+        "scscan1624",
+        "scscan1625",
+        "scscan1626",
+        "scscan1627",
+        "scscan1628",
+        "scscan1629",
+        "scscan1630",
+        "scscan1631",
+        "scscan1632",
+        "scscan1633",
+        "scscan1634",
+        "scscan1635",
+        "scscan1636",
+        "scscan1637"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1609",
+          "scscan1611",
+          "scscan1613",
+          "scscan1615",
+          "scscan1616",
+          "scscan1617",
+          "scscan1618",
+          "scscan1619",
+          "scscan1620",
+          "scscan1621",
+          "scscan1622",
+          "scscan1623",
+          "scscan1624",
+          "scscan1625",
+          "scscan1626",
+          "scscan1627",
+          "scscan1628",
+          "scscan1629",
+          "scscan1630",
+          "scscan1631",
+          "scscan1632",
+          "scscan1633",
+          "scscan1634",
+          "scscan1635",
+          "scscan1636",
+          "scscan1637"
+        ],
+        "viewBox": [
+          278.625,
+          181.625,
+          59.5,
+          55.0
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "37d111dec67868cdeab86b3d3d2916176862f0f5903da71c5375e0f8d24fc4af",
+      "status": "approved",
+      "viewBox": [
+        278.625,
+        181.625,
+        59.5,
+        55.0
+      ]
+    },
+    "component-centauri-privateer-dux-v1-2e-v6-jump-engine": {
+      "clip": true,
+      "elements": [
+        "scscan87",
+        "scscan88",
+        "scscan89",
+        "scscan90"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan87",
+          "scscan88",
+          "scscan89",
+          "scscan90"
+        ],
+        "viewBox": [
+          276.922,
+          666.678,
+          58.285,
+          67.9562
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "05923f5e4bd55b70fa16b0be918bab110a0698cd23f4e47881772d94138cbcef",
+      "status": "approved",
+      "viewBox": [
+        276.922,
+        666.678,
+        58.285,
+        67.9562
+      ]
+    },
+    "component-centauri-privateer-pillum-v1-2e-v6-cargo-b": {
+      "clip": true,
+      "elements": [
+        "scscan3",
+        "scscan4",
+        "scscan5",
+        "scscan6",
+        "scscan7"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan3",
+          "scscan4",
+          "scscan6"
+        ],
+        "viewBox": [
+          356.832,
+          582.103,
+          65.97200000000001,
+          45.870999999999995
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "e4397057512f12b70fe3c3af571a9f19802ac5d78ddda569c942dc512b2c957f",
+      "status": "approved",
+      "viewBox": [
+        356.832,
+        582.103,
+        65.97200000000001,
+        45.870999999999995
+      ]
+    },
+    "component-centauri-privateer-pillum-v1-2e-v6-w-08": {
+      "clip": true,
+      "elements": [
+        "scscan645",
+        "scscan646",
+        "scscan647"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan645",
+          "scscan646",
+          "scscan647"
+        ],
+        "viewBox": [
+          432.131,
+          336.848,
+          52.754,
+          38.119
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "a727c791a54cd5e3eeaff842d56eff3beec98649ae654b4c9327d3459b42f898",
+      "status": "approved",
+      "viewBox": [
+        432.131,
+        336.848,
+        52.754,
+        38.119
+      ]
+    },
+    "component-civilian-freedom-station-w-04": {
+      "clip": true,
+      "elements": [
+        "scscan1488",
+        "scscan1489",
+        "scscan1490",
+        "scscan1491",
+        "scscan1492",
+        "scscan1493",
+        "scscan1494",
+        "scscan1495",
+        "scscan1496",
+        "scscan1497",
+        "scscan1498",
+        "scscan1499",
+        "scscan1500",
+        "scscan1501",
+        "scscan1502",
+        "scscan1503",
+        "scscan1504",
+        "scscan1505"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1488",
+          "scscan1489",
+          "scscan1490",
+          "scscan1491",
+          "scscan1492",
+          "scscan1493",
+          "scscan1494",
+          "scscan1495",
+          "scscan1496",
+          "scscan1497",
+          "scscan1498",
+          "scscan1499",
+          "scscan1500",
+          "scscan1501",
+          "scscan1502",
+          "scscan1503",
+          "scscan1504",
+          "scscan1505"
+        ],
+        "viewBox": [
+          32.3437,
+          506.375,
+          60.25,
+          33.25
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "d497a897b2ba5aad96695f11a0997d0b19f507b99bdaa033e0b0f81865b422fa",
+      "status": "approved",
+      "viewBox": [
+        32.3437,
+        506.375,
+        60.25,
+        33.25
+      ]
+    },
+    "component-confederation-constellation-v1-2e-st-hybrid-0": {
+      "clip": true,
+      "elements": [
+        "scscan880",
+        "scscan882",
+        "scscan883",
+        "scscan884",
+        "scscan885",
+        "scscan886",
+        "scscan887",
+        "scscan888",
+        "scscan889",
+        "scscan890",
+        "scscan891",
+        "scscan892",
+        "scscan893",
+        "scscan896"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan880",
+          "scscan882",
+          "scscan883",
+          "scscan884",
+          "scscan885",
+          "scscan886",
+          "scscan887",
+          "scscan888",
+          "scscan889",
+          "scscan890",
+          "scscan891",
+          "scscan892",
+          "scscan893"
+        ],
+        "viewBox": [
+          193.575,
+          275.039,
+          52.85,
+          49.8865
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "2b49fc31d686e5f2c17339b4598c3a7548e2de84daf3ec7e4a9b9352756f366b",
+      "status": "approved",
+      "viewBox": [
+        193.575,
+        275.039,
+        52.85,
+        49.8865
+      ]
+    },
+    "component-earth-hecate-beta-v1-2e-v3-w-08": {
+      "clip": true,
+      "elements": [
+        "scscan1853",
+        "scscan1854",
+        "scscan1857",
+        "scscan1858",
+        "scscan1859",
+        "scscan1860",
+        "scscan1861",
+        "scscan1862",
+        "scscan1863",
+        "scscan1864",
+        "scscan1865",
+        "scscan1866",
+        "scscan1867",
+        "scscan1868"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1853",
+          "scscan1854",
+          "scscan1857",
+          "scscan1858",
+          "scscan1859",
+          "scscan1860",
+          "scscan1861",
+          "scscan1862",
+          "scscan1863",
+          "scscan1864",
+          "scscan1865",
+          "scscan1866",
+          "scscan1867",
+          "scscan1868"
+        ],
+        "viewBox": [
+          110.422,
+          514.161,
+          46.0,
+          39.25
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "f6b97087282f61d66ce8ed2d68790b72f9144aac246675f620eb17d3593b4448",
+      "status": "approved",
+      "viewBox": [
+        110.422,
+        514.161,
+        46.0,
+        39.25
+      ]
+    },
+    "component-earth-nova-alpha-v2-2e-sf2-w-10": {
+      "clip": true,
+      "elements": [
+        "scscan1950",
+        "scscan1951",
+        "scscan1952",
+        "scscan1953",
+        "scscan1954",
+        "scscan1955",
+        "scscan1956",
+        "scscan1957",
+        "scscan1958",
+        "scscan1959",
+        "scscan1960",
+        "scscan1961",
+        "scscan1962",
+        "scscan1963"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1950",
+          "scscan1951",
+          "scscan1952",
+          "scscan1953",
+          "scscan1954",
+          "scscan1955",
+          "scscan1956",
+          "scscan1957",
+          "scscan1958",
+          "scscan1959",
+          "scscan1960",
+          "scscan1961",
+          "scscan1962",
+          "scscan1963"
+        ],
+        "viewBox": [
+          446.125,
+          395.22,
+          39.25,
+          61.9053
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "28f6ce5b6c56ffce1dabbcdddc929ac021968f36efc1dad06118afa26a981e0f",
+      "status": "approved",
+      "viewBox": [
+        446.125,
+        395.22,
+        39.25,
+        61.9053
+      ]
+    },
+    "component-earth-olympus-alpha-v1-2e-dw-w-06": {
+      "clip": true,
+      "elements": [
+        "scscan1136",
+        "scscan1137",
+        "scscan1138",
+        "scscan1139",
+        "scscan1140",
+        "scscan1141",
+        "scscan1142",
+        "scscan1143",
+        "scscan1144",
+        "scscan1145",
+        "scscan1146",
+        "scscan1147",
+        "scscan1148",
+        "scscan1149"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1136",
+          "scscan1137",
+          "scscan1138",
+          "scscan1139",
+          "scscan1140",
+          "scscan1141",
+          "scscan1142",
+          "scscan1143",
+          "scscan1144",
+          "scscan1145",
+          "scscan1146",
+          "scscan1147",
+          "scscan1148",
+          "scscan1149"
+        ],
+        "viewBox": [
+          153.587,
+          588.542,
+          46.0,
+          59.8326
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "9e61f23b137c5028bf36fcb7d9d69085d793257d7e9f21657ea14872ca34c7b2",
+      "status": "approved",
+      "viewBox": [
+        153.587,
+        588.542,
+        46.0,
+        59.8326
+      ]
+    },
+    "component-earth-orion-v2-2e-sf-w-07": {
+      "clip": true,
+      "elements": [
+        "scscan629",
+        "scscan630",
+        "scscan631",
+        "scscan632",
+        "scscan633",
+        "scscan634",
+        "scscan635",
+        "scscan636",
+        "scscan637",
+        "scscan638",
+        "scscan639",
+        "scscan640",
+        "scscan641",
+        "scscan642",
+        "scscan643",
+        "scscan644",
+        "scscan645",
+        "scscan646"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan629",
+          "scscan630",
+          "scscan631",
+          "scscan632",
+          "scscan633",
+          "scscan634",
+          "scscan635",
+          "scscan636",
+          "scscan637",
+          "scscan638",
+          "scscan639",
+          "scscan640",
+          "scscan641",
+          "scscan642",
+          "scscan643",
+          "scscan644",
+          "scscan645",
+          "scscan646"
+        ],
+        "viewBox": [
+          271.5,
+          172.5,
+          36.25,
+          36.25
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "9188b5dea1c79aaed458d80eebf5b9d202adb3ce524a67195b41e1d809daa7c3",
+      "status": "approved",
+      "viewBox": [
+        271.5,
+        172.5,
+        36.25,
+        36.25
+      ]
+    },
+    "component-minbari-ashinar-v1-2e-babcom-2067-jammer": {
+      "clip": true,
+      "elements": [
+        "scscan1115",
+        "scscan1116",
+        "scscan1117",
+        "scscan1118",
+        "scscan1119",
+        "scscan1120",
+        "scscan1121",
+        "scscan1122",
+        "scscan1123",
+        "scscan1124",
+        "scscan1125",
+        "scscan1126",
+        "scscan1127",
+        "scscan1128",
+        "scscan1129",
+        "scscan1130",
+        "scscan1131",
+        "scscan1132"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1115",
+          "scscan1116",
+          "scscan1117",
+          "scscan1118",
+          "scscan1119",
+          "scscan1120",
+          "scscan1121",
+          "scscan1122",
+          "scscan1123",
+          "scscan1124",
+          "scscan1125",
+          "scscan1126",
+          "scscan1127",
+          "scscan1128",
+          "scscan1129",
+          "scscan1130",
+          "scscan1131",
+          "scscan1132"
+        ],
+        "viewBox": [
+          344.875,
+          568.162,
+          52.75,
+          50.9635
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "6a1d4ebf4aeec7f7a643923f89028c3ff8971ea8058a5b0c6f6f6a55d4a714ea",
+      "status": "approved",
+      "viewBox": [
+        344.875,
+        568.162,
+        52.75,
+        50.9635
+      ]
+    },
+    "component-minbari-ashinta-v2-2e-sf-fu-10": {
+      "clip": true,
+      "elements": [
+        "scscan1461",
+        "scscan1462",
+        "scscan1463",
+        "scscan1464",
+        "scscan1465",
+        "scscan1466",
+        "scscan1467",
+        "scscan1468",
+        "scscan1469",
+        "scscan1470",
+        "scscan1471",
+        "scscan1472",
+        "scscan1473",
+        "scscan1474",
+        "scscan1475",
+        "scscan1476",
+        "scscan1477",
+        "scscan1478"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1461",
+          "scscan1462",
+          "scscan1463",
+          "scscan1464",
+          "scscan1465",
+          "scscan1466",
+          "scscan1467",
+          "scscan1468",
+          "scscan1469",
+          "scscan1470",
+          "scscan1471",
+          "scscan1472",
+          "scscan1473",
+          "scscan1474",
+          "scscan1475",
+          "scscan1476",
+          "scscan1477",
+          "scscan1478"
+        ],
+        "viewBox": [
+          385.625,
+          663.375,
+          32.0,
+          58.6889
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "9afb301b2792d7e8254453f473cf76c50a9a3d369af1338fb37bbf28faece855",
+      "status": "approved",
+      "viewBox": [
+        385.625,
+        663.375,
+        32.0,
+        58.6889
+      ]
+    },
+    "component-minbari-sharaal-v2-2e-sf-ac-10": {
+      "clip": true,
+      "elements": [
+        "scscan2752",
+        "scscan2753",
+        "scscan2754",
+        "scscan2755",
+        "scscan2756",
+        "scscan2757",
+        "scscan2758",
+        "scscan2759",
+        "scscan2760",
+        "scscan2761",
+        "scscan2762",
+        "scscan2763",
+        "scscan2764",
+        "scscan2765",
+        "scscan2766",
+        "scscan2767"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan2752",
+          "scscan2753",
+          "scscan2754",
+          "scscan2755",
+          "scscan2756",
+          "scscan2757",
+          "scscan2758",
+          "scscan2759",
+          "scscan2760",
+          "scscan2761",
+          "scscan2762",
+          "scscan2763",
+          "scscan2764",
+          "scscan2765",
+          "scscan2766",
+          "scscan2767"
+        ],
+        "viewBox": [
+          410.125,
+          645.125,
+          55.0,
+          60.24
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "ed3fbd9c7d164a7ed248d494e182dd6f8692aa0cc665b537d0aab1a5883199d9",
+      "status": "approved",
+      "viewBox": [
+        410.125,
+        645.125,
+        55.0,
+        60.24
+      ]
+    },
+    "component-narn-jadul-v2-2e-sf-w-17": {
+      "clip": true,
+      "elements": [
+        "scscan1754",
+        "scscan1755",
+        "scscan1756",
+        "scscan1757",
+        "scscan1758",
+        "scscan1759",
+        "scscan1760",
+        "scscan1761",
+        "scscan1762",
+        "scscan1763",
+        "scscan1764",
+        "scscan1765",
+        "scscan1766",
+        "scscan1767"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1754",
+          "scscan1755",
+          "scscan1756",
+          "scscan1757",
+          "scscan1758",
+          "scscan1759",
+          "scscan1760",
+          "scscan1761",
+          "scscan1762",
+          "scscan1763",
+          "scscan1764",
+          "scscan1765",
+          "scscan1766",
+          "scscan1767"
+        ],
+        "viewBox": [
+          322.375,
+          160.985,
+          42.5,
+          44.1402
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "e1d9f032e03e388ad00aec6621f6fbe16072e0aca1886814c71cd8155f73991f",
+      "status": "approved",
+      "viewBox": [
+        322.375,
+        160.985,
+        42.5,
+        44.1402
+      ]
+    },
+    "component-narn-jastat-v2-2e-sf-w-16": {
+      "clip": true,
+      "elements": [
+        "scscan1934",
+        "scscan1935",
+        "scscan1936",
+        "scscan1937",
+        "scscan1938",
+        "scscan1939",
+        "scscan1940",
+        "scscan1941",
+        "scscan1942",
+        "scscan1943",
+        "scscan1944",
+        "scscan1945",
+        "scscan1946",
+        "scscan1947"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1934",
+          "scscan1935",
+          "scscan1936",
+          "scscan1937",
+          "scscan1938",
+          "scscan1939",
+          "scscan1940",
+          "scscan1941",
+          "scscan1942",
+          "scscan1943",
+          "scscan1944",
+          "scscan1945",
+          "scscan1946",
+          "scscan1947"
+        ],
+        "viewBox": [
+          221.125,
+          148.195,
+          46.0,
+          64.93010000000001
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "77477f1d42022f71aee4e82dd467b23d0584affc15d97ca45601a4c35e2d6f24",
+      "status": "approved",
+      "viewBox": [
+        221.125,
+        148.195,
+        46.0,
+        64.93010000000001
+      ]
+    },
+    "component-narn-jastat-v2-2e-sf-w-21": {
+      "clip": true,
+      "elements": [
+        "scscan1074",
+        "scscan1075",
+        "scscan1076",
+        "scscan1077",
+        "scscan1078",
+        "scscan1079",
+        "scscan1080",
+        "scscan1081",
+        "scscan1082",
+        "scscan1083",
+        "scscan1084",
+        "scscan1085",
+        "scscan1086",
+        "scscan1087"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1074",
+          "scscan1075",
+          "scscan1076",
+          "scscan1077",
+          "scscan1078",
+          "scscan1079",
+          "scscan1080",
+          "scscan1081",
+          "scscan1082",
+          "scscan1083",
+          "scscan1084",
+          "scscan1085",
+          "scscan1086",
+          "scscan1087"
+        ],
+        "viewBox": [
+          266.125,
+          170.375,
+          46.0,
+          50.5
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "899084352c79f602d9c378eae9797fdc5bc1735f4704767dec30e5f9efcb2b2d",
+      "status": "approved",
+      "viewBox": [
+        266.125,
+        170.375,
+        46.0,
+        50.5
+      ]
+    },
+    "component-narn-rothan-v2-2e-sf-w-07": {
+      "clip": true,
+      "elements": [
+        "scscan1159",
+        "scscan1160",
+        "scscan1161",
+        "scscan1162",
+        "scscan1163",
+        "scscan1164",
+        "scscan1165",
+        "scscan1166",
+        "scscan1167",
+        "scscan1168"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1159",
+          "scscan1160",
+          "scscan1161",
+          "scscan1162",
+          "scscan1163",
+          "scscan1164",
+          "scscan1165",
+          "scscan1166",
+          "scscan1167",
+          "scscan1168"
+        ],
+        "viewBox": [
+          259.375,
+          665.375,
+          39.25,
+          50.8539
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "29f8c3e8ac14585b37377baceddb973628dc0bab3f33ab9f31a1273e17a9efa5",
+      "status": "approved",
+      "viewBox": [
+        259.375,
+        665.375,
+        39.25,
+        50.8539
+      ]
+    },
     "component-raider-battlewagon-v3-2e-sf-forward-structure": {
       "clip": true,
       "elements": [
@@ -127,6 +1511,235 @@
         335.4,
         82.6,
         28.7
+      ]
+    },
+    "component-shadow-destroyer-v2-2e-sf-pilot": {
+      "clip": true,
+      "elements": [
+        "scscan26",
+        "scscan27",
+        "scscan28",
+        "scscan29",
+        "scscan30",
+        "scscan31",
+        "scscan32",
+        "scscan33",
+        "scscan34",
+        "scscan35",
+        "scscan36",
+        "scscan37",
+        "scscan38",
+        "scscan39",
+        "scscan40",
+        "scscan41",
+        "scscan42",
+        "scscan43"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan26",
+          "scscan27",
+          "scscan28",
+          "scscan29",
+          "scscan30",
+          "scscan31",
+          "scscan32",
+          "scscan33",
+          "scscan34",
+          "scscan35",
+          "scscan36",
+          "scscan37",
+          "scscan38",
+          "scscan39",
+          "scscan40",
+          "scscan41",
+          "scscan42",
+          "scscan43"
+        ],
+        "viewBox": [
+          250.375,
+          456.875,
+          57.25,
+          41.5
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "ac711db32be535906c25469a67f73ba6d1855c3b8db0eb04c8797346229817b6",
+      "status": "approved",
+      "viewBox": [
+        250.375,
+        456.875,
+        57.25,
+        41.5
+      ]
+    },
+    "component-shadow-scout-v2-2e-sf-weapon-2": {
+      "clip": true,
+      "elements": [
+        "scscan719",
+        "scscan720",
+        "scscan721",
+        "scscan722",
+        "scscan723",
+        "scscan724",
+        "scscan725",
+        "scscan726",
+        "scscan727",
+        "scscan728",
+        "scscan729",
+        "scscan730",
+        "scscan731",
+        "scscan732",
+        "scscan733",
+        "scscan734"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan719",
+          "scscan720",
+          "scscan721",
+          "scscan722",
+          "scscan723",
+          "scscan724",
+          "scscan725",
+          "scscan726",
+          "scscan727",
+          "scscan728",
+          "scscan729",
+          "scscan730",
+          "scscan731",
+          "scscan732",
+          "scscan733",
+          "scscan734"
+        ],
+        "viewBox": [
+          329.5,
+          258.5,
+          47.5,
+          70.7085
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "9b038f8155ffc5c5d3b049228fe38eb3cecb65b5871109bd6586f5dc302e1c7c",
+      "status": "approved",
+      "viewBox": [
+        329.5,
+        258.5,
+        47.5,
+        70.7085
+      ]
+    },
+    "component-vorlon-destroyer-escort-v2-2e-sf-discharge-starboard": {
+      "clip": true,
+      "elements": [
+        "scscan1386",
+        "scscan1387",
+        "scscan1388",
+        "scscan1389",
+        "scscan1390",
+        "scscan1391",
+        "scscan1392",
+        "scscan1393",
+        "scscan1394",
+        "scscan1395",
+        "scscan1396",
+        "scscan1397",
+        "scscan1398",
+        "scscan1399",
+        "scscan1400",
+        "scscan1401",
+        "scscan1402",
+        "scscan1403",
+        "scscan1404",
+        "scscan1405",
+        "scscan1406",
+        "scscan1407"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan1386",
+          "scscan1387",
+          "scscan1388",
+          "scscan1389",
+          "scscan1390",
+          "scscan1391",
+          "scscan1392",
+          "scscan1393",
+          "scscan1394",
+          "scscan1395",
+          "scscan1396",
+          "scscan1397",
+          "scscan1398",
+          "scscan1399",
+          "scscan1400",
+          "scscan1401",
+          "scscan1402",
+          "scscan1403",
+          "scscan1404",
+          "scscan1405",
+          "scscan1406",
+          "scscan1407"
+        ],
+        "viewBox": [
+          369.625,
+          359.375,
+          56.9485,
+          52.75
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "aa986cd69cc50ec367e97110c5819e4b55ab187bc8390006a5a71663dd7f92bb",
+      "status": "approved",
+      "viewBox": [
+        369.625,
+        359.375,
+        56.9485,
+        52.75
+      ]
+    },
+    "component-vorlon-transport-v2-2e-sf-self-repair": {
+      "clip": true,
+      "elements": [
+        "scscan720",
+        "scscan721",
+        "scscan724",
+        "scscan725",
+        "scscan726",
+        "scscan727",
+        "scscan728",
+        "scscan729",
+        "scscan731"
+      ],
+      "icon": {
+        "clip": true,
+        "elements": [
+          "scscan720",
+          "scscan721",
+          "scscan724",
+          "scscan725",
+          "scscan726",
+          "scscan727",
+          "scscan728",
+          "scscan729"
+        ],
+        "viewBox": [
+          232.312,
+          489.695,
+          57.3746,
+          39.25
+        ]
+      },
+      "note": "Compared the source region, extracted component and vector key at review scale. The component outline and damage grid are retained from the registered source. Key uses the same original vectors without SVG text.",
+      "selectionSha256": "ee643e9b1f0158309920ceb9eb05b2abca5dec255a6dae02c7c1cad98fce4d09",
+      "status": "approved",
+      "viewBox": [
+        232.312,
+        489.695,
+        57.3746,
+        39.25
       ]
     }
   },
