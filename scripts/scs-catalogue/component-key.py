@@ -131,4 +131,3 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
              "font-family":"City","font-size":str(config["fontSize"]),"fill":"#231f20"})
         label.text=item["label"]
     return bottom
-
