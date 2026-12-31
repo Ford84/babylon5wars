@@ -1,5 +1,6 @@
 """Generate the source-backed icon recognition key on a standard SCS."""
 import copy
+import hashlib
 import json
 import pathlib
 import re
@@ -16,6 +17,17 @@ def registry():
     data=json.loads((CAT/"legend-icons.json").read_text())
     if data["version"]!=1: raise ValueError("Unsupported component key icons")
     return data
+
+def custom_artwork():
+    data=json.loads((CAT/"custom-artwork.json").read_text())
+    if data["version"]!=1: raise ValueError("Unsupported custom artwork catalogue")
+    return data
+
+def custom_icon(record):
+    path=(CAT/record["file"]).resolve()
+    if not path.is_relative_to(CAT.resolve()) or hashlib.sha256(path.read_bytes()).hexdigest()!=record["sha256"]:
+        raise ValueError("Custom icon digest mismatch")
+    return ET.parse(path).getroot()
 
 def resolve(plan, entries, critical_link, weapons):
     """Use one row per mechanical system or weapon, in first-placement order."""
@@ -57,6 +69,8 @@ def resolve(plan, entries, critical_link, weapons):
             icon=overrides.get(cid,overrides.get(identity,shared))
             if icon!=shared:
                 raise ValueError("Unknown component key icon or mismatched shared source: "+str(icon))
+        if e.get("customIconId"):
+            icon=cid
         if cid in approved_ids:
             if (cid in overrides and overrides[cid]!=cid) or (identity in overrides and overrides[identity]!=cid):
                 raise ValueError("Approved artwork requires its reviewed source icon: "+cid)
@@ -111,7 +125,12 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
     meta.text=json.dumps(items,ensure_ascii=False,separators=(",",":"))
     for i,item in enumerate(items):
         icon=item["icon"]
-        if item.get("approvedArtwork"):
+        custom=custom_artwork()
+        custom_id=entries.get(item["catalogueId"],{}).get("customIconId") or custom["componentIcons"].get(icon)
+        if custom_id:
+            record=custom["icons"][custom_id]; box=record["viewBox"]
+            image=custom_icon(record)
+        elif item.get("approvedArtwork"):
             if component_library is None or icon!=item["catalogueId"]:
                 raise ValueError("Missing approved source icon")
             record=component_library.selection(icon)["icon"]
@@ -128,7 +147,7 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
                 raise ValueError("Invalid component key icon: "+icon)
             box=entries[icon]["viewBox"]; image=fragment(entries[icon])
         # Strip text from fallback component drawings so mount numbers are not duplicated.
-        if not item.get("approvedArtwork") and not entries.get(icon,{}).get("sharedPart"):
+        if not custom_id and not item.get("approvedArtwork") and not entries.get(icon,{}).get("sharedPart"):
             for parent in image.iter():
                 for child in list(parent):
                     if child.tag==S+"text": parent.remove(child)

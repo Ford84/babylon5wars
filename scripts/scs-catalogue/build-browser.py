@@ -50,6 +50,8 @@ def write_shared_browser(catalogue):
 def main():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:index=json.load(f)
     curated=json.loads((CAT/"catalogue.json").read_text())["entries"]
+    custom=json.loads((CAT/"custom-artwork.json").read_text())
+    curated+=custom["entries"]
     arcs=json.loads((CAT/"arc-catalogue.json").read_text())["entries"]
     rows=[]
     catalogue=compose.catalogue()
@@ -70,6 +72,11 @@ def main():
                      "status":e.get("status","curated-source"),"weaponId":e.get("weaponId"),
                      "image":e["file"],"crop":[0,0,w,h],"size":[w,h],
                      "source":e.get("source",e["file"])})
+    for ident, icon in custom["icons"].items():
+        _,_,w,h=icon["viewBox"]
+        rows.append({"id":ident,"kind":"weapon-icon","label":ident.replace("-"," ").title(),
+                     "status":"custom-reviewed","image":icon["file"],"crop":[0,0,w,h],
+                     "size":[w,h],"source":icon["file"]})
     for e in arcs:
         _,_,w,h=e["viewBox"]
         rows.append({"id":e["id"],"kind":e["kind"],"label":e["label"],

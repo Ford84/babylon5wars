@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "custom-hybrid-em-gravitic-shield",
+      "kind": "ship-component",
+      "systemKind": "shield",
+      "label": "Hybrid Shield",
+      "status": "custom-reviewed",
+      "file": "custom-artwork/hybrid-shield.svg",
+      "sha256": "60f97a7a2e87649ae630ee0597a5847512f7119b111f9e0266b4c1037bad31d4",
+      "viewBox": [
+        200.225,
+        274.082,
+        39.55,
+        46.3185
+      ],
+      "fields": {},
+      "customIconId": "hybrid-shield-icon"
+    }
+  ],
+  "icons": {
+    "hybrid-shield-icon": {
+      "file": "custom-artwork/hybrid-shield-icon.svg",
+      "sha256": "b6f2a5ebcb6d4207f24dc7ddd3aa0d99c4ba0680d48375e8ceb3e46b61583d99",
+      "viewBox": [
+        21.325,
+        656.849,
+        19.35,
+        17.375500000000002
+      ],
+      "fields": {}
+    },
+    "phaser-icon-i": {
+      "file": "custom-artwork/phaser-icon-i.svg",
+      "sha256": "753136533855dc9bee212349f1292b865b2b02e8ba2e0506b7ad7aa0399c391c",
+      "viewBox": [
+        23.1292,
+        730.679,
+        12.257200000000001,
+        16.7473
+      ],
+      "fields": {}
+    },
+    "phaser-icon-ii": {
+      "file": "custom-artwork/phaser-icon-ii.svg",
+      "sha256": "406afe02c04971e589b840607bd249044da32fc7f9f54ee61d6ce977627272ca",
+      "viewBox": [
+        23.1292,
+        730.679,
+        12.257200000000001,
+        16.7473
+      ],
+      "fields": {}
+    },
+    "phaser-icon-xviii": {
+      "file": "custom-artwork/phaser-icon-xviii.svg",
+      "sha256": "8cf5874002a424bb08cba829bf1f9b712b3e10692ebd0be96c62724d124ce412",
+      "viewBox": [
+        23.1292,
+        730.679,
+        12.257200000000001,
+        16.7473
+      ],
+      "fields": {}
+    }
+  },
+  "componentIcons": {
+    "weapon:federation-light-phaser-bank": "phaser-icon-i",
+    "weapon:federation-medium-phaser-bank": "phaser-icon-ii",
+    "weapon:confederation-mk-xviii-phaser": "phaser-icon-xviii"
+  },
+  "notes": "User-approved hybrid layout. Phaser numerals are visual identifiers for the three listed profiles."
+}

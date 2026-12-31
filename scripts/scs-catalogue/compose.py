@@ -186,6 +186,13 @@ def catalogue():
         if e["id"] in entries:raise ValueError("Duplicate catalogue ID")
         entries[e["id"]]=e
     component_library().shared.register(entries)
+    custom = json.loads((CAT/"custom-artwork.json").read_text())
+    if custom["version"] != 1:
+        raise ValueError("Unsupported custom artwork catalogue")
+    for e in custom["entries"]:
+        if e["id"] in entries:
+            raise ValueError("Duplicate catalogue ID: "+e["id"])
+        entries[e["id"]] = e
     return entries
 
 @lru_cache(maxsize=1)
