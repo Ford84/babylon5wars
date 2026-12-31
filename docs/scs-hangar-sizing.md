@@ -21,3 +21,18 @@ prepare an SVG with explicit rates.
 ```sh
 python3 scripts/scs-catalogue/size-hangar-icon.py source.svg sized.svg --launch-rate 6 --reference-rate 2
 ```
+
+## Other shared components
+
+Reactors, batteries and other shared component artwork also accept an explicit
+`artworkSize` with width and height in sheet units. The artwork is fitted
+centrally with its aspect ratio preserved. The importer supplies the dimensions
+for each placement. For example
+
+```json
+{"id":"kind:reactor","region":"shipDiagram","artworkSize":{"width":40,"height":30}}
+```
+
+The dimensions affect the illustration and collision bounds. Damage box IDs,
+capacity and system ratings remain separate. Omit `artworkSize` to retain the
+source dimensions. Do not combine it with hangar launch-rate sizing.
