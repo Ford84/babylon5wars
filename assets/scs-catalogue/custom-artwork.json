@@ -76,12 +76,27 @@
       "fields": {},
       "status": "provisional",
       "sourceNote": "Custom interceptor outline with INT identifier"
+    },
+    "heavy-phaser-xviii": {
+      "file": "custom-artwork/heavy-phaser-xviii.svg",
+      "sha256": "0e3455e754b1407cde8f3969e996421bf5d68460a71d77240cecab8b1dda1406",
+      "viewBox": [
+        26.5,
+        713.3,
+        7.5,
+        17.2
+      ],
+      "fields": {},
+      "status": "provisional",
+      "sourceNote": "Nebula Heavy Phaser legend; PDF SHA256 9cc146679d650e364c651f942dfb9fee8b5307faab19c81d01e0501b938dcf4c; XVIII added inside base"
     }
   },
   "componentIcons": {
-    "weapon:confederation-mk-xviii-phaser": "phaser-icon-xviii",
-    "weapon:confederation-mk-viii-interceptor": "interceptor-phaser-icon",
-    "weapon:confederation-mk-xii-interceptor": "interceptor-phaser-icon"
+    "weapon:confederation-mk-xviii-phaser": "heavy-phaser-xviii"
   },
-  "notes": "User-approved hybrid layout. Phaser numerals are visual identifiers for the three listed profiles."
+  "notes": "User-approved hybrid layout. Phaser numerals are visual identifiers for the three listed profiles.",
+  "sourceComponentIcons": {
+    "weapon:confederation-mk-viii-interceptor": "weapon:federation-light-phaser-bank",
+    "weapon:confederation-mk-xii-interceptor": "weapon:federation-light-phaser-bank"
+  }
 }

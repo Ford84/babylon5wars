@@ -15,8 +15,9 @@ class CustomArtworkTests(unittest.TestCase):
         custom=key.custom_artwork()
         self.assertNotIn("weapon:federation-light-phaser-bank", custom["componentIcons"])
         self.assertNotIn("weapon:federation-medium-phaser-bank", custom["componentIcons"])
-        self.assertEqual(custom["componentIcons"]["weapon:confederation-mk-viii-interceptor"],
-                         custom["componentIcons"]["weapon:confederation-mk-xii-interceptor"])
+        for wid in ("weapon:confederation-mk-viii-interceptor","weapon:confederation-mk-xii-interceptor"):
+            self.assertEqual(custom["sourceComponentIcons"][wid], "weapon:federation-light-phaser-bank")
+        self.assertEqual(custom["componentIcons"]["weapon:confederation-mk-xviii-phaser"], "heavy-phaser-xviii")
         for icon in custom["icons"].values():
             key.custom_icon(icon)
         entry=C.catalogue()["custom-hybrid-em-gravitic-shield"]

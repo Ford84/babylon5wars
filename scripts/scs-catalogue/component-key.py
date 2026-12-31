@@ -130,6 +130,11 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
         if custom_id:
             record=custom["icons"][custom_id]; box=record["viewBox"]
             image=custom_icon(record)
+        elif custom.get("sourceComponentIcons",{}).get(icon):
+            shared=component_library.shared
+            source_id=custom["sourceComponentIcons"][icon]
+            image=shared.export(source_id,"icon")
+            box=shared.systems[source_id]["icon"]["viewBox"]
         elif item.get("approvedArtwork"):
             if component_library is None or icon!=item["catalogueId"]:
                 raise ValueError("Missing approved source icon")
