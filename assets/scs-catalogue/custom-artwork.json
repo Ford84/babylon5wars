@@ -97,6 +97,8 @@
   "notes": "User-approved hybrid layout. Phaser numerals are visual identifiers for the three listed profiles.",
   "sourceComponentIcons": {
     "weapon:confederation-mk-viii-interceptor": "weapon:federation-light-phaser-bank",
-    "weapon:confederation-mk-xii-interceptor": "weapon:federation-light-phaser-bank"
-  }
+    "weapon:confederation-mk-xii-interceptor": "weapon:federation-light-phaser-bank",
+    "weapon:confederation-photon-torpedo": "weapon:federation-photon-torpedo"
+  },
+  "provisionalCardRegister": "custom-artwork/card-approvals.json"
 }
