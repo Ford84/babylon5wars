@@ -125,12 +125,35 @@ def structure_geometry(entry,structure):
     component_geometry_module().layout(spec)
     return spec
 
+@lru_cache(maxsize=1)
+def hangar_sizing_module():
+    spec=importlib.util.spec_from_file_location("scs_hangar_size", pathlib.Path(__file__).with_name("size-hangar-icon.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def hangar_dimensions(entry, rate, reference):
+    x,y,w,h=rect(entry["viewBox"])
+    # Validate rates using the same routine that transforms the artwork.
+    probe=ET.Element(S+"svg", {"viewBox":f"{x} {y} {w} {h}"})
+    sized=hangar_sizing_module().size_hangar(probe,rate,reference)
+    return list(map(float,sized.get("viewBox").split()))
+
+
 def geometry_entry(entry, item, defaults):
     """Resolve an optional custom geometry without altering the catalogue record."""
     component_library().shared.require_grid(entry["id"])
     if entry.get("sharedPart") and ("geometry" in item or "structure" in item or
                                     item.get("approvedArtwork") or defaults.get(entry["id"])):
         raise ValueError("Shared source artwork cannot be redrawn")
+    if "launchRate" in item or "referenceLaunchRate" in item:
+        if (entry.get("sharedComponentId")!="kind:hangar" or
+            "launchRate" not in item or "referenceLaunchRate" not in item or
+            "geometry" in item or "structure" in item or defaults.get(entry["id"])):
+            raise ValueError("Hangar sizing requires launchRate and referenceLaunchRate on a shared hangar")
+        entry={**entry,"viewBox":hangar_dimensions(entry,item["launchRate"],item["referenceLaunchRate"]),
+               "_hangarRates":[item["launchRate"],item["referenceLaunchRate"]]}
     approved=item.get("approvedArtwork",False)
     if type(approved) is not bool: raise ValueError("Invalid approvedArtwork flag")
     if approved:
@@ -483,6 +506,8 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
         source.append(component_geometry_module().render(geometry))
     else:
         source = fragment(entry,item.get("fields"))
+    if entry.get("_hangarRates"):
+        source=hangar_sizing_module().size_hangar(source,*entry["_hangarRates"])
     if entry.get("sharedComponentId"):
         component_library().check_vectors(source)
     prefix_source(source,f"scscat-{index}-",used_ids)
@@ -493,6 +518,8 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
         "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
     if entry.get("sharedComponentId"):
         group.set("data-shared-component-id",entry["sharedComponentId"])
+    if entry.get("_hangarRates"):
+        group.set("data-hangar-rates",json.dumps(entry["_hangarRates"],separators=(",",":")))
     if entry.get("_approvedArtwork"):
         group.set("data-approved-artwork",entry["_approvedArtwork"])
     if item.get("_autoPlaced"): group.set("data-auto-placement","1")
@@ -825,6 +852,15 @@ def validate_shared_source(node,entry):
             raise ValueError("Invalid shared mount")
         return  # The mount validator rebuilds the full assembly from this source.
     expected=fragment(entry)
+    rates=node.get("data-hangar-rates")
+    if rates is not None:
+        if entry.get("sharedComponentId")!="kind:hangar":
+            raise ValueError("Only hangars support launch-rate sizing")
+        rates=json.loads(rates)
+        if not isinstance(rates,list) or len(rates)!=2:
+            raise ValueError("Invalid hangar rates")
+        expected=hangar_sizing_module().size_hangar(expected,*rates)
+        entry={**entry,"viewBox":list(map(float,expected.get("viewBox").split()))}
     prefix_source(expected,"scscat-"+index+"-",set())
     if [ET.tostring(c) for c in expected]!=[ET.tostring(c) for c in node]:
         raise ValueError("Shared vector artwork differs from source")
