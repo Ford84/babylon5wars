@@ -13,7 +13,10 @@ class CustomArtworkTests(unittest.TestCase):
     def test_hybrid_and_numbered_icons(self):
         key=C.component_key_module()
         custom=key.custom_artwork()
-        self.assertEqual(len(set(custom["componentIcons"].values())),3)
+        self.assertNotIn("weapon:federation-light-phaser-bank", custom["componentIcons"])
+        self.assertNotIn("weapon:federation-medium-phaser-bank", custom["componentIcons"])
+        self.assertEqual(custom["componentIcons"]["weapon:confederation-mk-viii-interceptor"],
+                         custom["componentIcons"]["weapon:confederation-mk-xii-interceptor"])
         for icon in custom["icons"].values():
             key.custom_icon(icon)
         entry=C.catalogue()["custom-hybrid-em-gravitic-shield"]

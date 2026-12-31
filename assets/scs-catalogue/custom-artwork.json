@@ -63,12 +63,25 @@
         16.7473
       ],
       "fields": {}
+    },
+    "interceptor-phaser-icon": {
+      "file": "custom-artwork/interceptor-phaser.svg",
+      "sha256": "3b3dfff53429245c10ae061b586ef5dae999e55b6f0820c0688bfc5b7de523c1",
+      "viewBox": [
+        22.825,
+        725.975,
+        16.35,
+        27.35
+      ],
+      "fields": {},
+      "status": "provisional",
+      "sourceNote": "Custom interceptor outline with INT identifier"
     }
   },
   "componentIcons": {
-    "weapon:federation-light-phaser-bank": "phaser-icon-i",
-    "weapon:federation-medium-phaser-bank": "phaser-icon-ii",
-    "weapon:confederation-mk-xviii-phaser": "phaser-icon-xviii"
+    "weapon:confederation-mk-xviii-phaser": "phaser-icon-xviii",
+    "weapon:confederation-mk-viii-interceptor": "interceptor-phaser-icon",
+    "weapon:confederation-mk-xii-interceptor": "interceptor-phaser-icon"
   },
   "notes": "User-approved hybrid layout. Phaser numerals are visual identifiers for the three listed profiles."
 }
