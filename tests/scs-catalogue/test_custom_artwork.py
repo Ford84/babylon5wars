@@ -28,8 +28,7 @@ class CustomArtworkTests(unittest.TestCase):
         plan.pop("componentGeometry",None)
         plan["placements"]=[{"id":entry["id"],"region":"shipDiagram"},
                             {"id":"weapon:federation-light-phaser-bank","region":"shipDiagram"}]
-        result=C.compose(plan)
-        self.assertTrue(C.validate_template_sheet(ET.fromstring(ET.tostring(result)))["valid"])
-        self.assertTrue(any(n.get("data-key-icon")==entry["id"] for n in result.iter()))
+        with self.assertRaisesRegex(ValueError, "reviewed catalogue vector"):
+            C.compose(plan)
         with self.assertRaisesRegex(ValueError,"reconstructed damage grid"):
             C.component_library().shared.export("weapon:confederation-mk-xviii-phaser")

@@ -1,66 +1,26 @@
-# SCS component geometry
+# Reviewed SCS component vectors
 
-The composer can generate editable damage grids and enclosing component
-outlines for custom or altered components. Unspecified components retain their
-catalogue artwork. Generated geometry replaces the selected component drawing
-with a schematic outline and damage grid. It retains the catalogue link,
-critical profile and weapon-card association.
+The production sheet composer uses original catalogue vectors for every ship
+component, including hull structure. It does not draw replacement damage grids.
+The catalogue links each installation to a shared, PDF-verified source vector.
+The placement retains the installation ID and its mechanical links.
 
-## Generate a component
+Select a shared ID such as `kind:structure`, `kind:reactor` or
+`weapon:medium-pulse-cannon`, or a linked catalogue installation ID.
+The shared vector supplies the visible outline and printed grid. Check its
+capacity and arrangement against the target ship before import. A shared
+reference does not establish that the target installation has the same grid.
 
-Add a `componentGeometry` mapping to the sheet plan, keyed by catalogue ID.
+The composer rejects `componentGeometry`, per-placement `geometry` objects,
+`structure` objects and `approvedArtwork: true`. Remove these overrides and
+select a suitable reviewed vector. If none exists, hold the placement for
+source review. Do not substitute a generated grid.
 
-```json
-{
-  "componentGeometry": {
-    "component-raider-battlewagon-v3-2e-sf-w-01": {
-      "capacity": 10,
-      "columns": 4,
-      "cellIds": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
-    }
-  }
-}
-```
+Vector sizing, placement, armour, hit charts and recognition keys remain
+available. SVG validation rejects sheets containing generated component
+geometry or legacy artwork overrides. Existing sheets are not migrated
+automatically. Review their original source and damage cells before replacing
+any artwork.
 
-The capacity is the number of damage boxes. Supply it from the reviewed ship
-record. The composer does not infer capacity from artwork. Rows are centred,
-including incomplete rows. Use `rows: [4, 3, 3]` for an explicit layout
-instead of `columns`. A placement can also carry its own `geometry` object
-to override the mapping, or `geometry: false` to retain source artwork.
-
-The default cell size is 6.75 sheet units, with no gap between cells, 2.25
-units of padding and a 0.75-unit outline stroke. Set `cellSize`, `cellGap`,
-`padding` and `strokeWidth` to override these values. The `stepped` outline
-follows the centred row widths. The `rectangular` outline encloses the
-widest row. Stepped outlines require padding no greater than half the row
-pitch. Shared cell edges are drawn once.
-
-Cell identifiers are scoped to the component. Supply `cellIds` in row order
-when restoring existing identifiers. The SVG stores each cell's identifier,
-position and size for downstream importers. Geometry generation does not
-change the game registry or certify the supplied capacity.
-
-## Placement and checks
-
-Named regions use the generated dimensions for placement. Explicit
-coordinates refer to the top-left of the generated bounding box, including the
-outline stroke. The composer rejects overlaps with other component bounding
-boxes, protected panels and page boundaries. These checks are conservative
-for stepped shapes. Use manual coordinates for layouts that need a particular
-arrangement.
-
-The sheet validator reconstructs the outline and grid from the recorded
-geometry and checks their artwork, dimensions and position. Review the
-result against the ship source, especially specialised outlines and any
-armour or labels that were part of the original component drawing.
-
-## Example
-
-```sh
-python3 scripts/scs-catalogue/compose.py compose assets/scs-catalogue/templates/examples/custom-component-geometry.json draft.svg
-python3 scripts/scs-catalogue/compose.py validate-sheet draft.svg
-python3 -S -m unittest discover -s tests/scs-catalogue
-```
-
-The example demonstrates layout only. Its capacities are illustrative and
-are not verified Battlewagon statistics.
+The standalone geometry module remains available for historical analysis.
+Its output is not accepted on production sheets.

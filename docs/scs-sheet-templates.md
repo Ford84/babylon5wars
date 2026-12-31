@@ -118,11 +118,11 @@ rejects labels that do not fit and keys that exceed the page limit. SVG
 validation checks the generated artwork and frame against the recorded
 catalogue data.
 
-## Component geometry
+## Component vectors
 
-Use [SCS component geometry](scs-component-geometry.md) to generate centred
-damage grids and enclosing outlines for custom components. The composer
-uses the generated bounds for placement and validates the resulting SVG.
+Use [reviewed SCS component vectors](scs-component-geometry.md) for all
+components and structure blocks. Generated damage grids and artwork overrides
+are rejected. Check the selected source grid against the target ship.
 
 ## Weapon mount assembly
 
