@@ -1,7 +1,7 @@
 {
   "weapon:confederation-mk-viii-interceptor": {
     "file": "custom-artwork/approval-confederation-mk-viii-interceptor.svg",
-    "sha256": "0bdd7eb0cbdc00ffc1b2379ddcc2d36da95bd322f53de72a62517f1f750143b3",
+    "sha256": "3c72250e5f8aa8648997a9c2094370ed7518fabf712dde480d195962fef87dd1",
     "status": "awaiting-approval",
     "source": "Confederation Constellation custom SCS",
     "typography": "City, 9 pt title and 6.75 pt body",
@@ -11,7 +11,7 @@
   },
   "weapon:confederation-mk-xii-interceptor": {
     "file": "custom-artwork/approval-confederation-mk-xii-interceptor.svg",
-    "sha256": "4fb5c90df379bdd4cdd0cac0f7e3144f1e49463cd587a83a02aa3ebb470f1276",
+    "sha256": "66f80c5e320353d52e9caa863d3bb4ce9d7ecae6fe86f640825238f0452f6641",
     "status": "awaiting-approval",
     "source": "Confederation Constellation custom SCS",
     "typography": "City, 9 pt title and 6.75 pt body",
@@ -21,7 +21,7 @@
   },
   "weapon:confederation-mk-xviii-phaser": {
     "file": "custom-artwork/approval-confederation-mk-xviii-phaser.svg",
-    "sha256": "c6e7f4e23618aaf13f5e1e711e2ff7a39ab3c6fb4d0e1a4ede6fca3bd8c6d646",
+    "sha256": "9ad1cc8a72498b8278edbd7dfb1a4d312b005da64e8bc3b7149e696270b15daa",
     "status": "awaiting-approval",
     "source": "Confederation Constellation custom SCS",
     "typography": "City, 9 pt title and 6.75 pt body",
@@ -31,7 +31,7 @@
   },
   "weapon:confederation-photon-torpedo": {
     "file": "custom-artwork/approval-confederation-photon-torpedo.svg",
-    "sha256": "35c82d5c3f72f0fe8e196a58a097aa9bd4fab0cfd9e09ed8eff580fcbebba440",
+    "sha256": "1e7a7f7afd39ce6fee175a83886922242bb085737852f2fb3ec62a2844755900",
     "status": "awaiting-approval",
     "source": "Confederation Constellation custom SCS",
     "typography": "City, 9 pt title and 6.75 pt body",
