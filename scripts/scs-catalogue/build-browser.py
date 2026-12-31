@@ -32,6 +32,7 @@ def write_shared_browser(catalogue):
         row.update(image="../../"+e["source"],crop=e["viewBox"],size=[612,792],
                    tableId=compose.critical_link(e)["tableId"])
         if e["sharedPart"]=="component":
+            row["grid"]=item["gridReview"]
             row["icon"]={"image":"../../"+item["icon"]["source"],"crop":item["icon"]["viewBox"]}
         if e.get("weaponId"):
             row["weaponId"]=e["weaponId"]
@@ -42,7 +43,8 @@ def write_shared_browser(catalogue):
                     row["status"]=item["cardStatus"]
         rows.append(row)
     (CAT/"shared-browser.js").write_text("window.SCS_SHARED="+
-        json.dumps(rows,ensure_ascii=True,separators=(",",":"))+";\n")
+        json.dumps(rows,ensure_ascii=True,separators=(",",":"))+";\n"+
+        "window.SCS_REJECTED_GRIDS="+json.dumps(sorted(shared.rejected))+";\n")
 
 
 def main():

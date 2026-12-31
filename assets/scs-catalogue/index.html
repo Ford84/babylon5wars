@@ -48,7 +48,14 @@ const $=id=>document.getElementById(id);
 const sharedCards=new Map(SCS_SHARED.filter(e=>e.kind==='weapon-card').map(e=>[e.weaponId,e]));
 for(const e of SCS_SHARED) SCS_CRITICAL_LINKS.components[e.id]=[e.tableId,e.weaponId];
 const sources=SCS_CATALOGUE.filter(e=>e.status!=='generated-from-record');
+const rejectedGrids=new Set(SCS_REJECTED_GRIDS);
 for(const e of sources) {
+ if(rejectedGrids.has(e.id)){
+  e.grid={status:'held-reconstructed'};
+  e.status=e.grid.status;
+  delete e.weaponCardId;
+  continue;
+ }
  if(e.kind==='ship-component' && e.weaponId) e.weaponCardId=sharedCards.get(e.weaponId)?.id;
 }
 let matches=[],limit=100;
@@ -96,6 +103,9 @@ function select(e,icon=false){
  img.style.left=-x*scale+'px';img.style.top=-y*scale+'px';
  $('note').textContent=e.kind==='weapon-arc'
   ?'Bearings run clockwise from bow (0°). This is source artwork. Verify the mount’s actual arc before importing.'
+  :e.grid?.status==='held-reconstructed'
+  ?'Placement blocked. This custom damage grid was reconstructed.'+
+   (e.status==='missing-printed-icon'?' The card also lacks a printed weapon icon.':'')
   :e.status==='missing-printed-icon'
   ?'Automatic placement is blocked. The original card has no weapon icon.'
   :'Source-region preview. Check labels, adjacent artwork and damage geometry before inserting.';
@@ -104,6 +114,8 @@ function select(e,icon=false){
  link.onclick=()=>{const card=SCS_SHARED.find(c=>c.id===e.weaponCardId);if(card)select(card)};
  if(e.weaponCardId) $('note').textContent='Weapon '+e.weaponId+' · Card '+e.weaponCardId+
   '. The card is added once when this component is placed.';
+ if(e.grid?.status==='verified') $('note').textContent+=' Verified '+e.grid.cells+
+  ' damage boxes against '+e.grid.sheet+', p. '+e.grid.page+'.';
  $('command').textContent='python3 scripts/scs-catalogue/compose.py '+
   (e.kind==='weapon-arc'?'arc-info ':'show ')+e.id;
 }

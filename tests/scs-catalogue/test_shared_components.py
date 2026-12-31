@@ -48,11 +48,15 @@ class SharedComponentTests(unittest.TestCase):
         self.assertEqual(len(shared.systems), 109)
         for key, item in shared.systems.items():
             with self.subTest(key=key):
-                if key in BLOCKED:
-                    with self.assertRaisesRegex(ValueError, "original weapon card"):
+                if key in BLOCKED or key == "kind:shield":
+                    with self.assertRaisesRegex(ValueError, "reconstructed damage grid"):
                         C.compose(plan(key))
-                    with self.assertRaisesRegex(ValueError, "printed weapon icon"):
-                        shared.export(key, "card")
+                    if key in BLOCKED:
+                        with self.assertRaisesRegex(ValueError, "printed weapon icon"):
+                            shared.export(key, "card")
+                    with self.assertRaisesRegex(ValueError, "reconstructed damage grid"):
+                        shared.export(key)
+                    shared.export(key, draft=True)
                     continue
                 root = make_sheet(plan(key))
                 ids = [n.get("id") for n in root.iter() if n.get("id")]
@@ -68,6 +72,43 @@ class SharedComponentTests(unittest.TestCase):
                 if "card" in item:
                     self.assertEqual(groups[0].get("data-weapon-card-id"), groups[1].get("data-catalogue-id"))
                     self.assertEqual(json.loads(groups[0].get("data-weapon-record")), C.weapon_records()[key[7:]])
+
+    def test_source_evidence_and_rejected_installations(self):
+        lib = C.component_library()
+        shared = lib.shared
+        self.assertEqual(shared.held, BLOCKED | {"kind:shield"})
+        verified = [v["gridReview"] for k, v in shared.systems.items() if k not in shared.held]
+        self.assertEqual(len(verified), 104)
+        self.assertEqual(sum(v["cells"] for v in verified), 1043)
+        self.assertEqual(sum(v["paths"] for v in verified), 2316)
+        self.assertEqual(len({v["pdfSha256"] for v in verified}), 73)
+        self.assertEqual(shared.systems["kind:structure"]["gridReview"]["cells"], 48)
+        self.assertEqual(len(shared.rejected), 43)
+        self.assertTrue({"warp-engine", "regenerator", "em-gravitic-shield", "interceptor-mount",
+                         "component-centauri-primus-varla-prido-heavy-15"} <= shared.rejected)
+        for ident in shared.rejected:
+            with self.subTest(ident=ident):
+                self.assertEqual(lib.selection(ident)["reviewStatus"], "rejected")
+                with self.assertRaisesRegex(ValueError, "reconstructed damage grid"):
+                    shared.export(ident)
+                with self.assertRaisesRegex(ValueError, "reconstructed damage grid"):
+                    C.compose(plan(ident))
+        with self.assertRaisesRegex(ValueError, "visual approval"):
+            lib.export("component-confederation-constellation-v1-2e-st-hybrid-0")
+
+    def test_donor_changes_do_not_promote_the_custom_grids(self):
+        shared = C.component_library().shared
+        for key, old, new, donor in (("weapon:heavy-array", 8, 8, "darmoti"),
+                                     ("kind:regenerative-projector", 7, 6, "federation-constellation"),
+                                     ("kind:warp-engine", 45, 26, "federation-constellation")):
+            record = shared.systems[key]
+            self.assertEqual(record["rejectedGrid"]["cells"], old)
+            self.assertEqual(record["gridReview"]["cells"], new)
+            for part in ("component", "icon", "card") if "card" in record else ("component", "icon"):
+                self.assertEqual(record[part]["source"], "public/images/" + donor + "-live.svg")
+            shared.export(record["sourceComponentId"])
+            self.assertFalse(any(n.get("data-damage-box-id") for n in shared.export(key).iter()))
+        self.assertIn("scscan2110", {n.get("id") for n in shared.export("kind:warp-engine").iter()})
 
     def test_pulse_tips_original_grome_paths_and_duplicates(self):
         shared = C.component_library().shared

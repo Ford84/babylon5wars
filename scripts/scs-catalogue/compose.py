@@ -127,6 +127,7 @@ def structure_geometry(entry,structure):
 
 def geometry_entry(entry, item, defaults):
     """Resolve an optional custom geometry without altering the catalogue record."""
+    component_library().shared.require_grid(entry["id"])
     if entry.get("sharedPart") and ("geometry" in item or "structure" in item or
                                     item.get("approvedArtwork") or defaults.get(entry["id"])):
         raise ValueError("Shared source artwork cannot be redrawn")
@@ -596,6 +597,7 @@ def compose(plan, base=None, template=None):
         placements.append(item)
     plan={**plan,"placements":placements}
     for item in plan.get("placements",[]):
+        component_library().shared.require_grid(item.get("id"))
         if item.get("approvedArtwork") is True and item.get("id") in entries:
             geometry_entry(entries[item["id"]],item,plan.get("componentGeometry",{}))
     selected=template or plan.get("template")
@@ -917,6 +919,7 @@ def validate_template_sheet(root):
         entry=catalogue().get(n.get("data-catalogue-id"))
         if not entry or entry["kind"]!=n.get("data-catalogue-kind"):
             raise ValueError("Unknown catalogue entry or kind")
+        component_library().shared.require_grid(entry["id"])
         if n.get("data-shared-component-id")!=entry.get("sharedComponentId"):
             raise ValueError("Shared component identity differs from catalogue")
         if entry.get("sharedPart"):

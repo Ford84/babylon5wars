@@ -13,7 +13,10 @@ Open the [catalogue](../assets/scs-catalogue/index.html) from the checkout.
 Select a component and use **View key icon** or **View linked weapon card**.
 The browser previews source regions. The composer extracts only the selected
 elements. The [review register](scs-shared-component-audit/review.md) covers
-the 109 references, the source comparisons and the four held cards.
+the 109 references. Independent PDF comparisons verified 104 grids.
+Five shared references and two additional Confederation variants are held.
+The four blocked weapon cards also lack printed weapon icons. Use
+`shared-audit` to inspect the holds. A draft is for source inspection only.
 
 For a new standard sheet, use the shared ID in the placement plan. For example,
 
@@ -86,7 +89,9 @@ from this component library.
 ## Source instance audit
 
 The separate instance audit covers 7,546 selections from 316 sheets and 18
-legacy fragments. Its 33 earlier approvals only apply to those exact crops.
+legacy fragments. Of 33 historical approvals, the Confederation hybrid shield was withdrawn
+after comparison with the original PDF. The effective review returned by
+`inspect` takes precedence over the earlier visual record.
 For new work use the shared selections, which include corrected outlines,
 tips and key icons. A pending instance does not require a duplicate review
 when the shared source is suitable.

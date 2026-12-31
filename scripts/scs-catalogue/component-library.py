@@ -66,6 +66,29 @@ def expand_elements(parts):
     return result
 
 
+def component_paths(svg):
+    """Collect painted paths only. Definitions can contain glyphs and clip rectangles."""
+    for node in svg:
+        if node.tag == SVG + "defs":
+            continue
+        if node.tag == SVG + "path":
+            yield node
+        elif node.tag in (SVG + "g", SVG + "svg"):
+            yield from component_paths(node)
+        elif node.tag not in (SVG + "text", SVG + "use", SVG + "title", SVG + "desc"):
+            raise ValueError("Unexpected geometry in printed component: " + node.tag)
+
+
+def check_printed_grid(svg, evidence):
+    # These donors use square subpaths with a 1.44 or 1.5 pt stroke. Curved
+    # armour symbols are excluded. Some sources stroke many cells at once.
+    paths = list(component_paths(svg))
+    cells = sum(p.get("d", "").count("M") for p in paths
+                if p.get("stroke-width") in ("1.44", "1.5") and "C" not in p.get("d", ""))
+    if len(paths) != evidence["paths"] or cells != evidence["cells"]:
+        raise ValueError("Printed component differs from the reviewed path or cell count")
+
+
 class SharedComponents:
     """Reference artwork and rule links. Installations retain their own geometry."""
 
@@ -103,6 +126,8 @@ class SharedComponents:
             raise ValueError("Incomplete shared component registry")
         if shared_digest(self.links) != manifest["linksSha256"]:
             raise ValueError("Shared installation links need review")
+        self.held = set()
+        self.rejected = set()
         for key, record in self.systems.items():
             wid = key.removeprefix("weapon:") if key.startswith("weapon:") else None
             donor = record.get("sourceComponentId")
@@ -126,11 +151,39 @@ class SharedComponents:
                 box = selection["viewBox"]
                 if len(box) != 4 or not all(map(math.isfinite, box)) or min(box[2:]) <= 0:
                     raise ValueError("Invalid shared artwork bounds")
+            rejected = record.get("rejectedGrid")
+            if rejected:
+                source = rejected["selection"]["source"]
+                original = rejected["sourceComponentId"]
+                if (self.links.get(original) != key or library.entries[original]["source"] != source
+                        or self.sources[source] != library.sources[source] or rejected["cells"] <= 0):
+                    raise ValueError("Invalid reconstructed grid record: " + key)
+                digests[source] = self.sources[source]
+                # A shared system can have both a printed and a custom installation.
+                self.rejected.update(i for i, ref in self.links.items()
+                                     if ref == key and library.entries[i]["source"] == source)
+            evidence = record.get("gridReview", {})
+            if evidence.get("status") == "held-reconstructed":
+                if not rejected or rejected["selection"] != record["component"]:
+                    raise ValueError("Missing rejected selection: " + key)
+                self.held.add(key)
+            elif (evidence.get("status") != "verified" or not evidence.get("sheet")
+                  or not re.fullmatch("[a-f0-9]{64}", evidence.get("pdfSha256", ""))
+                  or any(type(evidence.get(n)) is not int or evidence[n] <= 0
+                         for n in ("cells", "paths", "page"))
+                  or (rejected and rejected["selection"]["source"] == record["component"]["source"])):
+                raise ValueError("A verified PDF grid is required: " + key)
             body = {k: v for k, v in record.items() if k != "reviewSha256"}
             if shared_digest([key, body, digests]) != record["reviewSha256"]:
                 raise ValueError("Shared artwork needs review: " + key)
 
+    def require_grid(self, ident):
+        if ident in self.rejected or self.links.get(ident, ident) in self.held:
+            raise ValueError("Placement blocked for reconstructed damage grid: " + ident)
+
     def export(self, key, part="component", draft=False):
+        if part in ("component", "icon") and (not draft or key in self.rejected):
+            self.require_grid(key)
         key = self.links.get(key, key)
         if key not in self.systems or part not in ("component", "icon", "card") or part not in self.systems[key]:
             raise ValueError("Unknown shared component or part: " + key)
@@ -142,6 +195,8 @@ class SharedComponents:
         svg = self.art.extract(path, self.sources[path], expand_elements(sel["elements"]),
                                sel["viewBox"], clip=True)
         require_vectors(svg)
+        if part == "component" and key not in self.held:
+            check_printed_grid(svg, record["gridReview"])
         return svg
 
     def register(self, entries):
@@ -161,7 +216,8 @@ class SharedComponents:
                 entry = dict(id=ident, sharedComponentId=key, sharedPart=part, label=item["label"],
                              viewBox=item[part]["viewBox"], source=source, sha256=self.sources[source],
                              kind="ship-component" if part == "component" else "weapon-card",
-                             status="reviewed-source", systemKind=kind)
+                             status="held-reconstructed" if ident in self.held else "reviewed-source",
+                             systemKind=kind)
                 if weapon:
                     entry.update(weaponId=key[7:], matchBasis="reviewed-source")
                 entries[ident] = entry
@@ -170,8 +226,8 @@ class SharedComponents:
         blocked = []
         cards = 0
         for key, item in self.systems.items():
-            self.export(key)
-            self.export(key, "icon")
+            self.export(key, draft=key in self.held)
+            self.export(key, "icon", draft=key in self.held)
             if "card" in item:
                 self.export(key, "card", draft=True)
                 if item["cardStatus"] == "approved":
@@ -179,6 +235,8 @@ class SharedComponents:
                 else:
                     blocked.append(key)
         return dict(systems=len(self.systems), installations=len(self.links),
+                    verifiedGrids=len(self.systems) - len(self.held), heldGrids=sorted(self.held),
+                    rejectedDonors=sorted(k for k, v in self.systems.items() if "rejectedGrid" in v),
                     sources=len(self.sources), approvedCards=cards, blockedCards=blocked)
 
 
@@ -193,6 +251,7 @@ class ComponentLibrary:
         reviews = json.loads((cat / "component-artwork-reviews.json").read_text())
         if reviews.get("version") != 1 or not isinstance(reviews.get("entries"), dict):
             raise ValueError("Unsupported component artwork reviews")
+        self.has_shared_manifest = (cat / "shared-components.json").is_file()
         self.reviews = reviews["entries"]
         self.entries = {}
         for e in index["entries"] + curated:
@@ -266,6 +325,10 @@ class ComponentLibrary:
             if (not elements or not icon or review.get("selectionSha256") != selected["selectionSha256"]
                     or not isinstance(review.get("note"), str) or not review["note"].strip()):
                 raise ValueError("Approval requires matching selection fingerprint and review note: " + ident)
+        # Keep the historical visual review intact, but source evidence takes priority.
+        if self.has_shared_manifest and ident in self.shared.rejected:
+            status = "rejected"
+            review = {"note": "Custom damage grid. See the shared grid source review."}
         selected["reviewStatus"] = status
         selected["reviewNote"] = review.get("note")
         return selected
