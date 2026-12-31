@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import pathlib
+import re
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 
@@ -29,12 +30,14 @@ def source_tree(path,expected):
     return root
 
 def extract(path,expected,ids,box,clip=False):
-    source=source_tree(path,expected)
+    return extract_tree(source_tree(path,expected),ids,box,clip)
+
+def extract_tree(source,ids,box,clip=False):
     wanted=set(ids)
     found=set()
     def prune(n):
         if n.get("id") in wanted:
-            found.add(n.get("id"))
+            found.update(child.get("id") for child in n.iter() if child.get("id") in wanted)
             return copy.deepcopy(n)
         children=[p for child in n if (p:=prune(child)) is not None]
         if not children:return None
@@ -68,8 +71,25 @@ def extract(path,expected,ids,box,clip=False):
                 if ref not in lookup:raise ValueError("Missing source reference: "+ref)
                 if defs is None:defs=ET.Element(S+"defs");root.insert(0,defs)
                 clone=copy.deepcopy(lookup[ref]);defs.append(clone)
+                # A referenced group may contain IDs already present in the crop.
+                # Rename only collisions in this copy and preserve its internal links.
                 new_ids={n.get("id") for n in clone.iter() if n.get("id")}
-                if new_ids & present:raise ValueError("Conflicting source definition")
+                rename={}
+                reserved=present | new_ids
+                for old in sorted(new_ids & present):
+                    new="scs-definition-"+old
+                    while new in reserved:new="scs-definition-"+new
+                    rename[old]=new;reserved.add(new)
+                if rename:
+                    for node in clone.iter():
+                        for key,value in list(node.attrib.items()):
+                            if key=="id":node.set(key,rename.get(value,value))
+                            elif key.split("}")[-1]=="href" and value.startswith("#"):
+                                node.set(key,"#"+rename.get(value[1:],value[1:]))
+                            elif "url(" in value:
+                                node.set(key,re.sub(r"url\(#([^)]*)\)",
+                                    lambda m:"url(#"+rename.get(m[1],m[1])+")",value))
+                    new_ids={rename.get(i,i) for i in new_ids}
                 present.update(new_ids);pending.extend(clone.iter())
     if clip:
         clip_id="scs-catalogue-crop"

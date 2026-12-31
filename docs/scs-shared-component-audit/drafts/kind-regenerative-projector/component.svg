@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="163.075 494.575 35.85 26.8738" width="35.85" height="26.8738"><metadata>{"source": "public/images/confederation-constellation-live.svg", "sourceComponentId": "component-confederation-constellation-v1-2e-st-regen-1", "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf", "status": "draft-needs-visual-review", "system": "kind:regenerative-projector"}</metadata><defs><clipPath id="scs-catalogue-crop" clipPathUnits="userSpaceOnUse"><rect x="163.075" y="494.575" width="35.85" height="26.8738" /></clipPath></defs><g clip-path="url(#scs-catalogue-crop)"><g data-component="regen_1" id="scscan959"><path data-source-vector="493" d="M164.000 495.500L164.000 514.731L180.855 520.500L198.000 514.731L198.000 495.500L164.000 495.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="scscan960" />
+<g stroke="#231f20" stroke-width=".72" fill="white" id="scscan961"><rect data-damage-box-id="regen_1:1" x="167.5" y="500.25" width="6.75" height="6.75" id="scscan962" />
+<rect data-damage-box-id="regen_1:2" x="174.25" y="500.25" width="6.75" height="6.75" id="scscan963" />
+<rect data-damage-box-id="regen_1:3" x="181.0" y="500.25" width="6.75" height="6.75" id="scscan964" />
+<rect data-damage-box-id="regen_1:4" x="187.75" y="500.25" width="6.75" height="6.75" id="scscan965" />
+<rect data-damage-box-id="regen_1:5" x="167.5" y="507.0" width="6.75" height="6.75" id="scscan966" />
+<rect data-damage-box-id="regen_1:6" x="174.25" y="507.0" width="6.75" height="6.75" id="scscan967" />
+<rect data-damage-box-id="regen_1:7" x="181.0" y="507.0" width="6.75" height="6.75" id="scscan968" />
+</g></g></g></svg>

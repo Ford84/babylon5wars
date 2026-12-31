@@ -1,0 +1,568 @@
+{
+  "sourceIndexSha256": "f675c88824d04a4d24a870d9f0c26e40a1432bae9c5ccdb73163d9c3f4897bac",
+  "reviewFileSha256": "e78df95f43b48d7a8d9c6537fd2a5f53984a102a6659c74517302cb69235129e",
+  "instances": 7564,
+  "exactVectorSourceSelections": 7375,
+  "exactSourceRepeatedInstances": 51,
+  "weaponInstances": 2858,
+  "mechanicalKindCount": 27,
+  "weaponIdCount": 82,
+  "mechanicalReferenceGroups": 108,
+  "states": {
+    "complex-candidate": 6091,
+    "no-separable-symbol": 1195,
+    "candidate": 140,
+    "non-vector": 120,
+    "missing-selection": 18
+  },
+  "distinctCandidateFingerprints": 1998,
+  "candidateInstances": 6231,
+  "candidateRepeatedInstances": 4233,
+  "strictCandidateFingerprints": 79,
+  "strictCandidateInstances": 140,
+  "strictCandidateRepeatedInstances": 61,
+  "artworkMechanicalPairs": 2029,
+  "approvedInstanceReviews": 33,
+  "mechanicalGroups": [
+    {
+      "kind": "aegis-sensor-pod",
+      "weaponId": null,
+      "instances": 2
+    },
+    {
+      "kind": "capacitor",
+      "weaponId": null,
+      "instances": 12
+    },
+    {
+      "kind": "cargo",
+      "weaponId": null,
+      "instances": 123
+    },
+    {
+      "kind": "command",
+      "weaponId": null,
+      "instances": 259
+    },
+    {
+      "kind": "control",
+      "weaponId": null,
+      "instances": 15
+    },
+    {
+      "kind": "drive",
+      "weaponId": null,
+      "instances": 15
+    },
+    {
+      "kind": "energy-diffuser",
+      "weaponId": null,
+      "instances": 32
+    },
+    {
+      "kind": "engine",
+      "weaponId": null,
+      "instances": 244
+    },
+    {
+      "kind": "hangar",
+      "weaponId": null,
+      "instances": 356
+    },
+    {
+      "kind": "jammer",
+      "weaponId": null,
+      "instances": 37
+    },
+    {
+      "kind": "jump-engine",
+      "weaponId": null,
+      "instances": 152
+    },
+    {
+      "kind": "passengers",
+      "weaponId": null,
+      "instances": 4
+    },
+    {
+      "kind": "phasing-drive",
+      "weaponId": null,
+      "instances": 12
+    },
+    {
+      "kind": "pilot",
+      "weaponId": null,
+      "instances": 13
+    },
+    {
+      "kind": "quarters",
+      "weaponId": null,
+      "instances": 5
+    },
+    {
+      "kind": "reactor",
+      "weaponId": null,
+      "instances": 321
+    },
+    {
+      "kind": "regenerative-generator",
+      "weaponId": null,
+      "instances": 2
+    },
+    {
+      "kind": "regenerative-projector",
+      "weaponId": null,
+      "instances": 8
+    },
+    {
+      "kind": "reload-rack",
+      "weaponId": null,
+      "instances": 3
+    },
+    {
+      "kind": "self-repair",
+      "weaponId": null,
+      "instances": 34
+    },
+    {
+      "kind": "sensor",
+      "weaponId": null,
+      "instances": 288
+    },
+    {
+      "kind": "shield",
+      "weaponId": null,
+      "instances": 65
+    },
+    {
+      "kind": "structure",
+      "weaponId": null,
+      "instances": 1009
+    },
+    {
+      "kind": "thruster",
+      "weaponId": null,
+      "instances": 1644
+    },
+    {
+      "kind": "tractor",
+      "weaponId": null,
+      "instances": 25
+    },
+    {
+      "kind": "warp-engine",
+      "weaponId": null,
+      "instances": 8
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "antimatter-converter",
+      "instances": 10
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "assault-laser",
+      "instances": 38
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "ballistic-torpedo",
+      "instances": 3
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "battle-laser",
+      "instances": 53
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "burst-beam",
+      "instances": 11
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "class-a-missile-rack",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "class-b-missile-rack",
+      "instances": 18
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "class-l-missile-rack",
+      "instances": 16
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "class-lh-missile-rack",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "class-s-missile-rack",
+      "instances": 23
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "class-so-missile-rack",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "confederation-mk-viii-interceptor",
+      "instances": 10
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "confederation-mk-xii-interceptor",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "confederation-mk-xviii-phaser",
+      "instances": 8
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "confederation-photon-torpedo",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "discharge-cannon",
+      "instances": 1
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "discharge-gun",
+      "instances": 11
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "discharge-pulsar",
+      "instances": 1
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "electro-pulse-gun",
+      "instances": 28
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "energy-mine",
+      "instances": 18
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "federation-light-phaser-bank",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "federation-medium-phaser-bank",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "federation-photon-torpedo",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "flak-cannon",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "fusion-cannon",
+      "instances": 300
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "gravity-net",
+      "instances": 10
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "guardian-array",
+      "instances": 25
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-array",
+      "instances": 10
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-blast-cannon",
+      "instances": 1
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-bolter",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-interceptor-battery",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-laser-cannon",
+      "instances": 44
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-laser-pulse-array",
+      "instances": 6
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-molecular-slicer-beam",
+      "instances": 5
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-particle-beam",
+      "instances": 1
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-particle-cannon",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-phasing-pulse-cannon",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-plasma-cannon",
+      "instances": 59
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "heavy-pulse-cannon",
+      "instances": 45
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "imperial-laser",
+      "instances": 34
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "improved-neutron-laser",
+      "instances": 14
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "interceptor-mk-i",
+      "instances": 115
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "interceptor-mk-ii",
+      "instances": 53
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "interceptor-prototype",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "ion-torpedo",
+      "instances": 23
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "laser-pulse-array",
+      "instances": 26
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "light-blast-cannon",
+      "instances": 7
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "light-bolter",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "light-laser-cannon",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "light-molecular-slicer-beam",
+      "instances": 3
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "light-particle-beam",
+      "instances": 304
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "light-plasma-cannon",
+      "instances": 16
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "light-pulse-cannon",
+      "instances": 136
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "lightning-cannon",
+      "instances": 26
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "lightning-gun",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "mag-gun",
+      "instances": 9
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "matter-cannon",
+      "instances": 56
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "medium-blast-cannon",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "medium-bolter",
+      "instances": 3
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "medium-laser-cannon",
+      "instances": 49
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "medium-phasing-pulse-cannon",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "medium-plasma-cannon",
+      "instances": 96
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "medium-pulse-cannon",
+      "instances": 75
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "molecular-disruptor",
+      "instances": 20
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "molecular-pulsar",
+      "instances": 32
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "molecular-slicer-beam",
+      "instances": 9
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "multiphased-cutter",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "neutron-laser",
+      "instances": 55
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "particle-cannon",
+      "instances": 34
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "particle-hammer",
+      "instances": 1
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "particle-projector",
+      "instances": 118
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "planet-cracker-beam",
+      "instances": 1
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "plasma-accelerator",
+      "instances": 17
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "plasma-stream",
+      "instances": 2
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "pulsar-mine",
+      "instances": 4
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "railgun",
+      "instances": 32
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "sentinel-point-defence",
+      "instances": 20
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "shock-cannon",
+      "instances": 6
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "standard-particle-beam",
+      "instances": 222
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "tactical-laser",
+      "instances": 83
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "twin-array",
+      "instances": 330
+    },
+    {
+      "kind": "weapon",
+      "weaponId": "vortex-disruptor",
+      "instances": 8
+    }
+  ]
+}

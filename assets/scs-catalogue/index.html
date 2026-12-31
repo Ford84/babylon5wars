@@ -25,6 +25,7 @@ code{overflow-wrap:anywhere}#command{display:block;white-space:pre-wrap;backgrou
 <aside>
 <input id="query" placeholder="Search weapon, component, hull or ID" aria-label="Search catalogue">
 <select id="kind" aria-label="Artwork type"><option value="">All artwork</option><option value="weapon-card">Weapon cards</option><option value="ship-component">Ship components</option><option value="weapon-arc">Weapon arcs</option></select>
+<label><input type="checkbox" id="instances" style="width:auto"> Include historical source entries</label>
 <small id="count"></small><div id="results"></div><button id="more">Show more</button>
 </aside>
 <article>
@@ -32,6 +33,7 @@ code{overflow-wrap:anywhere}#command{display:block;white-space:pre-wrap;backgrou
 <small id="detail"></small>
 <div id="stage" hidden><img id="art" alt="Selected source artwork"></div>
 <p id="note"></p>
+<button id="key-view" hidden>View key icon</button>
 <button id="linked-card" hidden>View linked weapon card</button>
 <details id="critical" hidden><summary>Linked critical profile</summary>
 <p id="critical-detail"></p><table id="critical-rows"></table><small id="critical-source"></small></details>
@@ -40,13 +42,28 @@ code{overflow-wrap:anywhere}#command{display:block;white-space:pre-wrap;backgrou
 </main>
 <script src="browser-data.js"></script>
 <script src="critical-browser.js"></script>
+<script src="shared-browser.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const sharedCards=new Map(SCS_SHARED.filter(e=>e.kind==='weapon-card').map(e=>[e.weaponId,e]));
+for(const e of SCS_SHARED) SCS_CRITICAL_LINKS.components[e.id]=[e.tableId,e.weaponId];
+const sources=SCS_CATALOGUE.filter(e=>e.status!=='generated-from-record');
+const rejectedGrids=new Set(SCS_REJECTED_GRIDS);
+for(const e of sources) {
+ if(rejectedGrids.has(e.id)){
+  e.grid={status:'held-reconstructed'};
+  e.status=e.grid.status;
+  delete e.weaponCardId;
+  continue;
+ }
+ if(e.kind==='ship-component' && e.weaponId) e.weaponCardId=sharedCards.get(e.weaponId)?.id;
+}
 let matches=[],limit=100;
 function render(){
  const words=$('query').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
  const kind=$('kind').value;
- matches=SCS_CATALOGUE.filter(e=>(!kind||e.kind===kind)&&words.every(w=>
+ const catalogue=SCS_SHARED.concat(sources.filter(e=>e.kind==="weapon-arc"||$("instances").checked));
+ matches=catalogue.filter(e=>(!kind||e.kind===kind)&&words.every(w=>
    [e.id,e.label,e.weaponId,e.source].join(' ').toLowerCase().includes(w)));
  $('results').replaceChildren();
  for(const e of matches.slice(0,limit)){
@@ -70,31 +87,40 @@ function showCritical(e){
   text.textContent=effect;tr.append(range,text);$('critical-rows').append(tr);
  }
 }
-function select(e){
+function select(e,icon=false){
+ const key=$('key-view');
+ key.hidden=!e.icon;
+ key.textContent=icon?'View component':'View key icon';
+ key.onclick=()=>select(e,!icon);
  showCritical(e);
  $('title').textContent=e.label;
  $('detail').textContent=e.id+' · '+e.status+' · '+e.source;
- const [x,y,w,h]=e.crop,[sw,sh]=e.size;
+ const [x,y,w,h]=icon?e.icon.crop:e.crop,[sw,sh]=e.size;
  const scale=Math.min(5,560/w,580/h);
  const stage=$('stage'),img=$('art');
  stage.hidden=false;stage.style.width=w*scale+'px';stage.style.height=h*scale+'px';
- img.src=e.image;img.style.width=sw*scale+'px';img.style.height=sh*scale+'px';
+ img.src=icon?e.icon.image:e.image;img.style.width=sw*scale+'px';img.style.height=sh*scale+'px';
  img.style.left=-x*scale+'px';img.style.top=-y*scale+'px';
  $('note').textContent=e.kind==='weapon-arc'
   ?'Bearings run clockwise from bow (0°). This is source artwork. Verify the mount’s actual arc before importing.'
-  :e.status==='generated-from-record'
-  ?'Generated from the weapon record using the source card frame. No icon or armour is inferred.'
+  :e.grid?.status==='held-reconstructed'
+  ?'Placement blocked. This custom damage grid was reconstructed.'+
+   (e.status==='missing-printed-icon'?' The card also lacks a printed weapon icon.':'')
+  :e.status==='missing-printed-icon'
+  ?'Automatic placement is blocked. The original card has no weapon icon.'
   :'Source-region preview. Check labels, adjacent artwork and damage geometry before inserting.';
  const link=$('linked-card');
  link.hidden=!e.weaponCardId;
- link.onclick=()=>{const card=SCS_CATALOGUE.find(c=>c.id===e.weaponCardId);if(card)select(card)};
+ link.onclick=()=>{const card=SCS_SHARED.find(c=>c.id===e.weaponCardId);if(card)select(card)};
  if(e.weaponCardId) $('note').textContent='Weapon '+e.weaponId+' · Card '+e.weaponCardId+
   '. The card is added once when this component is placed.';
+ if(e.grid?.status==='verified') $('note').textContent+=' Verified '+e.grid.cells+
+  ' damage boxes against '+e.grid.sheet+', p. '+e.grid.page+'.';
  $('command').textContent='python3 scripts/scs-catalogue/compose.py '+
   (e.kind==='weapon-arc'?'arc-info ':'show ')+e.id;
 }
 if(new URLSearchParams(location.search).get('type')==='arcs') $('kind').value='weapon-arc';
-$('query').oninput=$('kind').onchange=()=>{limit=100;render()};
+$('query').oninput=$('instances').onchange=$('kind').onchange=()=>{limit=100;render()};
 $('more').onclick=()=>{limit+=100;render()};
 render();
 </script>

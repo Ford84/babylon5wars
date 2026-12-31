@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCS vector review</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#17212b;color:#edf2f7;margin:0;padding:20px}
+main{max-width:1450px;margin:auto}h1{margin-top:0}label{display:block;margin:10px 0}
+input,select,textarea,button{font:inherit;color:inherit;background:#253545;border:1px solid #61778a;border-radius:4px;padding:8px}
+input[type=text],select,textarea{width:100%;box-sizing:border-box}textarea{font:13px monospace}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure{margin:0;background:#263646;padding:10px;border-radius:5px}
+.canvas{height:230px;background:white;display:flex;align-items:center;justify-content:center}
+img{max-width:100%;max-height:100%}figcaption{margin:8px 0}
+button{cursor:pointer;margin:3px}button:disabled{opacity:.5;cursor:default}
+#message{white-space:pre-wrap;color:#ffd48a}small{color:#b4c5d5}
+@media(max-width:750px){.views{grid-template-columns:1fr}.canvas{height:160px}}
+</style>
+</head>
+<body><main>
+<h1>SCS vector review</h1>
+<p>Compare the original sheet region with the extracted component and its key icon. Approve only when both match the source and contain vector artwork.</p>
+<label>Filter by component ID, kind or source<input id="filter" type="text" placeholder="e.g. structure"></label>
+<label>Review status<select id="status"><option value="">All</option><option>pending</option><option>approved</option><option>rejected</option></select></label>
+<label>Component<select id="items" size="7"></select></label>
+<button id="prev">Previous</button><button id="next">Next</button>
+<p id="count"></p>
+<div class="views">
+<figure><figcaption>Original source context</figcaption><div class="canvas"><img id="source" alt="Original SVG region"></div></figure>
+<figure><figcaption>Extracted component</figcaption><div class="canvas"><img id="component" alt="Component SVG"></div></figure>
+<figure><figcaption>Key icon</figcaption><div class="canvas"><img id="icon" alt="Key icon SVG"></div></figure>
+</div>
+<p id="message" role="status"></p>
+<details>
+<summary>Source element selections and bounds</summary>
+<p>Choose existing SVG element IDs. Bounds are in source SVG coordinates. The icon must come from the same source sheet.</p>
+<textarea id="changes" rows="12" spellcheck="false"></textarea>
+<button id="same">Use component selection as key icon</button>
+<button id="refresh">Preview selections</button>
+</details>
+<label>Review note<input id="note" type="text" placeholder="Describe the visual comparison"></label>
+<label><input id="checked" type="checkbox"> I have compared the component and key icon with the source.</label>
+<button id="draft">Save draft</button><button id="reject">Reject</button><button id="approve" disabled>Approve vectors</button>
+<small>Reviews are saved to the local component-artwork-reviews.json file. No source artwork is changed.</small>
+</main>
+<script>
+const token="__TOKEN__", $=id=>document.getElementById(id);
+let all=[], filtered=[], active=null, snapshot=null, urls={};
+async function api(path, data){
+ const r=await fetch(path,{method:data?"POST":"GET",headers:{"X-Review-Token":token,"Content-Type":"application/json"},body:data?JSON.stringify(data):undefined});
+ const j=await r.json(); if(!r.ok)throw Error(j.error||r.statusText);return j;
+}
+function message(s){$("message").textContent=s}
+function dirty(){snapshot=null;$("checked").checked=false;buttons()}
+function buttons(){$("approve").disabled=!(snapshot&&snapshot.component&&snapshot.icon&&$("checked").checked);$("draft").disabled=!snapshot;$("reject").disabled=!snapshot}
+function showSvg(id,svg){
+ if(urls[id])URL.revokeObjectURL(urls[id]);
+ if(!svg){$(id).removeAttribute("src");return}
+ urls[id]=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));$(id).src=urls[id];
+}
+function filter(){
+ const q=$("filter").value.toLowerCase(), s=$("status").value;
+ filtered=all.filter(x=>(!s||x.status===s)&&[x.id,x.kind,x.source].join(" ").toLowerCase().includes(q));
+ $("items").replaceChildren(...filtered.map(x=>{let o=document.createElement("option");o.value=x.id;o.textContent=x.id+" ["+x.status+"]";return o}));
+ $("count").textContent=filtered.length+" of "+all.length+" selections";
+ if(filtered.some(x=>x.id===active))$("items").value=active;
+ else if(filtered.length){$("items").value=filtered[0].id;select(filtered[0].id)}
+ else {active=null;dirty()}
+}
+let generation=0;
+async function select(id){
+ if(!id)return;active=id;dirty();$("note").value="";
+ await loadPreview(id,{});
+}
+async function loadPreview(id,changes){
+ let gen=++generation;
+ try{
+  message("Loading source vectors…");
+  let p=await api("/api/preview",{id,changes});if(gen!==generation)return;
+  for(let part of ["source","component","icon"])showSvg(part,p[part]);
+  let edit=Object.keys(changes).length?changes:{elements:p.selection.elements,viewBox:p.selection.viewBox,clip:p.selection.clip,icon:p.selection.icon};
+  $("changes").value=JSON.stringify(edit,null,2);
+  snapshot={...p,changes:edit};$("checked").checked=false;buttons();
+  message(p.selection.source+" | "+p.selection.reviewStatus+(p.errors.length?"\n"+p.errors.join("\n"):""));
+ }catch(e){if(gen===generation){dirty();message(e.message)}}
+}
+$("items").onchange=()=>select($("items").value);
+$("filter").oninput=filter;$("status").onchange=filter;
+function move(d){let i=filtered.findIndex(x=>x.id===active),n=filtered[i+d];if(n){$("items").value=n.id;select(n.id)}}
+$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("changes").oninput=dirty;$("checked").onchange=buttons;
+$("refresh").onclick=()=>{try{loadPreview(active,JSON.parse($("changes").value))}catch(e){message(e.message)}};
+$("same").onclick=()=>{try{let c=JSON.parse($("changes").value);c.icon={elements:c.elements,viewBox:c.viewBox,clip:c.clip};$("changes").value=JSON.stringify(c,null,2);dirty();message("Preview the selected icon before approval.")}catch(e){message(e.message)}};
+async function save(status){
+ if(!snapshot)return;
+ try{
+  let p=snapshot;
+  let r=await api("/api/save",{id:active,changes:p.changes,revision:p.revision,fingerprint:p.selection.selectionSha256,status,note:$("note").value});
+  let row=all.find(x=>x.id===active);if(row)row.status=status;
+  p.revision=r.revision;dirty();message("Saved "+status+" review.");filter();
+ }catch(e){message(e.message)}
+}
+$("draft").onclick=()=>save("pending");$("reject").onclick=()=>save("rejected");
+$("approve").onclick=()=>{if($("checked").checked)save("approved")};
+api("/api/list").then(x=>{all=x;filter()}).catch(e=>message(e.message));
+</script>
+</body></html>

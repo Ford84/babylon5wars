@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="236.125 216.075 36.3 41.85" width="36.3" height="41.85"><metadata>{"source": "public/images/confederation-constellation-live.svg", "sourceComponentId": "component-confederation-constellation-v1-2e-st-phaser-1", "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf", "status": "draft-needs-visual-review", "system": "weapon:confederation-mk-xviii-phaser"}</metadata><defs><clipPath id="scs-catalogue-crop" clipPathUnits="userSpaceOnUse"><rect x="236.125" y="216.075" width="36.3" height="41.85" /></clipPath></defs><g clip-path="url(#scs-catalogue-crop)"><g data-component="phaser_1" id="scscan1025"><path data-source-vector="962" d="M256.501 232.500L256.501 229.402L253.501 226.301L256.501 223.200L253.501 220.099L256.501 217.000L265.500 217.000L268.499 220.099L265.500 223.200L268.499 226.301L265.500 229.402L265.500 232.500L271.500 232.500L271.500 257.000L250.500 257.000L250.500 232.500L256.501 232.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="scscan1026" />
+<g stroke="#231f20" stroke-width=".72" fill="white" id="scscan1027"><rect data-damage-box-id="phaser_1:1" x="254.25" y="233.875" width="6.75" height="6.75" id="scscan1028" />
+<rect data-damage-box-id="phaser_1:2" x="261.0" y="233.875" width="6.75" height="6.75" id="scscan1029" />
+<rect data-damage-box-id="phaser_1:3" x="254.25" y="240.625" width="6.75" height="6.75" id="scscan1030" />
+<rect data-damage-box-id="phaser_1:4" x="261.0" y="240.625" width="6.75" height="6.75" id="scscan1031" />
+<rect data-damage-box-id="phaser_1:5" x="254.25" y="247.375" width="6.75" height="6.75" id="scscan1032" />
+<rect data-damage-box-id="phaser_1:6" x="261.0" y="247.375" width="6.75" height="6.75" id="scscan1033" />
+</g><circle cx="243.5" cy="237" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="scscan1034" />
+</g></g></svg>

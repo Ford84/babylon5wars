@@ -23,7 +23,7 @@ class ComponentKeyTests(unittest.TestCase):
         key=next(n for n in root.iter() if n.get("data-generated-component-key"))
         rows=[n for n in key if n.get("data-key-identity")]
         self.assertEqual(len(rows),2)
-        self.assertEqual([n.get("data-key-icon") for n in rows],["pulse-cannon","medium-laser-cannon"])
+        self.assertEqual([n.get("data-key-icon") for n in rows],["weapon:medium-pulse-cannon","weapon:medium-laser-cannon"])
         self.assertTrue(C.validate_template_sheet(root)["valid"])
         frame=next(n for n in root.iter() if n.get("id")=="scscan1490")
         self.assertIn("V205.873",frame.get("d"))

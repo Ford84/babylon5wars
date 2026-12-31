@@ -27,6 +27,24 @@ def templates_module():
     return module
 
 @lru_cache(maxsize=1)
+def ship_inventory_module():
+    spec=importlib.util.spec_from_file_location("scs_ship_inventory",pathlib.Path(__file__).with_name("ship-inventory.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def prepare_inventory(record,options,key_spec,manual_plan):
+    inv=ship_inventory_module()
+    raw=inv.inventory(record)
+    if not isinstance(options,dict): raise ValueError("inventoryLayout must be an object")
+    if options.get("enabled",True) is False: return None
+    if raw is None:
+        if options: raise ValueError("Inventory layout requires a full ship inventory")
+        return None
+    return inv.prepare(raw,options,catalogue(),weapon_records(),component_key_module(),
+                       critical_link,hit_charts_module(),key_spec,manual_plan)
+
+@lru_cache(maxsize=1)
 def hit_charts_module():
     spec=importlib.util.spec_from_file_location("scs_hit_charts",pathlib.Path(__file__).with_name("hit-charts.py"))
     module=importlib.util.module_from_spec(spec)
@@ -103,9 +121,93 @@ def component_geometry_module():
     spec.loader.exec_module(module)
     return module
 
+@lru_cache(maxsize=1)
+def component_library():
+    spec=importlib.util.spec_from_file_location("scs_component_library",pathlib.Path(__file__).with_name("component-library.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.ComponentLibrary()
+
+def structure_geometry(entry,structure):
+    """Draw editable hull damage blocks for a registered structure component."""
+    kind=entry.get("systemKind") or (critical_link(entry) or {}).get("systemKind")
+    if entry.get("kind")!="ship-component" or kind!="structure":
+        raise ValueError("Hull structure requires a structure catalogue component")
+    if not isinstance(structure,dict) or structure.get("section") not in (
+            "forward","port","starboard","aft","primary"):
+        raise ValueError("Hull structure requires a valid section")
+    spec={k:v for k,v in structure.items() if k!="section"}
+    if "cellIds" not in spec:
+        raise ValueError("Hull structure requires source damage cell IDs")
+    spec.setdefault("outline","rectangular")
+    component_geometry_module().layout(spec)
+    return spec
+
+@lru_cache(maxsize=1)
+def hangar_sizing_module():
+    spec=importlib.util.spec_from_file_location("scs_hangar_size", pathlib.Path(__file__).with_name("size-hangar-icon.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@lru_cache(maxsize=1)
+def artwork_sizing_module():
+    spec=importlib.util.spec_from_file_location("scs_artwork_size", pathlib.Path(__file__).with_name("size-component-artwork.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def artwork_dimensions(entry, size):
+    x,y,w,h=rect(entry["viewBox"])
+    probe=ET.Element(S+"svg", {"viewBox":f"{x} {y} {w} {h}"})
+    sized=artwork_sizing_module().size_artwork(probe,size)
+    return list(map(float,sized.get("viewBox").split()))
+
+
+def hangar_dimensions(entry, rate, reference):
+    x,y,w,h=rect(entry["viewBox"])
+    # Validate rates using the same routine that transforms the artwork.
+    probe=ET.Element(S+"svg", {"viewBox":f"{x} {y} {w} {h}"})
+    sized=hangar_sizing_module().size_hangar(probe,rate,reference)
+    return list(map(float,sized.get("viewBox").split()))
+
+
 def geometry_entry(entry, item, defaults):
     """Resolve an optional custom geometry without altering the catalogue record."""
-    spec=item.get("geometry",defaults.get(entry["id"]))
+    component_library().shared.require_grid(entry["id"])
+    if entry.get("sharedPart") and ("geometry" in item or "structure" in item or
+                                    item.get("approvedArtwork") or defaults.get(entry["id"])):
+        raise ValueError("Shared source artwork cannot be redrawn")
+    if "launchRate" in item or "referenceLaunchRate" in item:
+        if (entry.get("sharedComponentId")!="kind:hangar" or
+            "launchRate" not in item or "referenceLaunchRate" not in item or
+            "geometry" in item or "structure" in item or defaults.get(entry["id"])):
+            raise ValueError("Hangar sizing requires launchRate and referenceLaunchRate on a shared hangar")
+        entry={**entry,"viewBox":hangar_dimensions(entry,item["launchRate"],item["referenceLaunchRate"]),
+               "_hangarRates":[item["launchRate"],item["referenceLaunchRate"]]}
+    if "artworkSize" in item:
+        if (entry.get("sharedPart")!="component" or "_hangarRates" in entry or
+            "geometry" in item or "structure" in item or defaults.get(entry["id"])):
+            raise ValueError("Artwork sizing requires a shared component without other geometry")
+        entry={**entry,"viewBox":artwork_dimensions(entry,item["artworkSize"]),
+               "_artworkSize":item["artworkSize"]}
+    approved=item.get("approvedArtwork",False)
+    if type(approved) is not bool: raise ValueError("Invalid approvedArtwork flag")
+    if approved:
+        if entry.get("kind")!="ship-component" or "structure" in item or "geometry" in item or entry["id"] in defaults:
+            raise ValueError("Approved artwork requires an unmodified ship component")
+        selected=component_library().selection(entry["id"])
+        if selected["reviewStatus"]!="approved": raise ValueError("Component requires visual approval: "+entry["id"])
+        return {**entry,"viewBox":selected["viewBox"],"sha256":selected["sourceSha256"],
+                "_approvedArtwork":selected["selectionSha256"]},None
+    if "structure" in item:
+        if "geometry" in item or entry["id"] in defaults:
+            raise ValueError("Choose structure or component geometry")
+        spec=structure_geometry(entry,item["structure"])
+    else:
+        spec=item.get("geometry",defaults.get(entry["id"]))
     if spec is None or spec is False: return entry,None
     if entry.get("kind")!="ship-component":
         raise ValueError("Component geometry requires a ship component")
@@ -145,6 +247,14 @@ def catalogue():
     for e in source_index()["entries"]:
         if e["id"] in entries:raise ValueError("Duplicate catalogue ID")
         entries[e["id"]]=e
+    component_library().shared.register(entries)
+    custom = json.loads((CAT/"custom-artwork.json").read_text())
+    if custom["version"] != 1:
+        raise ValueError("Unsupported custom artwork catalogue")
+    for e in custom["entries"]:
+        if e["id"] in entries:
+            raise ValueError("Duplicate catalogue ID: "+e["id"])
+        entries[e["id"]] = e
     return entries
 
 @lru_cache(maxsize=1)
@@ -231,6 +341,11 @@ def text_width(value, family):
     return sum(widths[cmap[ord(c)]][0] for c in value)
 
 def fragment(entry, fields=None):
+    if entry.get("sharedPart"):
+        if fields: raise ValueError("Shared source artwork is immutable")
+        return component_library().shared.export(entry["sharedComponentId"],entry["sharedPart"])
+    if entry.get("status")=="generated-from-record":
+        raise ValueError("Generated weapon cards cannot be placed")
     if "elements" in entry:
         if fields:raise ValueError("Edit positioned source glyphs in the SVG editor")
         if not entry["elements"]:raise ValueError("Selection requires source review")
@@ -287,17 +402,10 @@ def weapon_card_for(entry, entries):
     wid=entry.get("weaponId")
     if not wid or wid not in weapon_records():
         raise ValueError("No mechanical weapon record for "+entry["id"])
-    candidates=[e for e in entries.values()
-                if e.get("kind")=="weapon-card" and e.get("weaponId")==wid]
-    if not candidates:
-        raise ValueError("No weapon card for "+wid)
-    def rank(card):
-        if card.get("file") and card.get("status")!="generated-from-record":return (0,card["id"])
-        if card.get("source")==entry.get("source") and card.get("status")=="source-selection":
-            return (1,card["id"])
-        if card.get("status")=="generated-from-record":return (2,card["id"])
-        return (3,card["id"])
-    return min(candidates,key=rank)
+    card=entries.get("shared-card-"+wid)
+    if not card or card.get("sharedPart")!="card" or card.get("weaponId")!=wid:
+        raise ValueError("No reviewed original weapon card with icon for "+wid)
+    return card
 
 def weapon_attachment(entry, entries, card_id=None):
     if entry.get("kind")!="ship-component" or entry.get("systemKind")!="weapon":
@@ -308,8 +416,9 @@ def weapon_attachment(entry, entries, card_id=None):
     wid=entry["weaponId"]
     if not card or card.get("kind")!="weapon-card" or card.get("weaponId")!=wid:
         raise ValueError("Invalid card reference for "+wid)
-    basis=("generated-from-record" if card.get("status")=="generated-from-record"
-           else card.get("matchBasis","explicit-id" if card.get("file") else "name-only"))
+    if card["id"]!=weapon_card_for(entry,entries)["id"]:
+        raise ValueError("Use the reviewed original weapon card for "+wid)
+    basis=card["matchBasis"]
     return {"weaponId":wid,"weaponCardId":card["id"],"weaponCardMatchBasis":basis,
             "weaponRecord":weapon_records()[wid]}
 
@@ -423,7 +532,11 @@ def prefix_source(source,prefix,used_ids):
 def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=None, assembly=None, mount_spec=None):
     x,y = finite(item["x"]),finite(item["y"])
     vx,vy,w,h = rect(entry["viewBox"])
-    if assembly is not None:
+    if entry.get("_approvedArtwork"):
+        if assembly is not None or geometry is not None or item.get("fields"):
+            raise ValueError("Approved artwork cannot be reconstructed or edited")
+        source=component_library().export(entry["id"])
+    elif assembly is not None:
         if item.get("fields"): raise ValueError("Mount assembly does not accept SVG fields")
         source=assembly
     elif geometry is not None:
@@ -432,12 +545,26 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
         source.append(component_geometry_module().render(geometry))
     else:
         source = fragment(entry,item.get("fields"))
+    if entry.get("_artworkSize"):
+        source=artwork_sizing_module().size_artwork(source,entry["_artworkSize"])
+    if entry.get("_hangarRates"):
+        source=hangar_sizing_module().size_hangar(source,*entry["_hangarRates"])
+    if entry.get("sharedComponentId"):
+        component_library().check_vectors(source)
     prefix_source(source,f"scscat-{index}-",used_ids)
     group = ET.SubElement(parent,S+"g",{
         "transform":f"translate({x-vx:.15g} {y-vy:.15g})",
         "data-catalogue-id":entry["id"],"data-catalogue-kind":entry["kind"],
         "data-catalogue-index":str(index),
         "data-catalogue-box":f"{x:.15g} {y:.15g} {w:.15g} {h:.15g}","data-catalogue-sha256":entry.get("sha256") or source_index()["sources"][entry["source"]]})
+    if entry.get("sharedComponentId"):
+        group.set("data-shared-component-id",entry["sharedComponentId"])
+    if entry.get("_artworkSize"):
+        group.set("data-artwork-size",json.dumps(entry["_artworkSize"],sort_keys=True,separators=(",",":")))
+    if entry.get("_hangarRates"):
+        group.set("data-hangar-rates",json.dumps(entry["_hangarRates"],separators=(",",":")))
+    if entry.get("_approvedArtwork"):
+        group.set("data-approved-artwork",entry["_approvedArtwork"])
     if item.get("_autoPlaced"): group.set("data-auto-placement","1")
     if "armourClean" in item:
         if type(item["armourClean"]) is not bool or entry["kind"]!="ship-component":
@@ -445,6 +572,8 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
         if item["armourClean"]: group.set("data-armour-clean","true")
     if geometry is not None:
         group.set("data-component-geometry",component_geometry_module().metadata(geometry))
+    if "structure" in item:
+        group.set("data-hull-structure",json.dumps(item["structure"],sort_keys=True,separators=(",",":")))
     if mount_spec is not None:
         group.set("data-mount-assembly",weapon_mounts_module().metadata(mount_spec))
         group.set("data-mount-instance",str(index))
@@ -475,6 +604,10 @@ def place(parent, entry, item, index, used_ids, weapon_card_id=None, geometry=No
     return x,y,w,h
 
 def mount_base(entry, geometry, spec):
+    if entry.get("sharedPart"):
+        if geometry is not None or "artwork" in spec:
+            raise ValueError("Shared mounts require their original component vectors")
+        return entry,None
     if geometry is not None:
         if "artwork" in spec: raise ValueError("Choose generated geometry or source mount artwork")
         return geometry_entry(entry,{"geometry":geometry},{})[0],None
@@ -503,7 +636,9 @@ def mount_entry(entry, geometry, spec):
 
 def mount_artwork(original, geometry, spec, info):
     base_entry,selection=mount_base(original,geometry,spec)
-    if geometry is not None:
+    if original.get("sharedPart"):
+        base=fragment(original)
+    elif geometry is not None:
         base=ET.Element(S+"svg")
         base.append(component_geometry_module().render(geometry))
     else:
@@ -529,7 +664,25 @@ def armour_targets(root):
 
 def compose(plan, base=None, template=None):
     entries = catalogue()
+    # Older plans named curated Battlewagon cards by weapon ID. Resolve those
+    # references before calculating occupied space, without editing the plan.
+    placements=[]
+    for item in plan.get("placements",[]):
+        e=entries.get(item.get("id"),{})
+        if e.get("kind")=="weapon-card" and e.get("id")==e.get("weaponId") and not item.get("fields"):
+            item={**item,"id":weapon_card_for(e,entries)["id"]}
+        placements.append(item)
+    plan={**plan,"placements":placements}
+    for item in plan.get("placements",[]):
+        component_library().shared.require_grid(item.get("id"))
+        if item.get("approvedArtwork") is True and item.get("id") in entries:
+            geometry_entry(entries[item["id"]],item,plan.get("componentGeometry",{}))
     selected=template or plan.get("template")
+    shared_ids={i["id"] for i in plan.get("placements",[])
+                if entries.get(i.get("id"),{}).get("sharedPart")=="component"}
+    if shared_ids and not plan.get("autoWeaponCards",True) and any(
+            entries[i]["systemKind"]=="weapon" for i in shared_ids):
+        raise ValueError("Shared weapon placements require automatic cards")
     if template and plan.get("template") and template!=plan["template"]:
         raise ValueError("Conflicting sheet templates")
     if selected and base:
@@ -538,15 +691,23 @@ def compose(plan, base=None, template=None):
         raise ValueError("Template fields require a template")
     layout=None
     sheet_data=None
+    inventory_data=None
     if not isinstance(plan.get("templateFields",{}),dict): raise ValueError("Template fields must be an object")
     fields=dict(plan.get("templateFields",{}))
     if "sensorPanel" in plan and "shipData" not in plan:
         raise ValueError("sensorPanel requires shipData")
+    if "inventoryLayout" in plan and "shipData" not in plan:
+        raise ValueError("inventoryLayout requires shipData")
     if "shipData" in plan:
         if not selected: raise ValueError("Ship data requires a supported sheet template")
         manifest=templates_module().manifest(selected)
         if "sensorPanelLayout" not in manifest: raise ValueError("Template does not support ship data")
-        sheet_data=ship_sheet_module().prepare(plan["shipData"],plan.get("sensorPanel"),manifest["slots"])
+        ss=ship_sheet_module()
+        record=ss.record_from_spec(plan["shipData"])
+        sheet_options={k:plan["shipData"][k] for k in ("fieldOverrides","movementBasis") if k in plan["shipData"]}
+        sheet_data=ss.snapshot(record,sheet_options,plan.get("sensorPanel") or {},manifest["slots"])
+        inventory_data=prepare_inventory(record,plan.get("inventoryLayout",{}),
+                                         plan.get("componentKey"),plan.get("hitChartPlan"))
         for key,value in sheet_data["fields"].items():
             if key in fields and fields[key]!=value:
                 raise ValueError("Conflicting ship data field: "+key+"; use shipData.fieldOverrides")
@@ -560,23 +721,37 @@ def compose(plan, base=None, template=None):
     if sheet_data is not None:
         root.set("data-ship-sheet-version","1")
         ship_sheet_module().render(root,sheet_data,layout,templates_module().text_width)
-    if "hitChartPlan" in plan:
+    chart_plan=inventory_data["hitPlan"] if inventory_data else plan.get("hitChartPlan")
+    if inventory_data:
+        if not layout or "componentKeyLayout" not in layout: raise ValueError("Inventory requires a component key layout")
+        root.set("data-ship-inventory-version","1")
+        if any(re.fullmatch(r"(forward|side|aft|primary)Hits[0-9]+",k) for k in fields):
+            raise ValueError("Manual hit fields require inventoryLayout.enabled=false")
+        meta=ET.SubElement(root,S+"metadata",{"data-ship-inventory":"1"})
+        meta.text=json.dumps({"inventory":inventory_data["inventory"],"options":inventory_data["options"],
+                              "keySpec":inventory_data["keySpec"],"manualHitPlan":plan.get("hitChartPlan")},
+                             sort_keys=True,separators=(",",":"),ensure_ascii=False)
+    if chart_plan is not None:
         if not layout or "hitChartLayout" not in layout:
             raise ValueError("Generated hit charts require a supported sheet template")
         if any(re.fullmatch(r"(forward|side|aft|primary)Hits[0-9]+",k) for k in plan.get("templateFields",{})):
             raise ValueError("Choose generated hit charts or manual chart fields")
         hc=hit_charts_module()
-        result=hc.generate(plan["hitChartPlan"])
+        result=hc.generate(chart_plan)
         bottom=hc.render(root,result,layout["hitChartLayout"],templates_module().text_width)
         layout["regions"]["hitCharts"]["bounds"][3]=bottom-layout["regions"]["hitCharts"]["bounds"][1]
     if "componentKey" in plan and (not layout or "componentKeyLayout" not in layout):
         raise ValueError("Component keys require a supported sheet template")
     if layout and "componentKeyLayout" in layout:
         ck=component_key_module()
-        items=ck.resolve(plan,entries,critical_link,weapon_records())
+        items=inventory_data["key"] if inventory_data else ck.resolve(plan,entries,critical_link,weapon_records())
+        if shared_ids and not shared_ids.issubset({entries[i["catalogueId"]].get("sharedComponentId")
+                                                   for i in items or []}):
+            raise ValueError("Missing shared component key row")
         root.set("data-component-key-version","0" if items is None else "1")
         if items is not None:
-            bottom=ck.render(root,items,layout,entries,artwork_module(),fragment,templates_module().text_width)
+            bottom=ck.render(root,items,layout,entries,artwork_module(),fragment,templates_module().text_width,
+                         component_library())
             layout["regions"]["legend"]["bounds"][3]=bottom-layout["regions"]["legend"]["bounds"][1]
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
@@ -652,11 +827,16 @@ def compose(plan, base=None, template=None):
               bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None,
               geometry=geometry,assembly=assembly,mount_spec=mount_spec)
         occupied.append(box)
+    structure_cells=set()
     for i,item in enumerate(plan.get("placements",[])):
         if item.get("id") not in entries:
             raise ValueError("Unknown catalogue ID: " + str(item.get("id")))
         entry=entries[item["id"]]
         placement_entry,geometry=geometry_entry(entry,item,geometry_defaults)
+        if "structure" in item:
+            cells=set(item["structure"]["cellIds"])
+            if cells & structure_cells: raise ValueError("Duplicate hull structure cell ID")
+            structure_cells.update(cells)
         mount_spec=mounts.get(i)
         auto=(placement_config is not None and placement_config["enabled"] and
               entry.get("systemKind")=="weapon" and "x" not in item and
@@ -720,6 +900,44 @@ def compose(plan, base=None, template=None):
     return root
 
 
+def validate_shared_source(node,entry):
+    if node.get("data-catalogue-sha256")!=entry["sha256"]:
+        raise ValueError("Shared artwork source digest differs")
+    if entry["sharedPart"]=="card" and (node.get("data-weapon-id")!=entry["weaponId"] or
+                                        node.get("data-weapon-card-id")!=entry["id"]):
+        raise ValueError("Shared card identity differs")
+    index=node.get("data-catalogue-index","")
+    if not re.fullmatch(r"[0-9]+",index): raise ValueError("Invalid shared artwork index")
+    if node.get("data-mount-assembly") is not None:
+        if entry["sharedPart"]!="component" or node.get("data-mount-instance")!=index:
+            raise ValueError("Invalid shared mount")
+        return  # The mount validator rebuilds the full assembly from this source.
+    expected=fragment(entry)
+    size=node.get("data-artwork-size")
+    if size is not None:
+        if entry["sharedPart"]!="component":
+            raise ValueError("Only shared components support artwork sizing")
+        size=json.loads(size)
+        expected=artwork_sizing_module().size_artwork(expected,size)
+        entry={**entry,"viewBox":list(map(float,expected.get("viewBox").split()))}
+    rates=node.get("data-hangar-rates")
+    if rates is not None:
+        if entry.get("sharedComponentId")!="kind:hangar":
+            raise ValueError("Only hangars support launch-rate sizing")
+        rates=json.loads(rates)
+        if not isinstance(rates,list) or len(rates)!=2:
+            raise ValueError("Invalid hangar rates")
+        expected=hangar_sizing_module().size_hangar(expected,*rates)
+        entry={**entry,"viewBox":list(map(float,expected.get("viewBox").split()))}
+    prefix_source(expected,"scscat-"+index+"-",set())
+    if [ET.tostring(c) for c in expected]!=[ET.tostring(c) for c in node]:
+        raise ValueError("Shared vector artwork differs from source")
+    x,y,w,h=rect(list(map(float,node.get("data-catalogue-box","").split())))
+    vx,vy,ew,eh=rect(entry["viewBox"])
+    if abs(w-ew)>1e-6 or abs(h-eh)>1e-6 or node.get("transform")!=f"translate({x-vx:.15g} {y-vy:.15g})":
+        raise ValueError("Shared artwork placement differs")
+
+
 def validate_template_sheet(root):
     """Check the recorded placement boxes on a composed template sheet."""
     tm=templates_module()
@@ -769,10 +987,24 @@ def validate_template_sheet(root):
             if actual is None or actual.get("d")!=expected_frame.get("d"):
                 raise ValueError("Generated hit-chart frame differs from its data")
         m["regions"]["hitCharts"]["bounds"][3]=bottom-m["regions"]["hitCharts"]["bounds"][1]
+    inventory_meta=[n for n in root.iter() if n.get("data-ship-inventory")]
+    if root.get("data-ship-inventory-version") not in (None,"1") or len(inventory_meta)!=(1 if root.get("data-ship-inventory-version")=="1" else 0):
+        raise ValueError("Invalid ship inventory metadata")
+    inventory_data=None
+    if inventory_meta:
+        data=json.loads(inventory_meta[0].text or "")
+        inventory_data=ship_inventory_module().prepare(data["inventory"],data["options"],catalogue(),weapon_records(),
+            component_key_module(),critical_link,hit_charts_module(),data["keySpec"],data["manualHitPlan"])
+        expected_plan=inventory_data["hitPlan"]
+        if expected_plan is not None:
+            chart_metadata=[n for n in root.iter() if n.get("data-hit-chart-data")]
+            if len(chart_metadata)!=1 or json.loads(chart_metadata[0].text or "")!=hit_charts_module().generate(expected_plan):
+                raise ValueError("Hit charts differ from ship inventory")
     keys=[n for n in root.iter() if n.get("data-generated-component-key")]
     version=root.get("data-component-key-version")
     if version not in (None,"0","1") or len(keys)!=(1 if version=="1" else 0):
         raise ValueError("Invalid component key metadata")
+    if inventory_data and not keys: raise ValueError("Ship inventory requires a complete component key")
     if keys:
         if "componentKeyLayout" not in m: raise ValueError("Template does not support component keys")
         metadata=[n for n in keys[0].iter() if n.get("data-component-key-data")]
@@ -784,10 +1016,13 @@ def validate_template_sheet(root):
               "labels":{i["catalogueId"]:i["label"] for i in items},
               "icons":{i["catalogueId"]:i["icon"] for i in items}}
         ck=component_key_module()
-        resolved=ck.resolve({"componentKey":spec},catalogue(),critical_link,weapon_records())
+        approved_placements=[{"id":n.get("data-catalogue-id"),"approvedArtwork":True}
+                             for n in root.iter() if n.get("data-approved-artwork")]
+        resolved=inventory_data["key"] if inventory_data else ck.resolve({"componentKey":spec,"placements":approved_placements},catalogue(),critical_link,weapon_records())
         if resolved!=items: raise ValueError("Component key identities differ from catalogue")
         expected=tm.shell(m)
-        bottom=ck.render(expected,resolved,m,catalogue(),artwork_module(),fragment,tm.text_width)
+        bottom=ck.render(expected,resolved,m,catalogue(),artwork_module(),fragment,tm.text_width,
+                         component_library())
         expected_group=next(n for n in expected.iter() if n.get("data-generated-component-key"))
         if ET.tostring(expected_group)!=ET.tostring(keys[0]):
             raise ValueError("Component key artwork differs from its data")
@@ -797,15 +1032,33 @@ def validate_template_sheet(root):
             if actual is None or actual.get("d")!=frame.get("d"):
                 raise ValueError("Component key frame differs from its data")
         m["regions"]["legend"]["bounds"][3]=bottom-m["regions"]["legend"]["bounds"][1]
+    shared_keys={i["icon"] for i in items} if keys else set()
     occupied=[rect(r["bounds"]) for r in m["regions"].values() if r.get("protected")]
     occupied.extend(rect(r) for r in m.get("reserved",[]))
     card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
-    cards=set()
+    cards={}
     mount_numbers=set()
+    structure_cells=set()
     for n in root.iter():
         if not n.get("data-catalogue-id"): continue
         entry=catalogue().get(n.get("data-catalogue-id"))
-        link=critical_link(entry) if entry else None
+        if not entry or entry["kind"]!=n.get("data-catalogue-kind"):
+            raise ValueError("Unknown catalogue entry or kind")
+        component_library().shared.require_grid(entry["id"])
+        if n.get("data-shared-component-id")!=entry.get("sharedComponentId"):
+            raise ValueError("Shared component identity differs from catalogue")
+        if entry.get("sharedPart"):
+            if entry["sharedPart"]=="component" and entry["id"] not in shared_keys:
+                raise ValueError("Missing shared component key row")
+            validate_shared_source(n,entry)
+        if entry.get("systemKind")=="weapon" and entry["kind"]=="ship-component":
+            attachment=weapon_attachment(entry,catalogue())
+            if (n.get("data-weapon-id")!=attachment["weaponId"] or
+                n.get("data-weapon-card-id")!=attachment["weaponCardId"] or
+                n.get("data-weapon-card-match-basis")!=attachment["weaponCardMatchBasis"] or
+                json.loads(n.get("data-weapon-record") or "null")!=attachment["weaponRecord"]):
+                raise ValueError("Shared weapon record or card differs")
+        link=critical_link(entry)
         candidates=json.dumps(link["candidateWeaponIds"],separators=(",",":")) if link and link.get("candidateWeaponIds") else None
         if link and (n.get("data-critical-table-id")!=link["tableId"] or
                      n.get("data-critical-status")!=link["status"] or
@@ -838,6 +1091,32 @@ def validate_template_sheet(root):
                 raise ValueError("Generated mount assembly bounds differ")
             if n.get("transform")!=f"translate({box[0]:.15g} {box[1]:.15g})":
                 raise ValueError("Generated mount assembly position differs")
+        approved=n.get("data-approved-artwork")
+        if approved is not None:
+            if not entry or entry.get("kind")!="ship-component":
+                raise ValueError("Invalid approved artwork component")
+            selected=component_library().selection(entry["id"])
+            if selected["reviewStatus"]!="approved" or selected["selectionSha256"]!=approved:
+                raise ValueError("Approved artwork selection differs")
+            expected=component_library().export(entry["id"])
+            instance=n.get("data-catalogue-index","")
+            if not re.fullmatch(r"[0-9]+",instance): raise ValueError("Invalid approved artwork index")
+            prefix_source(expected,"scscat-"+instance+"-",set())
+            if [ET.tostring(c) for c in expected]!=[ET.tostring(c) for c in n]:
+                raise ValueError("Approved vector artwork differs from source")
+            box=rect(list(map(float,n.get("data-catalogue-box","").split())))
+            if any(abs(a-b)>1e-6 for a,b in zip(box[2:],selected["viewBox"][2:])):
+                raise ValueError("Approved artwork bounds differ")
+        structure=n.get("data-hull-structure")
+        if structure is not None:
+            if not entry: raise ValueError("Unknown hull structure component")
+            structure_data=json.loads(structure)
+            expected_structure=structure_geometry(entry,structure_data)
+            cells=set(structure_data["cellIds"])
+            if cells & structure_cells: raise ValueError("Duplicate hull structure cell ID")
+            structure_cells.update(cells)
+            if n.get("data-component-geometry")!=component_geometry_module().metadata(expected_structure):
+                raise ValueError("Hull structure geometry differs from its data")
         geom=n.get("data-component-geometry")
         generated_geometry=[c for c in n.iter() if c.get("data-generated-component-geometry")]
         if geom is not None or generated_geometry:
@@ -862,7 +1141,7 @@ def validate_template_sheet(root):
             if not tm.contains(card_area_box,box): raise ValueError("Card outside card area")
             wid=n.get("data-weapon-id")
             if wid and wid in cards: raise ValueError("Duplicate weapon card: "+wid)
-            if wid: cards.add(wid)
+            if wid: cards[wid]=entry["id"]
         elif overlaps(box,card_area_box):
             raise ValueError("Component in weapon card area")
         occupied.append(box)
@@ -870,6 +1149,8 @@ def validate_template_sheet(root):
         wid=n.get("data-weapon-id")
         if n.get("data-catalogue-kind")=="ship-component" and wid and wid not in cards:
             raise ValueError("Missing weapon card: "+wid)
+        if n.get("data-catalogue-kind")=="ship-component" and wid and cards[wid]!=n.get("data-weapon-card-id"):
+            raise ValueError("Placed weapon card differs from attachment")
     sheet_groups=[n for n in root.iter() if n.get("data-generated-sensor-panel")]
     sheet_meta=[n for n in root.iter() if n.get("data-ship-sheet-data")]
     version=root.get("data-ship-sheet-version")
@@ -975,6 +1256,7 @@ def validate_template_sheet(root):
         if ET.tostring(group)!=ET.tostring(guides[0]): raise ValueError("Placement guide artwork differs")
     result={"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
     if sheet_notes: result["shipDataWarnings"]=sheet_notes
+    if inventory_data and inventory_data["warnings"]: result["inventoryWarnings"]=inventory_data["warnings"]
     return result
 
 
@@ -1075,7 +1357,10 @@ def main():
         result=dict(entry)
         if critical_link(entry): result["criticalLink"]=critical_details(entry)
         if entry.get("kind")=="ship-component" and entry.get("systemKind")=="weapon":
-            result.update(weapon_attachment(entry,catalogue()))
+            if "shared-card-"+entry["weaponId"] in catalogue():
+                result.update(weapon_attachment(entry,catalogue()))
+            else:
+                result["weaponCardStatus"]="original-with-icon-required"
         print(json.dumps(result,indent=2))
     elif args.command=="preview":
         write_new(args.output,preview())
@@ -1085,4 +1370,3 @@ def main():
 
 if __name__=="__main__":
     main()
-

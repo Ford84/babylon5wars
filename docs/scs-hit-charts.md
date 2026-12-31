@@ -63,3 +63,18 @@ Check the actual component sections, system IDs, weights, labels and any
 special hit-location rules against the source. A generated proposal remains
 unverified until that review is complete. The template does not alter hull
 artwork, game records or published ranges.
+
+## Ship inventory integration
+
+A full `shipData` record supplies its published `hitCharts` automatically.
+Section-specific `hitLocationOverrides` connect printed tokens to system
+IDs. Review `inventoryWarnings` or set `inventoryLayout.requireRouting`
+to true to reject incomplete routing. The optional `targetMap` maps additional
+tokens to system IDs, and `hitLabels` overrides printed labels.
+
+For a custom design without published charts, provide a `hitChartPlan` or
+explicitly request `inventoryLayout.proposeCharts` with the same section
+specifications used by `hitChartPlan.charts`. With `fromSystems`, inventory
+systems must supply `hitSections`; optional `hitWeight` controls allocation.
+These are proposals and require source review. The generated data and its
+basis are embedded in the SVG and checked during validation.
