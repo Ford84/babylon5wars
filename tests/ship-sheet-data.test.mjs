@@ -19,3 +19,15 @@ test('registry exporter resolves the actual hull and rejects unknown IDs',()=>{
  assert.deepEqual(r,sheetRecord(battlewagon));
  assert.throws(()=>execFileSync(process.execPath,[cli,'unknown-sheet-hull'],{stdio:'pipe'}));
 });
+test('sheet export preserves the complete inventory and published hit routes',()=>{
+ const r=sheetRecord(battlewagon);
+ assert.equal(r.inventory.id,battlewagon.id);
+ assert.equal(r.inventory.systems.length,battlewagon.scs.systems.length);
+ assert.deepEqual(r.inventory.hitCharts,battlewagon.hitCharts);
+ assert.deepEqual(r.inventory.hitLocationOverrides,battlewagon.hitLocationOverrides);
+ assert.equal(r.inventory.weaponMounts.length,battlewagon.weaponMounts.length);
+ assert.ok(r.inventory.systems.every(s=>!('damageBoxes' in s)));
+});
+test('legacy header-only records remain supported',()=>{
+ assert.ok(!('inventory' in sheetRecord({id:'legacy',scs:{systems:[{id:'s',kind:'sensor'}]}})));
+});

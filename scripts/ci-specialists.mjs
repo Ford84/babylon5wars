@@ -43,6 +43,7 @@ export const WORKFLOW_JOBS=Object.freeze({
  'gpu-compression':'gpu-compression'
 });
 export function specialistPlan(paths,{full=false}={}){
+ const shipSheetTests=paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:ship-sheet-data\.(?:mjs|py)|ship-inventory\.py|compose\.py)|tests\/ship-sheet-data\.test\.mjs|tests\/scs-catalogue\/test_ship_inventory\.py|shared\/hull-registry\.mjs)$/.test(p));
  // Unit test edits are selected by the domain runner, not by browser/job fan-out.
  // Browser fixtures, scripts, workflows and actual runtime code remain triggers.
  paths=paths.filter(p=>!/^tests\/[^/]+\.test\.mjs$/.test(p));
@@ -52,6 +53,8 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:review-components\.py|component-review\.html|component-library\.py|component-key\.py|compose\.py)|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_(?:hull_structure|component_review|approved_artwork)\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:component-library|source-artwork)\.py|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_component_library\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/audit-source-artwork\.py|tests\/scs-catalogue\/test_source_artwork_audit\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(shipSheetTests)tests.add('tests/ship-sheet-data.test.mjs');
+ if(paths.some(p=>/^(?:assets\/scs-catalogue\/custom-artwork(?:\.json|\/)|tests\/scs-catalogue\/test_card_approvals\.py$)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:freedom-refit-weapon-rules|battle-ai-combat)\.mjs|shared\/weapons\/freedom-refit-cards\.mjs|src\/(?:FleetSetup|WeaponActions)\.jsx)$/.test(p)))for(const name of ['blast-cannons','blast-ui-render','freedom-refit-weapon-rules','battle-ai-combat'])tests.add('tests/'+name+'.test.mjs');
  if(paths.some(p=>p.startsWith('shared/ships/confederation/')||p.includes('confederation-constellation')||p.includes('confederation-weapon-profiles'))){
   for(const suite of ['registration','battle','scs','weapons','propulsion','shields','source'])tests.add('tests/confederation-constellation-'+suite+'.test.mjs');

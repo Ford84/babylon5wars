@@ -27,6 +27,24 @@ def templates_module():
     return module
 
 @lru_cache(maxsize=1)
+def ship_inventory_module():
+    spec=importlib.util.spec_from_file_location("scs_ship_inventory",pathlib.Path(__file__).with_name("ship-inventory.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def prepare_inventory(record,options,key_spec,manual_plan):
+    inv=ship_inventory_module()
+    raw=inv.inventory(record)
+    if not isinstance(options,dict): raise ValueError("inventoryLayout must be an object")
+    if options.get("enabled",True) is False: return None
+    if raw is None:
+        if options: raise ValueError("Inventory layout requires a full ship inventory")
+        return None
+    return inv.prepare(raw,options,catalogue(),weapon_records(),component_key_module(),
+                       critical_link,hit_charts_module(),key_spec,manual_plan)
+
+@lru_cache(maxsize=1)
 def hit_charts_module():
     spec=importlib.util.spec_from_file_location("scs_hit_charts",pathlib.Path(__file__).with_name("hit-charts.py"))
     module=importlib.util.module_from_spec(spec)
@@ -673,15 +691,23 @@ def compose(plan, base=None, template=None):
         raise ValueError("Template fields require a template")
     layout=None
     sheet_data=None
+    inventory_data=None
     if not isinstance(plan.get("templateFields",{}),dict): raise ValueError("Template fields must be an object")
     fields=dict(plan.get("templateFields",{}))
     if "sensorPanel" in plan and "shipData" not in plan:
         raise ValueError("sensorPanel requires shipData")
+    if "inventoryLayout" in plan and "shipData" not in plan:
+        raise ValueError("inventoryLayout requires shipData")
     if "shipData" in plan:
         if not selected: raise ValueError("Ship data requires a supported sheet template")
         manifest=templates_module().manifest(selected)
         if "sensorPanelLayout" not in manifest: raise ValueError("Template does not support ship data")
-        sheet_data=ship_sheet_module().prepare(plan["shipData"],plan.get("sensorPanel"),manifest["slots"])
+        ss=ship_sheet_module()
+        record=ss.record_from_spec(plan["shipData"])
+        sheet_options={k:plan["shipData"][k] for k in ("fieldOverrides","movementBasis") if k in plan["shipData"]}
+        sheet_data=ss.snapshot(record,sheet_options,plan.get("sensorPanel") or {},manifest["slots"])
+        inventory_data=prepare_inventory(record,plan.get("inventoryLayout",{}),
+                                         plan.get("componentKey"),plan.get("hitChartPlan"))
         for key,value in sheet_data["fields"].items():
             if key in fields and fields[key]!=value:
                 raise ValueError("Conflicting ship data field: "+key+"; use shipData.fieldOverrides")
@@ -695,20 +721,30 @@ def compose(plan, base=None, template=None):
     if sheet_data is not None:
         root.set("data-ship-sheet-version","1")
         ship_sheet_module().render(root,sheet_data,layout,templates_module().text_width)
-    if "hitChartPlan" in plan:
+    chart_plan=inventory_data["hitPlan"] if inventory_data else plan.get("hitChartPlan")
+    if inventory_data:
+        if not layout or "componentKeyLayout" not in layout: raise ValueError("Inventory requires a component key layout")
+        root.set("data-ship-inventory-version","1")
+        if any(re.fullmatch(r"(forward|side|aft|primary)Hits[0-9]+",k) for k in fields):
+            raise ValueError("Manual hit fields require inventoryLayout.enabled=false")
+        meta=ET.SubElement(root,S+"metadata",{"data-ship-inventory":"1"})
+        meta.text=json.dumps({"inventory":inventory_data["inventory"],"options":inventory_data["options"],
+                              "keySpec":inventory_data["keySpec"],"manualHitPlan":plan.get("hitChartPlan")},
+                             sort_keys=True,separators=(",",":"),ensure_ascii=False)
+    if chart_plan is not None:
         if not layout or "hitChartLayout" not in layout:
             raise ValueError("Generated hit charts require a supported sheet template")
         if any(re.fullmatch(r"(forward|side|aft|primary)Hits[0-9]+",k) for k in plan.get("templateFields",{})):
             raise ValueError("Choose generated hit charts or manual chart fields")
         hc=hit_charts_module()
-        result=hc.generate(plan["hitChartPlan"])
+        result=hc.generate(chart_plan)
         bottom=hc.render(root,result,layout["hitChartLayout"],templates_module().text_width)
         layout["regions"]["hitCharts"]["bounds"][3]=bottom-layout["regions"]["hitCharts"]["bounds"][1]
     if "componentKey" in plan and (not layout or "componentKeyLayout" not in layout):
         raise ValueError("Component keys require a supported sheet template")
     if layout and "componentKeyLayout" in layout:
         ck=component_key_module()
-        items=ck.resolve(plan,entries,critical_link,weapon_records())
+        items=inventory_data["key"] if inventory_data else ck.resolve(plan,entries,critical_link,weapon_records())
         if shared_ids and not shared_ids.issubset({entries[i["catalogueId"]].get("sharedComponentId")
                                                    for i in items or []}):
             raise ValueError("Missing shared component key row")
@@ -951,10 +987,24 @@ def validate_template_sheet(root):
             if actual is None or actual.get("d")!=expected_frame.get("d"):
                 raise ValueError("Generated hit-chart frame differs from its data")
         m["regions"]["hitCharts"]["bounds"][3]=bottom-m["regions"]["hitCharts"]["bounds"][1]
+    inventory_meta=[n for n in root.iter() if n.get("data-ship-inventory")]
+    if root.get("data-ship-inventory-version") not in (None,"1") or len(inventory_meta)!=(1 if root.get("data-ship-inventory-version")=="1" else 0):
+        raise ValueError("Invalid ship inventory metadata")
+    inventory_data=None
+    if inventory_meta:
+        data=json.loads(inventory_meta[0].text or "")
+        inventory_data=ship_inventory_module().prepare(data["inventory"],data["options"],catalogue(),weapon_records(),
+            component_key_module(),critical_link,hit_charts_module(),data["keySpec"],data["manualHitPlan"])
+        expected_plan=inventory_data["hitPlan"]
+        if expected_plan is not None:
+            chart_metadata=[n for n in root.iter() if n.get("data-hit-chart-data")]
+            if len(chart_metadata)!=1 or json.loads(chart_metadata[0].text or "")!=hit_charts_module().generate(expected_plan):
+                raise ValueError("Hit charts differ from ship inventory")
     keys=[n for n in root.iter() if n.get("data-generated-component-key")]
     version=root.get("data-component-key-version")
     if version not in (None,"0","1") or len(keys)!=(1 if version=="1" else 0):
         raise ValueError("Invalid component key metadata")
+    if inventory_data and not keys: raise ValueError("Ship inventory requires a complete component key")
     if keys:
         if "componentKeyLayout" not in m: raise ValueError("Template does not support component keys")
         metadata=[n for n in keys[0].iter() if n.get("data-component-key-data")]
@@ -968,7 +1018,7 @@ def validate_template_sheet(root):
         ck=component_key_module()
         approved_placements=[{"id":n.get("data-catalogue-id"),"approvedArtwork":True}
                              for n in root.iter() if n.get("data-approved-artwork")]
-        resolved=ck.resolve({"componentKey":spec,"placements":approved_placements},catalogue(),critical_link,weapon_records())
+        resolved=inventory_data["key"] if inventory_data else ck.resolve({"componentKey":spec,"placements":approved_placements},catalogue(),critical_link,weapon_records())
         if resolved!=items: raise ValueError("Component key identities differ from catalogue")
         expected=tm.shell(m)
         bottom=ck.render(expected,resolved,m,catalogue(),artwork_module(),fragment,tm.text_width,
@@ -1206,6 +1256,7 @@ def validate_template_sheet(root):
         if ET.tostring(group)!=ET.tostring(guides[0]): raise ValueError("Placement guide artwork differs")
     result={"template":name,"valid":True,"placements":sum(1 for n in root.iter() if n.get("data-catalogue-id"))}
     if sheet_notes: result["shipDataWarnings"]=sheet_notes
+    if inventory_data and inventory_data["warnings"]: result["inventoryWarnings"]=inventory_data["warnings"]
     return result
 
 

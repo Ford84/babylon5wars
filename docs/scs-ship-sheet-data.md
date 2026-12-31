@@ -58,3 +58,34 @@ The SVG embeds the source snapshot and generated data. Validation checks the
 header, tables, sensor grid and panel against that snapshot without querying
 the live registry. Review source-specific exceptions and warnings before
 importing a sheet.
+
+## Inventory integration
+
+Registry exports include a compact `inventory` snapshot with system IDs,
+weapon mounts, published hit charts and hit-location overrides. For full
+records, the standard template generates the component key from the entire
+inventory, including systems without placed artwork. Published chart ranges
+are retained. Repeated installations share a key row per system or weapon.
+Header-only records remain supported.
+
+```json
+{
+  "template": "standard-ship",
+  "shipData": {"registryId": "raider-battlewagon-v3-2e-sf"},
+  "inventoryLayout": {"requireRouting": true}
+}
+```
+
+The validator recomputes the key and charts from the embedded snapshot.
+`requireRouting` rejects unresolved chart targets and systems without a
+route. Without it these appear in `inventoryWarnings`. Reference artwork
+from another hull is reported for review. Supply
+`inventoryLayout.componentMap` to map a system ID to a catalogue component
+ID, and `targetMap` to map additional chart tokens to lists of system IDs.
+Use `componentKey.labels` and `componentKey.icons` for reviewed key overrides.
+Long labels require an explicit shorter label. Explicit key lists must cover
+all included inventory identities. Exclusions are supported through
+`componentKey.exclude`.
+
+Set `inventoryLayout.enabled` to false for a manually assembled draft.
+The inventory integration does not place artwork or register a ship in game.
