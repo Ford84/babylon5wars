@@ -37,19 +37,24 @@ class CatalogueTests(unittest.TestCase):
         cards=json.loads((cat.CAT/"record-cards.json").read_text())
         self.assertEqual(set(records),{e["weaponId"] for e in cards})
         for e in cards:
-            cat.fragment(e)
+            self.assertEqual(e["status"],"generated-from-record")
+            self.assertEqual(hashlib.sha256((cat.CAT/e["file"]).read_bytes()).hexdigest(),e["sha256"])
+            with self.assertRaisesRegex(ValueError,"Generated weapon cards"):
+                cat.fragment(e)
         self.assertEqual(index["unmatched"],[])
 
     def test_source_selections_can_be_inserted(self):
         for key in ["card-raider-battlewagon-v3-2e-sf-live-1",
                     "card-narn-tarza-live-shared-1",
                     "component-centauri-primus-v3-2e-sf-sensors",
-                    "weapon-record-mass-driver"]:
+                    "shared-card-flak-cannon"]:
             e=cat.catalogue()[key]
             root=cat.compose({"placements":[{"id":key,"x":5,"y":5}]})
             self.assertEqual(root.find(cat.S+"g").get("data-catalogue-id"),key)
             ids=[n.get("id") for n in root.iter() if n.get("id")]
             self.assertEqual(len(ids),len(set(ids)))
+        with self.assertRaisesRegex(ValueError,"Generated weapon cards"):
+            cat.compose({"placements":[{"id":"weapon-record-mass-driver","x":5,"y":5}]})
         with self.assertRaises(ValueError):
             cat.fragment(cat.catalogue()["card-narn-tarza-live-shared-1"],{"x":"y"})
 

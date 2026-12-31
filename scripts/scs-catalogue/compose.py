@@ -586,6 +586,15 @@ def armour_targets(root):
 
 def compose(plan, base=None, template=None):
     entries = catalogue()
+    # Older plans named curated Battlewagon cards by weapon ID. Resolve those
+    # references before calculating occupied space, without editing the plan.
+    placements=[]
+    for item in plan.get("placements",[]):
+        e=entries.get(item.get("id"),{})
+        if e.get("kind")=="weapon-card" and e.get("id")==e.get("weaponId") and not item.get("fields"):
+            item={**item,"id":weapon_card_for(e,entries)["id"]}
+        placements.append(item)
+    plan={**plan,"placements":placements}
     for item in plan.get("placements",[]):
         if item.get("approvedArtwork") is True and item.get("id") in entries:
             geometry_entry(entries[item["id"]],item,plan.get("componentGeometry",{}))

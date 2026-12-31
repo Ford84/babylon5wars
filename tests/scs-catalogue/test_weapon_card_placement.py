@@ -52,9 +52,13 @@ class WeaponCardPlacementTests(unittest.TestCase):
         root=cat.compose({"placements":[{"id":PULSE,"x":10,"y":10},
             {"id":"medium-pulse-cannon","x":505.5,"y":76.8}]})
         self.assertEqual(sum(g.get("data-catalogue-kind")=="weapon-card" for g in root),1)
+        self.assertEqual(root[0].get("data-weapon-card-id"),"shared-card-medium-pulse-cannon")
 
     def test_explicit_card_is_the_reference_for_all_mounts(self):
-        card="weapon-record-medium-pulse-cannon"
+        with self.assertRaisesRegex(ValueError,"reviewed original"):
+            cat.compose({"placements":[{"id":PULSE,"x":10,"y":10},
+                {"id":"weapon-record-medium-pulse-cannon","x":505.5,"y":76.8}]})
+        card="shared-card-medium-pulse-cannon"
         root=cat.compose({"placements":[{"id":PULSE,"x":10,"y":10},
             {"id":PULSE_2,"x":80,"y":10},{"id":card,"x":505.5,"y":76.8}]})
         mounts=[g for g in root if g.get("data-catalogue-kind")=="ship-component"]
@@ -72,12 +76,22 @@ class WeaponCardPlacementTests(unittest.TestCase):
             cat.compose({"weaponCardArea":area,"placements":[
                 {"id":PULSE,"x":10,"y":10},{"id":LASER,"x":80,"y":10}]})
 
-    def test_every_registered_weapon_component_has_a_card(self):
+    def test_registered_weapons_require_original_icon_bearing_cards(self):
         entries=cat.catalogue()
         weapons={e["weaponId"]:e for e in entries.values()
                  if e.get("kind")=="ship-component" and e.get("systemKind")=="weapon" and e.get("weaponId")}
+        blocked={"confederation-mk-viii-interceptor","confederation-mk-xii-interceptor",
+                 "confederation-mk-xviii-phaser","confederation-photon-torpedo"}
+        self.assertEqual(len(weapons),82)
+        self.assertTrue(blocked<=weapons.keys())
         for wid,e in weapons.items():
+            if wid in blocked:
+                with self.assertRaisesRegex(ValueError,"original weapon card with icon"):
+                    cat.weapon_attachment(e,entries)
+                continue
             attachment=cat.weapon_attachment(e,entries)
+            self.assertEqual(attachment["weaponCardId"],"shared-card-"+wid)
+            self.assertEqual(attachment["weaponCardMatchBasis"],"reviewed-source")
             self.assertEqual(attachment["weaponRecord"]["id"],wid)
             self.assertEqual(entries[attachment["weaponCardId"]]["weaponId"],wid)
         self.assertIn("federation-photon-torpedo",weapons)
