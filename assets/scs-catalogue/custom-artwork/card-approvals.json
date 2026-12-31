@@ -2,41 +2,49 @@
   "weapon:confederation-mk-viii-interceptor": {
     "file": "custom-artwork/approval-confederation-mk-viii-interceptor.svg",
     "sha256": "e67207522a0041c26030cd05fff73710f31e369357d5e4d81e39ef7f897a98a9",
-    "status": "awaiting-approval",
+    "status": "user-approved-custom",
     "source": "Confederation Constellation custom SCS",
     "typography": "City, 9 pt title and 6.75 pt body",
     "sourceCardElements": [
       "scscan1636..1646"
-    ]
+    ],
+    "weaponRecordSha256": "07283e0fba93748b19e5b9b5f7f9ebbfa2beaec02a752a609d7b2239f115ec3c",
+    "approvalNote": "User approved the displayed card artwork and layout for use."
   },
   "weapon:confederation-mk-xii-interceptor": {
     "file": "custom-artwork/approval-confederation-mk-xii-interceptor.svg",
     "sha256": "a9ef98ebf44128d92da23a10234a4be9aaf6a97987f5a37655eb78f2965e39e0",
-    "status": "awaiting-approval",
+    "status": "user-approved-custom",
     "source": "Confederation Constellation custom SCS",
     "typography": "City, 9 pt title and 6.75 pt body",
     "sourceCardElements": [
       "scscan1647..1656"
-    ]
+    ],
+    "weaponRecordSha256": "05bdb96ebb93dbf946adf27a47d5e3272795ab924d1e87e37911c0ab4ed255cc",
+    "approvalNote": "User approved the displayed card artwork and layout for use."
   },
   "weapon:confederation-mk-xviii-phaser": {
     "file": "custom-artwork/approval-confederation-mk-xviii-phaser.svg",
     "sha256": "094e249337ba660153ffabcff6e5ff141a477b05dd9167dfa0e7dc76a03746a1",
-    "status": "awaiting-approval",
+    "status": "user-approved-custom",
     "source": "Confederation Constellation custom SCS",
     "typography": "City, 9 pt title and 6.75 pt body",
     "sourceCardElements": [
       "scscan1623..1635"
-    ]
+    ],
+    "weaponRecordSha256": "06380bbf6431a622b0df27dfb91e478c371aabfd6aaf2871b529006fcce7cfd1",
+    "approvalNote": "User approved the displayed card artwork and layout for use."
   },
   "weapon:confederation-photon-torpedo": {
     "file": "custom-artwork/approval-confederation-photon-torpedo.svg",
     "sha256": "48385ad40592e40f0590779bc87b8a32bf7443673b21c6f4a991e4bfe64a83e1",
-    "status": "awaiting-approval",
+    "status": "user-approved-custom",
     "source": "Confederation Constellation custom SCS",
     "typography": "City, 9 pt title and 6.75 pt body",
     "sourceCardElements": [
       "scscan1657..1667"
-    ]
+    ],
+    "weaponRecordSha256": "63ecad4f4f49ae3906885db9e310cf9a0bf3d1e29ff2febbe36d468bb613515f",
+    "approvalNote": "User approved the displayed card artwork and layout for use."
   }
 }

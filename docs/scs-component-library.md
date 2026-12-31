@@ -14,9 +14,18 @@ Select a component and use **View key icon** or **View linked weapon card**.
 The browser previews source regions. The composer extracts only the selected
 elements. The [review register](scs-shared-component-audit/review.md) covers
 the 109 references. Independent PDF comparisons verified 104 grids.
-Five shared references and two additional Confederation variants are held.
-The four blocked weapon cards also lack printed weapon icons. Use
-`shared-audit` to inspect the holds. A draft is for source inspection only.
+Five shared references and two additional Confederation variants are held
+for damage-grid review. Four Confederation cards have separate,
+user-approved custom artwork. Their SVGs and weapon-record digests are
+bound in [the card register](../assets/scs-catalogue/custom-artwork/card-approvals.json).
+They use the catalogue typography and reused icons. Card approval permits
+card placement and linking, but does not approve the held component grids.
+Use `shared-audit` to inspect the remaining holds.
+
+The approved custom cards are the Type VIII Interceptor, Type XII Heavy
+Pulse Interceptor, Type XVIII Phaser and Photon Torpedo. The original source
+card status remains recorded separately. Changing the SVG or mechanical
+record requires a new review.
 
 For a new standard sheet, use the shared ID in the placement plan. For example,
 

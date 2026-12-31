@@ -97,6 +97,28 @@ class SharedComponents:
         manifest = json.loads((cat / "shared-components.json").read_text())
         proposal = json.loads((cat / "shared-component-proposals.json").read_text())
         weapons = json.loads((cat / "weapon-records.json").read_text())
+        custom = json.loads((cat / "custom-artwork.json").read_text())
+        self.approved_cards = {}
+        register = custom.get("approvedCardRegister")
+        if register:
+            register_path = (cat / register).resolve()
+            if not register_path.is_relative_to(cat.resolve()):
+                raise ValueError("Invalid approved card register")
+            for key, card in json.loads(register_path.read_text()).items():
+                wid = key.removeprefix("weapon:")
+                path = (cat / card["file"]).resolve()
+                if (not key.startswith("weapon:") or wid not in weapons or
+                    card.get("status") != "user-approved-custom" or
+                    card.get("weaponRecordSha256") != shared_digest(weapons[wid]) or
+                    not path.is_relative_to(cat.resolve()) or
+                    hashlib.sha256(path.read_bytes()).hexdigest() != card["sha256"]):
+                    raise ValueError("Approved custom card needs review: " + key)
+                svg = ET.parse(path).getroot()
+                require_vectors(svg)
+                box = list(map(float, svg.get("viewBox", "").split()))
+                if len(box) != 4 or min(box[2:]) <= 0 or not all(map(math.isfinite, box)):
+                    raise ValueError("Invalid approved card bounds: " + key)
+                self.approved_cards[key] = {**card, "viewBox": box, "path": path}
         index_hash = hashlib.sha256((cat / "source-index.json.gz").read_bytes()).hexdigest()
         if any(m["version"] != 1 or m["sourceIndexSha256"] != index_hash for m in (manifest, proposal)):
             raise ValueError("Shared component index needs reconciliation")
@@ -185,6 +207,14 @@ class SharedComponents:
         if part in ("component", "icon") and (not draft or key in self.rejected):
             self.require_grid(key)
         key = self.links.get(key, key)
+        if part == "card" and key in self.approved_cards:
+            card = self.approved_cards[key]
+            raw = card["path"].read_bytes()
+            if hashlib.sha256(raw).hexdigest() != card["sha256"]:
+                raise ValueError("Approved custom card digest differs: " + key)
+            svg = ET.fromstring(raw)
+            require_vectors(svg)
+            return svg
         if key not in self.systems or part not in ("component", "icon", "card") or part not in self.systems[key]:
             raise ValueError("Unknown shared component or part: " + key)
         record = self.systems[key]
@@ -207,7 +237,7 @@ class SharedComponents:
             weapon = key.startswith("weapon:")
             kind = "weapon" if weapon else ("shield" if key == "kind:em-shield" else key[5:])
             for part in ("component", "card"):
-                if part == "card" and item.get("cardStatus") != "approved":
+                if part == "card" and item.get("cardStatus") != "approved" and key not in self.approved_cards:
                     continue
                 ident = key if part == "component" else "shared-card-" + key[7:]
                 if ident in entries:
@@ -220,6 +250,11 @@ class SharedComponents:
                              systemKind=kind)
                 if weapon:
                     entry.update(weaponId=key[7:], matchBasis="reviewed-source")
+                if part == "card" and key in self.approved_cards:
+                    card = self.approved_cards[key]
+                    entry.update(source="assets/scs-catalogue/" + card["file"],
+                                 sha256=card["sha256"], viewBox=card["viewBox"],
+                                 status="user-approved-custom", matchBasis="user-approved-custom")
                 entries[ident] = entry
 
     def audit(self):
@@ -230,7 +265,7 @@ class SharedComponents:
             self.export(key, "icon", draft=key in self.held)
             if "card" in item:
                 self.export(key, "card", draft=True)
-                if item["cardStatus"] == "approved":
+                if item["cardStatus"] == "approved" or key in self.approved_cards:
                     cards += 1
                 else:
                     blocked.append(key)

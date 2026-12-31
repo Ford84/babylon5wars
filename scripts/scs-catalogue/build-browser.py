@@ -31,13 +31,16 @@ def write_shared_browser(catalogue):
         row={k:e[k] for k in ("id","kind","label","status","source","sharedComponentId")}
         row.update(image="../../"+e["source"],crop=e["viewBox"],size=[612,792],
                    tableId=compose.critical_link(e)["tableId"])
+        if e.get("matchBasis")=="user-approved-custom":
+            row["size"]=e["viewBox"][2:]
+            row["matchBasis"]=e["matchBasis"]
         if e["sharedPart"]=="component":
             row["grid"]=item["gridReview"]
             row["icon"]={"image":"../../"+item["icon"]["source"],"crop":item["icon"]["viewBox"]}
         if e.get("weaponId"):
             row["weaponId"]=e["weaponId"]
             if e["sharedPart"]=="component":
-                if item["cardStatus"]=="approved":
+                if item["cardStatus"]=="approved" or key in shared.approved_cards:
                     row["weaponCardId"]="shared-card-"+e["weaponId"]
                 else:
                     row["status"]=item["cardStatus"]

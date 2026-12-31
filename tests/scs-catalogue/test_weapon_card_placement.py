@@ -85,13 +85,10 @@ class WeaponCardPlacementTests(unittest.TestCase):
         self.assertEqual(len(weapons),82)
         self.assertTrue(blocked<=weapons.keys())
         for wid,e in weapons.items():
-            if wid in blocked:
-                with self.assertRaisesRegex(ValueError,"original weapon card with icon"):
-                    cat.weapon_attachment(e,entries)
-                continue
             attachment=cat.weapon_attachment(e,entries)
             self.assertEqual(attachment["weaponCardId"],"shared-card-"+wid)
-            self.assertEqual(attachment["weaponCardMatchBasis"],"reviewed-source")
+            self.assertEqual(attachment["weaponCardMatchBasis"],
+                             "user-approved-custom" if wid in blocked else "reviewed-source")
             self.assertEqual(attachment["weaponRecord"]["id"],wid)
             self.assertEqual(entries[attachment["weaponCardId"]]["weaponId"],wid)
         self.assertIn("federation-photon-torpedo",weapons)

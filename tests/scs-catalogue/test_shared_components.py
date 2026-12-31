@@ -52,8 +52,9 @@ class SharedComponentTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "reconstructed damage grid"):
                         C.compose(plan(key))
                     if key in BLOCKED:
-                        with self.assertRaisesRegex(ValueError, "printed weapon icon"):
-                            shared.export(key, "card")
+                        shared.export(key, "card")
+                        self.assertEqual(C.weapon_card_for({"id": key, "weaponId": key[7:]},
+                                         C.catalogue())["matchBasis"], "user-approved-custom")
                     with self.assertRaisesRegex(ValueError, "reconstructed damage grid"):
                         shared.export(key)
                     shared.export(key, draft=True)
