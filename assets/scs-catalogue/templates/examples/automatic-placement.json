@@ -70,10 +70,6 @@
       "section": "forward",
       "mount": {
         "arcId": "arc-300-060"
-      },
-      "geometry": {
-        "capacity": 6,
-        "columns": 3
       }
     },
     {
@@ -82,10 +78,6 @@
       "section": "port",
       "mount": {
         "arcId": "arc-240-000"
-      },
-      "geometry": {
-        "capacity": 6,
-        "columns": 3
       }
     },
     {
@@ -94,10 +86,6 @@
       "section": "starboard",
       "mount": {
         "arcId": "arc-060-180"
-      },
-      "geometry": {
-        "capacity": 6,
-        "columns": 3
       }
     }
   ],

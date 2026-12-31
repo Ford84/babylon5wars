@@ -66,11 +66,13 @@
   "placements": [
     {
       "id": "component-raider-battlewagon-v3-2e-sf-w-01",
-      "region": "shipDiagram"
+      "region": "shipDiagram",
+      "armourClean": true
     },
     {
       "id": "component-raider-battlewagon-v3-2e-sf-w-02",
-      "region": "shipDiagram"
+      "region": "shipDiagram",
+      "armourClean": true
     },
     {
       "id": "component-raider-battlewagon-v3-2e-sf-w-03",
@@ -105,19 +107,5 @@
         "side": "right"
       }
     ]
-  },
-  "componentGeometry": {
-    "component-raider-battlewagon-v3-2e-sf-w-01": {
-      "capacity": 10,
-      "columns": 4
-    },
-    "component-raider-battlewagon-v3-2e-sf-w-02": {
-      "capacity": 7,
-      "columns": 4
-    },
-    "component-raider-battlewagon-v3-2e-sf-w-03": {
-      "capacity": 5,
-      "columns": 4
-    }
   }
 }

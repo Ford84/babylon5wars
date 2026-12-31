@@ -43,15 +43,14 @@ class MountTests(unittest.TestCase):
                          for cid,m in zip((A,B),mounts)])
             with self.subTest(mounts=mounts),self.assertRaises(ValueError): C.compose(p)
 
-    def test_generated_geometry_and_overlap(self):
+    def test_generated_geometry_is_rejected_and_vector_overlap_checked(self):
         p=self.plan([{"id":A,"region":"shipDiagram","geometry":{"capacity":5},
-                      "mount":{"arcId":ARC}},
-                     {"id":B,"region":"shipDiagram","mount":{"arcId":ARC}}])
-        root=ET.fromstring(ET.tostring(C.compose(p)))
-        self.assertTrue(C.validate_template_sheet(root)["valid"])
-        self.assertTrue(any(n.get("data-generated-component-geometry") for n in root.iter()))
+                      "mount":{"arcId":ARC}}])
+        with self.assertRaisesRegex(ValueError,"geometry is disabled"): C.compose(p)
+        del p["placements"][0]["geometry"]
+        p["placements"].append({"id":B,"mount":{"arcId":ARC},"x":121,"y":301})
+        p["placements"][0].pop("region")
         p["placements"][0].update(x=120,y=300)
-        p["placements"][1].update(x=121,y=301)
         with self.assertRaisesRegex(ValueError,"overlaps"): C.compose(p)
 
     def test_configuration_and_clean_source_selection(self):
@@ -61,7 +60,7 @@ class MountTests(unittest.TestCase):
         self.assertEqual(sum(bool(n.get("data-mount-assembly")) for n in root.iter()),2)
         self.assertTrue(C.validate_template_sheet(root)["valid"])
         p["placements"][0]["mount"]={"arcId":ARC,"artwork":{"elements":["not-source"],"box":[0,0,1,1]}}
-        with self.assertRaisesRegex(ValueError,"selected from"): C.compose(p)
+        with self.assertRaisesRegex(ValueError,"reviewed catalogue component vectors"): C.compose(p)
         root=C.compose(self.plan([{"id":A,"region":"shipDiagram"}]))
         self.assertFalse(any(n.get("data-mount-assembly") for n in root.iter()))
 

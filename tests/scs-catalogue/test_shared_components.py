@@ -137,7 +137,7 @@ class SharedComponentTests(unittest.TestCase):
                 C.compose({**plan(FLAK), **option})
         data = plan(PULSE)
         data["placements"][0]["geometry"] = {"capacity": 6}
-        with self.assertRaisesRegex(ValueError, "redrawn"):
+        with self.assertRaisesRegex(ValueError, "geometry is disabled"):
             C.compose(data)
 
     def test_shared_component_and_card_tampering(self):

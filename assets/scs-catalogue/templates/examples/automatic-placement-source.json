@@ -67,28 +67,16 @@
     {
       "id": "component-raider-battlewagon-v3-2e-sf-w-01",
       "region": "shipDiagram",
-      "geometry": {
-        "capacity": 6,
-        "columns": 3
-      },
       "mount": {}
     },
     {
       "id": "component-raider-battlewagon-v3-2e-sf-w-02",
       "region": "shipDiagram",
-      "geometry": {
-        "capacity": 6,
-        "columns": 3
-      },
       "mount": {}
     },
     {
       "id": "component-raider-battlewagon-v3-2e-sf-w-03",
       "region": "shipDiagram",
-      "geometry": {
-        "capacity": 6,
-        "columns": 3
-      },
       "mount": {}
     }
   ],

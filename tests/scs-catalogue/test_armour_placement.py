@@ -44,7 +44,7 @@ class ArmourTests(unittest.TestCase):
 
     def test_existing_art_requires_review_and_clean_mounts_work(self):
         p=self.plan()
-        del p["componentGeometry"][A]
+        del p["placements"][0]["armourClean"]
         with self.assertRaisesRegex(ValueError,"clean artwork"): C.compose(p)
         p["placements"][0]["armourClean"]=True
         self.assertTrue(C.validate_template_sheet(C.compose(p))["valid"])

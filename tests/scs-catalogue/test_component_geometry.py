@@ -50,34 +50,22 @@ class GeometryTests(unittest.TestCase):
                      {"capacity":2,"outline":"circle"}):
             with self.subTest(spec=spec),self.assertRaises(ValueError): self.G.layout(spec)
 
-    def test_generated_placement_roundtrip_and_validation(self):
-        p=self.plan([{"id":A,"region":"shipDiagram"},{"id":B,"region":"shipDiagram"}],
-                    componentGeometry={A:{"capacity":10,"columns":4},
-                                       B:{"capacity":5,"rows":[3,2]}})
-        root=ET.fromstring(ET.tostring(C.compose(p)))
-        self.assertTrue(C.validate_template_sheet(root)["valid"])
-        groups=[n for n in root.iter() if n.get("data-component-geometry")]
-        self.assertEqual(len(groups),2)
-        boxes=[list(map(float,n.get("data-catalogue-box").split())) for n in groups]
-        self.assertGreaterEqual(boxes[1][1],boxes[0][1]+boxes[0][3]+4)
-        grid=next(n for n in groups[0].iter() if n.get("data-damage-grid"))
-        grid.set("d","M0 0")
-        with self.assertRaisesRegex(ValueError,"geometry differs"): C.validate_template_sheet(root)
+    def test_generated_placements_are_rejected(self):
+        for options, placements in (
+            ({"componentGeometry": {A: {"capacity": 10}}}, [{"id": A, "region": "shipDiagram"}]),
+            ({}, [{"id": A, "region": "shipDiagram", "geometry": {"capacity": 5}}]),
+            ({}, [{"id": A, "region": "shipDiagram", "structure": {"capacity": 5}}]),
+        ):
+            with self.subTest(options=options, placements=placements):
+                with self.assertRaisesRegex(ValueError, "geometry is disabled"):
+                    C.compose(self.plan(placements, **options))
 
-    def test_overlap_and_per_placement_override(self):
-        p=self.plan([{"id":A,"x":120,"y":300,"geometry":{"capacity":8}},
-                     {"id":B,"x":121,"y":301,"geometry":{"capacity":2}}])
-        with self.assertRaisesRegex(ValueError,"overlaps"): C.compose(p)
-        p=self.plan([{"id":A,"region":"shipDiagram","geometry":False}],
-                    componentGeometry={A:{"capacity":8}})
-        root=C.compose(p)
-        self.assertFalse(any(n.get("data-component-geometry") for n in root.iter()))
-
-    def test_transform_and_bounds_tampering(self):
-        root=C.compose(self.plan([{"id":A,"region":"shipDiagram","geometry":{"capacity":5}}]))
-        group=next(n for n in root.iter() if n.get("data-component-geometry"))
-        group.set("transform","translate(0 0)")
-        with self.assertRaisesRegex(ValueError,"position differs"): C.validate_template_sheet(root)
+    def test_generated_svg_is_rejected_even_without_a_catalogue_group(self):
+        for marker in ("data-generated-component-geometry", "data-component-geometry", "data-hull-structure"):
+            root = ET.Element(C.S + "svg")
+            ET.SubElement(root, C.S + "g", {marker: "1"})
+            with self.assertRaisesRegex(ValueError, "geometry is disabled"):
+                C.validate_template_sheet(root)
 
 if __name__=="__main__":
     unittest.main()

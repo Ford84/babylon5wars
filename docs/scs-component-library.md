@@ -38,7 +38,7 @@ and one Flak Cannon card per sheet. The group carries the registered
 weapon record and critical link. For an arc and number, supply a `mount`
 specification with the target ship's verified bearings and facing.
 Shared vectors include the donor's printed damage grid and any integral
-ratings. Use an installation's own source ID for different geometry.
+ratings. If the shared vector differs from the target geometry, hold the placement for source review.
 The composer preserves the individual ID and adds the shared reference.
 Keep the target's damage cells, armour, ammunition, sections and arcs in
 its ship record. A shared link never authorises replacing those values.
@@ -136,31 +136,12 @@ uses a 2 by 2 selection of original cells. The shared structure reference uses t
 
 ## Placing reviewed vectors
 
-Set `approvedArtwork` on a placement to use the reviewed original component
-and its reviewed key icon. The composer rejects pending, rejected or
-non-vector selections. It validates the placed vectors and key against the
-reviewed source.
+Use a shared catalogue ID or a linked installation ID. The composer selects
+the reviewed shared vector and retains the installation identity and mechanical
+links. Verify the donor grid against the target ship before import. A linked
+reference alone does not establish matching damage capacity.
 
-```json
-{"id":"component-raider-battlewagon-v3-2e-sf-forward-structure",
- "region":"shipDiagram","approvedArtwork":true}
-```
-
-## Hull structure blocks
-
-For a custom hull grid, use a structure catalogue ID and a `structure`
-object on the placement. Supply the section, capacity and exact damage
-cell IDs from the reviewed ship record. Rows must sum to capacity. The
-grid is drawn as editable SVG paths and individual cell rectangles.
-Rectangular outlines are the default. The existing geometry options
-also support stepped outlines and centred rows.
-
-```sh
-python3 scripts/scs-catalogue/compose.py compose assets/scs-catalogue/templates/examples/hull-structure.json /tmp/hull-structure.svg
-python3 scripts/scs-catalogue/compose.py validate-sheet /tmp/hull-structure.svg
-```
-
-The example uses the Battlewagon forward section's 48 cell IDs. The hull
-grid is a data-driven drawing of damage cells. Use `approvedArtwork`
-when the original source outline and grid should be retained instead.
-The two options are mutually exclusive on a placement.
+The composer rejects generated geometry, custom structure blocks and
+`approvedArtwork: true` overrides. Held reconstructed grids cannot be placed.
+Where no suitable original vector exists, record the missing source for review.
+See [reviewed SCS component vectors](scs-component-geometry.md).
