@@ -30,7 +30,9 @@ def source_tree(path,expected):
     return root
 
 def extract(path,expected,ids,box,clip=False):
-    source=source_tree(path,expected)
+    return extract_tree(source_tree(path,expected),ids,box,clip)
+
+def extract_tree(source,ids,box,clip=False):
     wanted=set(ids)
     found=set()
     def prune(n):

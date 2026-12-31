@@ -4,7 +4,7 @@ This audit distinguishes ship installations, mechanical references and reusable
 source artwork. No ship placements, existing approvals or production artwork
 references have been changed.
 
-## Inventory
+## Original inventory
 
 The indexed library contains 7,564 ship-component entries. Of these, 7,546
 have source selections and 18 are legacy fragments without indexed selections
@@ -43,20 +43,14 @@ Conversely, the context and cell heuristics may remove meaningful detail.
 The resulting fingerprint count is not the number of genuinely unique
 systems or a safe automatic approval count.
 
-## Integration
+## Shared library follow-up
 
-Review one source component and its key icon per proposed system group.
-Split a group when mechanical rules or meaningful artwork variants require
-it. Keep each installation's position, facing, firing arc, damage-cell IDs,
-capacity, ammunition and section on the ship. Map each installation to the
-shared component only after confirming compatibility. Preserve original
-source provenance and reject unapproved or raster selections in production.
-Structure blocks retain ship-specific geometry and cell identities.
-
-The current component module still indexes individual ship entries.
-The proposal is a migration input and has no effect on the live composer.
-Do not enable it for production until source selections, key icons and
-mechanical compatibility have been reviewed.
+The [review register](review.md) supersedes the proposal for new placements.
+The 74 drafts remain historical extraction evidence. Corrected selections,
+the separate EM shield variant, the Grome Flak Cannon and the legacy aliases
+are in [shared-components.json](../../assets/scs-catalogue/shared-components.json).
+The [composer](../../scripts/scs-catalogue/compose.py) resolves the proposal
+and reviewed overrides together. Existing ship data and live SVGs are unchanged.
 
 ## Reproduce
 

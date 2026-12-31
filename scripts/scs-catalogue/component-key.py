@@ -43,13 +43,20 @@ def resolve(plan, entries, critical_link, weapons):
         e=entries[cid]; link=critical_link(e) or {}
         kind=link.get("systemKind",e.get("systemKind"))
         wid=link.get("weaponId",e.get("weaponId"))
-        if kind=="structure" and cid not in approved_ids: continue
+        shared=e.get("sharedComponentId")
+        if kind=="structure" and cid not in approved_ids and not e.get("sharedPart"): continue
         identity=("weapon:"+wid if kind=="weapon" and wid else
                   "system:"+kind if kind and kind not in ("weapon","unresolved") else "catalogue:"+cid)
+        if shared and shared.startswith("kind:"):
+            identity="system:"+shared[5:]
         if cid in exclude or identity in exclude or identity in seen: continue
         seen.add(identity)
         default=WEAPON_ICONS.get(wid) if kind=="weapon" else kind
         icon=overrides.get(cid,overrides.get(identity,default if default in icons else cid))
+        if shared and cid not in approved_ids:
+            icon=overrides.get(cid,overrides.get(identity,shared))
+            if icon!=shared:
+                raise ValueError("Unknown component key icon or mismatched shared source: "+str(icon))
         if cid in approved_ids:
             if (cid in overrides and overrides[cid]!=cid) or (identity in overrides and overrides[identity]!=cid):
                 raise ValueError("Approved artwork requires its reviewed source icon: "+cid)
@@ -58,6 +65,8 @@ def resolve(plan, entries, critical_link, weapons):
                 (icon not in entries or entries[icon].get("kind")!="ship-component")):
             raise ValueError("Unknown component key icon: "+str(icon))
         label=labels.get(cid,labels.get(identity))
+        if label is None and shared and cid not in approved_ids:
+            label=entries[shared]["label"]
         if label is None:
             label=(icons[icon]["label"] if icon in icons else
                    weapons[wid]["name"] if wid in weapons else
@@ -107,6 +116,10 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
                 raise ValueError("Missing approved source icon")
             record=component_library.selection(icon)["icon"]
             image=component_library.export(icon,part="icon"); box=record["viewBox"]
+        elif entries.get(icon,{}).get("sharedPart")=="component":
+            shared=component_library.shared
+            image=shared.export(icon,"icon")
+            box=shared.systems[icon]["icon"]["viewBox"]
         elif icon in icons["icons"]:
             record=icons["icons"][icon]; box=record["viewBox"]
             image=artwork.extract(icons["source"],icons["sha256"],record["elements"],box)
@@ -115,7 +128,7 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
                 raise ValueError("Invalid component key icon: "+icon)
             box=entries[icon]["viewBox"]; image=fragment(entries[icon])
         # Strip text from fallback component drawings so mount numbers are not duplicated.
-        if not item.get("approvedArtwork"):
+        if not item.get("approvedArtwork") and not entries.get(icon,{}).get("sharedPart"):
             for parent in image.iter():
                 for child in list(parent):
                     if child.tag==S+"text": parent.remove(child)
@@ -131,3 +144,4 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
              "font-family":"City","font-size":str(config["fontSize"]),"fill":"#231f20"})
         label.text=item["label"]
     return bottom
+

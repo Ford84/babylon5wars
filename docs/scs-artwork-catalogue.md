@@ -2,7 +2,7 @@
 
 Open [the visual catalogue](../assets/scs-catalogue/index.html) in a browser from the checkout. Search by weapon, hull, component or ID and filter by artwork type. Select an item to inspect its source region and copy its catalogue ID.
 
-The catalogue currently indexes 316 live sheets, 961 weapon-card regions and 7,546 registered ship-system regions. It also includes 99 generated data cards covering every record in the current weapon catalogue, plus the original curated fragments. Repeated source appearances are retained so a variant can use the matching artwork.
+The catalogue currently indexes 316 live sheets, 961 weapon-card regions and 7,546 registered ship-system regions. The default browser shows the [shared library](scs-component-library.md), with 109 component references, 78 original weapon cards and the arc catalogue. Select **Include historical source entries** to see individual installations and alternative artwork.
 
 ## What the selections contain
 
@@ -10,7 +10,7 @@ The catalogue currently indexes 316 live sheets, 961 weapon-card regions and 7,5
 - **Source selections** preserve the original SVG elements and their transforms. Shared card borders and compound paths are clipped to the selected region. These selections may contain adjacent artwork.
 - **Outline selection** means an enclosing source shape was found near the registered damage grid. It still needs visual review.
 - **Needs outline review** means the component may share the hull outline or lack a separable boundary. Check it against the original before insertion.
-- **Generated from record** cards use the copied source frame and registered data. They provide a fallback where a matching printed card is unavailable. No weapon icon or armour is inferred. The complete mechanical record remains available through the `weapon` command.
+- **Reviewed source** entries use a specific component, key icon and, for weapons, a printed card. Generated cards are excluded from placement. Mechanical records remain available through the `weapon` command.
 
 A source name match alone does not verify a weapon's statistics. Inspect the original sheet, labels, component numbers, armour, arcs and damage cells before declaring a draft complete. Source selections are editable after insertion. Remove neighbouring artwork and reflow damage rows where the target requires it.
 
@@ -85,16 +85,16 @@ instead declare a root-coordinate marker such as
 `<g data-weapon-card-area="505.5 76.8 91 700" data-weapon-card-gap="4"/>`.
 The composer checks occupied rectangles and reports insufficient space.
 
-Existing tagged cards and cards on an exact indexed source sheet are detected.
-For an untagged edited sheet, supply `existingWeaponCards` entries with
-`weaponId` and `box: [x,y,width,height]` so they can be recognised and
-reserved. List other protected artwork in `occupied`. A manually placed card
-also satisfies the requirement for that weapon.
+The composer reserves space for tagged cards and indexed source sheets. On
+an edited base, use `occupied` for other protected artwork. An existing card
+must resolve to the same reviewed card ID to satisfy a new weapon placement.
+Migrate old card references before adding further mounts. Check underlying
+artwork on edited bases independently.
 
-The attached group includes `data-weapon-id`, `data-weapon-card-id`,
-`data-weapon-record` and `data-weapon-card-match-basis`. A source card
-matched by name alone still needs checking against the record. The composer
-fails for an unlinked weapon rather than guessing its mechanics.
+The attached group includes `data-shared-component-id`, `data-weapon-id`,
+`data-weapon-card-id`, `data-weapon-record` and `data-weapon-card-match-basis`.
+Automatic placement requires an original card with its printed icon. See the
+[review register](scs-shared-component-audit/review.md) for individual decisions.
 
 ## Browse and insert
 

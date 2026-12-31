@@ -46,6 +46,142 @@ def fingerprint(selection):
                                      ensure_ascii=False).encode()).hexdigest()
 
 
+def shared_digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def expand_elements(parts):
+    """Inclusive ranges of numeric IDs from one source, in source document order."""
+    result = []
+    for token in parts:
+        if ".." not in token:
+            result.append(token)
+            continue
+        match = re.fullmatch(r"(scscan|telgar)([0-9]+)\.\.([0-9]+)", token)
+        if not match or not 0 < int(match[3]) - int(match[2]) <= 5000:
+            raise ValueError("Invalid source range: " + token)
+        result.extend(match[1] + str(n) for n in range(int(match[2]), int(match[3]) + 1))
+    if not result or len(set(result)) != len(result):
+        raise ValueError("Empty or repeated source selection")
+    return result
+
+
+class SharedComponents:
+    """Reference artwork and rule links. Installations retain their own geometry."""
+
+    def __init__(self, library):
+        cat = library.root / "assets/scs-catalogue"
+        manifest = json.loads((cat / "shared-components.json").read_text())
+        proposal = json.loads((cat / "shared-component-proposals.json").read_text())
+        weapons = json.loads((cat / "weapon-records.json").read_text())
+        index_hash = hashlib.sha256((cat / "source-index.json.gz").read_bytes()).hexdigest()
+        if any(m["version"] != 1 or m["sourceIndexSha256"] != index_hash for m in (manifest, proposal)):
+            raise ValueError("Shared component index needs reconciliation")
+        self.art = source_artwork()
+        self.art.ROOT = library.root
+        self.systems = manifest["systems"]
+        self.sources = manifest["sources"]
+        self.links = {}
+        aliases = manifest["legacyAliases"]
+        if set(aliases) != set(proposal["unresolvedInstanceIds"]):
+            raise ValueError("Incomplete legacy component mappings")
+        for ident, key in proposal["instanceToSystem"].items():
+            e = library.entries[ident]
+            expected = "weapon:" + e["weaponId"] if e["systemKind"] == "weapon" else "kind:" + e["systemKind"]
+            if expected != key:
+                raise ValueError("Mismatched mechanical link: " + ident)
+            self.links[ident] = key
+        for ident, key in manifest["overrides"].items():
+            if self.links[ident] != "kind:shield" or key != "kind:em-shield":
+                raise ValueError("Invalid EM shield variant: " + ident)
+            self.links[ident] = key
+        for ident, original in aliases.items():
+            if library.entries[ident]["source"] != library.entries[original]["source"]:
+                raise ValueError("Legacy source differs: " + ident)
+            self.links[ident] = self.links[original]
+        if set(self.links) != set(library.entries) or set(self.links.values()) != set(self.systems):
+            raise ValueError("Incomplete shared component registry")
+        if shared_digest(self.links) != manifest["linksSha256"]:
+            raise ValueError("Shared installation links need review")
+        for key, record in self.systems.items():
+            wid = key.removeprefix("weapon:") if key.startswith("weapon:") else None
+            donor = record.get("sourceComponentId")
+            if donor and (self.links[donor] != key or
+                          library.entries[donor]["source"] != record["component"]["source"]):
+                raise ValueError("Mismatched source component: " + key)
+            if wid and (wid not in weapons or weapons[wid]["id"] != wid or
+                        shared_digest(weapons[wid]) != record["weaponRecordSha256"] or
+                        record.get("cardStatus") not in ("approved", "missing-printed-icon")):
+                raise ValueError("Weapon record needs review: " + key)
+            digests = {}
+            for part in (("component", "icon", "card") if wid else ("component", "icon")):
+                selection = record[part]
+                path = selection["source"]
+                if path not in library.sources and path != "public/images/grome-telgar-flak-source.svg":
+                    raise ValueError("Unknown shared artwork source: " + path)
+                if path in library.sources and library.sources[path] != self.sources[path]:
+                    raise ValueError("Incorrect source digest: " + path)
+                digests[path] = self.sources[path]
+                expand_elements(selection["elements"])
+                box = selection["viewBox"]
+                if len(box) != 4 or not all(map(math.isfinite, box)) or min(box[2:]) <= 0:
+                    raise ValueError("Invalid shared artwork bounds")
+            body = {k: v for k, v in record.items() if k != "reviewSha256"}
+            if shared_digest([key, body, digests]) != record["reviewSha256"]:
+                raise ValueError("Shared artwork needs review: " + key)
+
+    def export(self, key, part="component", draft=False):
+        key = self.links.get(key, key)
+        if key not in self.systems or part not in ("component", "icon", "card") or part not in self.systems[key]:
+            raise ValueError("Unknown shared component or part: " + key)
+        record = self.systems[key]
+        if part == "card" and record["cardStatus"] != "approved" and not draft:
+            raise ValueError("Original card lacks a printed weapon icon: " + key)
+        sel = record[part]
+        path = sel["source"]
+        svg = self.art.extract(path, self.sources[path], expand_elements(sel["elements"]),
+                               sel["viewBox"], clip=True)
+        require_vectors(svg)
+        return svg
+
+    def register(self, entries):
+        """Link existing catalogue entries without overwriting any placement data."""
+        for ident, key in self.links.items():
+            entries[ident] = {**entries[ident], "sharedComponentId": key}
+        for key, item in self.systems.items():
+            weapon = key.startswith("weapon:")
+            kind = "weapon" if weapon else ("shield" if key == "kind:em-shield" else key[5:])
+            for part in ("component", "card"):
+                if part == "card" and item.get("cardStatus") != "approved":
+                    continue
+                ident = key if part == "component" else "shared-card-" + key[7:]
+                if ident in entries:
+                    raise ValueError("Duplicate shared component: " + ident)
+                source = item[part]["source"]
+                entry = dict(id=ident, sharedComponentId=key, sharedPart=part, label=item["label"],
+                             viewBox=item[part]["viewBox"], source=source, sha256=self.sources[source],
+                             kind="ship-component" if part == "component" else "weapon-card",
+                             status="reviewed-source", systemKind=kind)
+                if weapon:
+                    entry.update(weaponId=key[7:], matchBasis="reviewed-source")
+                entries[ident] = entry
+
+    def audit(self):
+        blocked = []
+        cards = 0
+        for key, item in self.systems.items():
+            self.export(key)
+            self.export(key, "icon")
+            if "card" in item:
+                self.export(key, "card", draft=True)
+                if item["cardStatus"] == "approved":
+                    cards += 1
+                else:
+                    blocked.append(key)
+        return dict(systems=len(self.systems), installations=len(self.links),
+                    sources=len(self.sources), approvedCards=cards, blockedCards=blocked)
+
+
 class ComponentLibrary:
     def __init__(self, root=ROOT):
         self.root = root
@@ -67,6 +203,14 @@ class ComponentLibrary:
             self.entries[e["id"]] = e
         if set(self.reviews) - self.entries.keys():
             raise ValueError("Review refers to an unknown component")
+
+    check_vectors = staticmethod(require_vectors)
+
+    @property
+    def shared(self):
+        if not hasattr(self, "_shared"):
+            self._shared = SharedComponents(self)
+        return self._shared
 
     def selection(self, ident):
         if ident not in self.entries:
@@ -189,6 +333,8 @@ class ComponentLibrary:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("shared-audit")
+    sub.add_parser("shared-list")
     listing = sub.add_parser("list")
     listing.add_argument("--kind")
     listing.add_argument("--source")
@@ -197,21 +343,31 @@ def main():
     export = sub.add_parser("export")
     export.add_argument("id")
     export.add_argument("output", type=Path)
+    export.add_argument("--shared", action="store_true", help="Resolve the shared component or installation ID")
     export.add_argument("--draft", action="store_true", help="Allow unapproved source selections for review")
-    export.add_argument("--part", choices=("component", "icon"), default="component")
+    export.add_argument("--part", choices=("component", "icon", "card"), default="component")
     audit = sub.add_parser("audit")
     audit.add_argument("--extract", action="store_true", help="Check every source extraction")
     args = parser.parse_args()
     try:
         lib = ComponentLibrary()
-        if args.command == "list":
+        if args.command == "shared-audit":
+            result = lib.shared.audit()
+        elif args.command == "shared-list":
+            result = lib.shared.systems
+        elif args.command == "list":
             result = [lib.selection(i) for i in sorted(lib.entries)
                       if (not args.kind or lib.entries[i].get("systemKind") == args.kind)
                       and (not args.source or lib.entries[i].get("source") == args.source)]
         elif args.command == "inspect":
             result = lib.selection(args.id)
         elif args.command == "export":
-            svg = lib.export(args.id, args.draft, args.part)
+            if args.shared or args.id.startswith(("weapon:", "kind:")):
+                svg = lib.shared.export(args.id, args.part, args.draft)
+            elif args.part == "card":
+                raise ValueError("Select --shared to export the original card")
+            else:
+                svg = lib.export(args.id, args.draft, args.part)
             ET.register_namespace("", SVG[1:-1])
             ET.ElementTree(svg).write(args.output, encoding="utf-8", xml_declaration=True)
             return 0

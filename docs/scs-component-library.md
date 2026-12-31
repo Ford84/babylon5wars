@@ -7,7 +7,47 @@ extracts those elements with their ancestor transforms and referenced
 definitions. Cropping uses SVG clipping where the source selection requires it.
 No component paths are drawn by the library.
 
-## Browse and inspect
+## Shared reference workflow
+
+Open the [catalogue](../assets/scs-catalogue/index.html) from the checkout.
+Select a component and use **View key icon** or **View linked weapon card**.
+The browser previews source regions. The composer extracts only the selected
+elements. The [review register](scs-shared-component-audit/review.md) covers
+the 109 references, the source comparisons and the four held cards.
+
+For a new standard sheet, use the shared ID in the placement plan. For example,
+
+```json
+{"id":"weapon:flak-cannon","region":"shipDiagram"}
+```
+
+This places the original Telgar mount. It also adds the original key icon
+and one Flak Cannon card per sheet. The group carries the registered
+weapon record and critical link. For an arc and number, supply a `mount`
+specification with the target ship's verified bearings and facing.
+Shared vectors include the donor's printed damage grid and any integral
+ratings. Use an installation's own source ID for different geometry.
+The composer preserves the individual ID and adds the shared reference.
+Keep the target's damage cells, armour, ammunition, sections and arcs in
+its ship record. A shared link never authorises replacing those values.
+
+```sh
+python3 scripts/scs-catalogue/component-library.py shared-audit
+python3 scripts/scs-catalogue/component-library.py shared-list
+python3 scripts/scs-catalogue/component-library.py export weapon:flak-cannon /tmp/mount.svg
+python3 scripts/scs-catalogue/component-library.py export weapon:flak-cannon /tmp/key.svg --part icon
+python3 scripts/scs-catalogue/component-library.py export component-civilian-freedom-station-2258-w-29 /tmp/card.svg --shared --part card
+python3 scripts/scs-catalogue/compose.py show weapon:flak-cannon
+```
+
+The [manifest](../assets/scs-catalogue/shared-components.json) uses inclusive
+numeric ranges such as `scscan1600..1623`. The source file, selected elements,
+bounds, rules snapshot and system ID are bound to the review digest.
+The link digest covers the full resolved installation map. Recheck against
+the source before updating any digest. Regenerate the visual catalogue with
+`python3 scripts/scs-catalogue/build-browser.py` after reviewed changes.
+
+## Browse and inspect individual source instances
 
 ```sh
 python3 scripts/scs-catalogue/component-library.py list --kind sensor
@@ -43,15 +83,13 @@ references in the catalogue. They remain unavailable for export until a
 review supplies source element references. Generated weapon cards are excluded
 from this component library.
 
-## Stage 2 results
+## Source instance audit
 
-The source index contains 7,546 extractable component selections across the
-316 audited sheets. All extracted successfully after correcting a referenced
-SVG definition collision. The 18 legacy fragments remain pending source
-selection. No component or key icon has been visually approved by this
-automated check. Key icon selections and visual approval remain review work.
-Mechanical linking, original weapon-card recovery and placement integration
-remain subsequent stages.
+The separate instance audit covers 7,546 selections from 316 sheets and 18
+legacy fragments. Its 33 earlier approvals only apply to those exact crops.
+For new work use the shared selections, which include corrected outlines,
+tips and key icons. A pending instance does not require a duplicate review
+when the shared source is suitable.
 
 ## Visual review and vector enforcement
 
@@ -80,7 +118,7 @@ that a crop is complete.
 One source comparison has been reviewed for the Battlewagon forward
 structure. The [component](../assets/scs-catalogue/templates/examples/approved-forward-structure-component.svg)
 contains the original 12 by 4 grid and the [key icon](../assets/scs-catalogue/templates/examples/approved-forward-structure-icon.svg)
-uses a 2 by 2 selection of original cells. Other selections remain pending.
+uses a 2 by 2 selection of original cells. The shared structure reference uses these same selections.
 
 ## Placing reviewed vectors
 

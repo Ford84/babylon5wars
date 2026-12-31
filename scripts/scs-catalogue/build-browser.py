@@ -19,14 +19,39 @@ def write_critical_browser(catalogue):
     (CAT/"critical-browser.js").write_text("window.SCS_CRITICAL_LINKS="+
         json.dumps(data,ensure_ascii=True,separators=(",",":"))+";\n")
 
+def write_shared_browser(catalogue):
+    """Small supplement also usable with the existing source-region index offline."""
+    shared=compose.component_library().shared
+    rows=[]
+    for e in catalogue.values():
+        if not e.get("sharedPart"):
+            continue
+        key=e["sharedComponentId"]
+        item=shared.systems[key]
+        row={k:e[k] for k in ("id","kind","label","status","source","sharedComponentId")}
+        row.update(image="../../"+e["source"],crop=e["viewBox"],size=[612,792],
+                   tableId=compose.critical_link(e)["tableId"])
+        if e["sharedPart"]=="component":
+            row["icon"]={"image":"../../"+item["icon"]["source"],"crop":item["icon"]["viewBox"]}
+        if e.get("weaponId"):
+            row["weaponId"]=e["weaponId"]
+            if e["sharedPart"]=="component":
+                if item["cardStatus"]=="approved":
+                    row["weaponCardId"]="shared-card-"+e["weaponId"]
+                else:
+                    row["status"]=item["cardStatus"]
+        rows.append(row)
+    (CAT/"shared-browser.js").write_text("window.SCS_SHARED="+
+        json.dumps(rows,ensure_ascii=True,separators=(",",":"))+";\n")
+
+
 def main():
     with gzip.open(CAT/"source-index.json.gz","rt",encoding="utf-8") as f:index=json.load(f)
     curated=json.loads((CAT/"catalogue.json").read_text())["entries"]
-    generated=json.loads((CAT/"record-cards.json").read_text())
     arcs=json.loads((CAT/"arc-catalogue.json").read_text())["entries"]
     rows=[]
     catalogue=compose.catalogue()
-    card_links={}
+    write_shared_browser(catalogue)
     for e in index["entries"]:
         x,y,w,h=e["viewBox"]
         if e["source"].endswith("civilian-freedom-station-2258-live.svg"):x-=144;y-=100
@@ -34,13 +59,10 @@ def main():
              "status":e["status"],"weaponId":e.get("weaponId"),
              "image":"../../"+e["source"],"crop":[x,y,w,h],"size":[612,792],
              "source":e["source"]}
-        if e.get("systemKind")=="weapon":
-            key=(e.get("weaponId"),e["source"])
-            if key not in card_links:
-                card_links[key]=compose.weapon_attachment(e,catalogue)["weaponCardId"]
-            row["weaponCardId"]=card_links[key]
+        if e.get("systemKind")=="weapon" and "shared-card-"+e["weaponId"] in catalogue:
+            row["weaponCardId"]="shared-card-"+e["weaponId"]
         rows.append(row)
-    for e in curated+generated:
+    for e in curated:
         _,_,w,h=e["viewBox"]
         rows.append({"id":e["id"],"kind":e["kind"],"label":e.get("label",e["id"]),
                      "status":e.get("status","curated-source"),"weaponId":e.get("weaponId"),
