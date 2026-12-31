@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="301.075 647.075 37.3 50.3523" width="37.3" height="50.3523"><metadata>{"source": "public/images/confederation-constellation-live.svg", "sourceComponentId": "component-confederation-constellation-v1-2e-st-photon-aft", "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf", "status": "draft-needs-visual-review", "system": "weapon:confederation-photon-torpedo"}</metadata><defs><clipPath id="scs-catalogue-crop" clipPathUnits="userSpaceOnUse"><rect x="301.075" y="647.075" width="37.3" height="50.3523" /></clipPath></defs><g clip-path="url(#scs-catalogue-crop)"><g data-component="photon_aft" id="scscan1486"><g transform="translate(0 1344) scale(1 -1)" id="scscan1487"><path data-source-vector="149" d="M320.334 663.999L318.501 663.999L316.666 660.444L320.334 658.666L316.666 655.109L313.000 648.000L309.334 655.109L305.668 658.666L309.334 660.444L307.499 663.999L305.668 663.999L302.000 669.334L302.000 690.667L305.668 696.000L313.000 696.000L320.334 696.000L324.000 690.667L324.000 669.334L320.334 663.999Z" stroke="#231f20" stroke-width="0.85" fill="white" id="scscan1488" />
+</g><g stroke="#231f20" stroke-width=".72" fill="white" id="scscan1489"><rect data-damage-box-id="photon_aft:1" x="306.25" y="650.5" width="6.75" height="6.75" id="scscan1490" />
+<rect data-damage-box-id="photon_aft:2" x="313.0" y="650.5" width="6.75" height="6.75" id="scscan1491" />
+<rect data-damage-box-id="photon_aft:3" x="306.25" y="657.25" width="6.75" height="6.75" id="scscan1492" />
+<rect data-damage-box-id="photon_aft:4" x="313.0" y="657.25" width="6.75" height="6.75" id="scscan1493" />
+<rect data-damage-box-id="photon_aft:5" x="306.25" y="664.0" width="6.75" height="6.75" id="scscan1494" />
+<rect data-damage-box-id="photon_aft:6" x="313.0" y="664.0" width="6.75" height="6.75" id="scscan1495" />
+<rect data-damage-box-id="photon_aft:7" x="306.25" y="670.75" width="6.75" height="6.75" id="scscan1496" />
+<rect data-damage-box-id="photon_aft:8" x="313.0" y="670.75" width="6.75" height="6.75" id="scscan1497" />
+</g><circle cx="331.0" cy="672" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="scscan1498" />
+<text transform="translate(328.432 674.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="scscan1499">2</text>
+</g></g></svg>

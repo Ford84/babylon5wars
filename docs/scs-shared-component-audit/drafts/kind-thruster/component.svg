@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" viewBox="238.75 324.845 37.75 38.2803" width="37.75" height="38.2803"><metadata>{"source": "public/images/centauri-balcirax-v3-2e-wcr-live.svg", "sourceComponentId": "component-centauri-balcirax-v3-2e-wcr-retro-port", "sourceSha256": "db50e590202d5d63456a667592d65c46799865bdde1507510ed4ae68d29064dd", "status": "draft-needs-visual-review", "system": "kind:thruster"}</metadata><defs><clipPath id="scs-catalogue-crop" clipPathUnits="userSpaceOnUse"><rect x="238.75" y="324.845" width="37.75" height="38.2803" /></clipPath></defs><g clip-path="url(#scs-catalogue-crop)"><g ns1:groupmode="layer" ns1:label="Layer 1" id="scscan18"><path transform="matrix(1,0,0,-1,0,780)" d="M239.625 426.75V453.75L244.125 449.25H271.125L275.625 453.75V426.75L266.625 417.75H248.625L239.625 426.75Z" fill="#ffffff" id="scscan19" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M239.625 426.75V453.75L244.125 449.25H271.125L275.625 453.75V426.75L266.625 417.75H248.625L239.625 426.75Z" id="scscan20" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M275.625 426.75H239.625" fill="#ffffff" id="scscan21" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M275.625 426.75H239.625" id="scscan22" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M241.875 424.5H273.375" fill="#ffffff" id="scscan23" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M241.875 424.5H273.375" id="scscan24" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M244.125 422.25H271.125" fill="#ffffff" id="scscan25" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M244.125 422.25H271.125" id="scscan26" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M246.375 420H268.875" fill="#ffffff" id="scscan27" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M246.375 420H268.875" id="scscan28" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M252 426.75 256.5 420H261L265.5 426.75H252Z" fill="#ffffff" id="scscan29" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M252 426.75 256.5 420H261L265.5 426.75H252Z" id="scscan30" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M250.875 438V444.75H244.125V438H250.875Z" fill="#ffffff" id="scscan31" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M250.875 438V444.75H244.125V438H250.875Z" id="scscan32" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M257.625 438V444.75H250.875V438H257.625Z" fill="#ffffff" id="scscan33" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M257.625 438V444.75H250.875V438H257.625Z" id="scscan34" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M250.875 431.25V438H244.125V431.25H250.875Z" fill="#ffffff" id="scscan35" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M250.875 431.25V438H244.125V431.25H250.875Z" id="scscan36" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M257.625 431.25V438H250.875V431.25H257.625Z" fill="#ffffff" id="scscan37" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M257.625 431.25V438H250.875V431.25H257.625Z" id="scscan38" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M264.375 438V444.75H257.625V438H264.375Z" fill="#ffffff" id="scscan39" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M264.375 438V444.75H257.625V438H264.375Z" id="scscan40" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M264.375 431.25V438H257.625V431.25H264.375Z" fill="#ffffff" id="scscan41" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M264.375 431.25V438H257.625V431.25H264.375Z" id="scscan42" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M271.125 438V444.75H264.375V438H271.125Z" fill="#ffffff" id="scscan43" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M271.125 438V444.75H264.375V438H271.125Z" id="scscan44" />
+<path transform="matrix(1,0,0,-1,0,780)" d="M271.125 431.25V438H264.375V431.25H271.125Z" fill="#ffffff" id="scscan71" />
+<path transform="matrix(1,0,0,-1,0,780)" stroke-width="1.5" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M271.125 431.25V438H264.375V431.25H271.125Z" id="scscan72" />
+</g><g ns1:groupmode="layer" ns1:label="Layer 1" id="scscan79"><text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 792)" font-size="6" font-family="Engravers Gothic BT" font-weight="400" id="scscan392"><tspan y="-434.2501" x="256.749">3</tspan></text>
+</g></g></svg>

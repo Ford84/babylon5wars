@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="159.125 255.575 36.3 34.85" width="36.3" height="34.85"><metadata>{"source": "public/images/confederation-constellation-live.svg", "sourceComponentId": "component-confederation-constellation-v1-2e-st-heavy-interceptor-2", "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf", "status": "draft-needs-visual-review", "system": "weapon:confederation-mk-xii-interceptor"}</metadata><defs><clipPath id="scs-catalogue-crop" clipPathUnits="userSpaceOnUse"><rect x="159.125" y="255.575" width="36.3" height="34.85" /></clipPath></defs><g clip-path="url(#scs-catalogue-crop)"><g data-component="heavy_interceptor_2" id="scscan1420"><g transform="translate(0 546) scale(1 -1)" id="scscan1421"><path data-source-vector="524" d="M194.500 256.500L194.500 278.498L188.501 278.498L188.501 282.165L191.499 285.833L188.501 289.500L179.499 289.500L176.500 285.833L179.499 282.165L179.499 278.498L173.500 278.498L173.500 256.500L194.500 256.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="scscan1422" />
+</g><g stroke="#231f20" stroke-width=".72" fill="white" id="scscan1423"><rect data-damage-box-id="heavy_interceptor_2:1" x="177.25" y="271.25" width="6.75" height="6.75" id="scscan1424" />
+<rect data-damage-box-id="heavy_interceptor_2:2" x="184.0" y="271.25" width="6.75" height="6.75" id="scscan1425" />
+<rect data-damage-box-id="heavy_interceptor_2:3" x="177.25" y="278.0" width="6.75" height="6.75" id="scscan1426" />
+<rect data-damage-box-id="heavy_interceptor_2:4" x="184.0" y="278.0" width="6.75" height="6.75" id="scscan1427" />
+</g><circle cx="166.5" cy="273" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="scscan1428" />
+</g></g></svg>
