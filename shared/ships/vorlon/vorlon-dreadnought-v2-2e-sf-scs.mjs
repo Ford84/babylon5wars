@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "source": {"publication":"Vorlon Dreadnought SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Vorlons/Ships of the Fleet/vorlon dreadnought.pdf","sha256":"41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7"},
   "sections": ["forward","primary","port","starboard","aft"],
   "compactSystems": [
@@ -41,3 +42,4 @@ export default {
     {"id":"jump_aft_centre","typeId":"jump-engine","section":"aft","armour":6,"grid":{"rows":[5,5,5,5,5],"ids":["jump_aft_centre-001","jump_aft_centre-002","jump_aft_centre-003","jump_aft_centre-004","jump_aft_centre-005","jump_aft_centre-006","jump_aft_centre-007","jump_aft_centre-008","jump_aft_centre-009","jump_aft_centre-010","jump_aft_centre-011","jump_aft_centre-012","jump_aft_centre-013","jump_aft_centre-014","jump_aft_centre-015","jump_aft_centre-016","jump_aft_centre-017","jump_aft_centre-018","jump_aft_centre-019","jump_aft_centre-020","jump_aft_centre-021","jump_aft_centre-022","jump_aft_centre-023","jump_aft_centre-024","jump_aft_centre-025"],"origin":[294.75,727.7499]},"properties":{"verified":true,"powerRequired":8}}
   ]
 };
+export default expandCompactHull({scs}).scs;

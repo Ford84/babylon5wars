@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","primary","aft"],
   "compactSystems": [
     {"id":"retro_port","typeId":"thruster","section":"forward","armour":3,"grid":{"rows":[4,4],"rects":[[240.175,341.456,246.629,347.911],[246.629,341.456,253.083,347.911],[253.084,341.456,259.538,347.911],[259.538,341.456,265.992,347.911],[240.175,347.911,246.629,354.365],[246.629,347.911,253.083,354.365],[253.084,347.911,259.538,354.365],[259.538,347.911,265.992,354.365]]},"properties":{"verified":true,"iconValue":2,"thrustSection":"forward"}},
@@ -25,3 +26,4 @@ export default {
     {"id":"w_05","typeId":"weapon:particle-projector","section":"aft","armour":2,"grid":{"rows":[3,3],"rects":[[399.991,549.065,406.445,555.519],[393.537,549.066,399.991,555.52],[406.446,549.066,412.9,555.52],[393.537,555.52,399.991,561.974],[399.991,555.52,406.445,561.974],[406.446,555.52,412.9,561.974]]},"properties":{"verified":true,"mountNumber":5}}
   ]
 };
+export default expandCompactHull({scs}).scs;

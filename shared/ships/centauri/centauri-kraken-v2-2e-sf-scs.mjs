@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","forward_port","forward_starboard","aft_port","aft_starboard","aft","primary"],
   "source": {"publication":"Centauri Kraken Starbase — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri kraken starbase.pdf","sha256":"0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df"},
   "compactSystems": [
@@ -80,3 +81,4 @@ export default {
     {"id":"hangar_3","typeId":"hangar","section":"primary","armour":7,"grid":{"rows":[4,4,4,2],"rects":[[342,383.4999,348.75,390.2499],[348.75,383.4999,355.5,390.2499],[355.5,383.4999,362.25,390.2499],[362.25,383.4999,369,390.2499],[342,390.2499,348.75,396.9999],[348.75,390.2499,355.5,396.9999],[355.5,390.2499,362.25,396.9999],[362.25,390.2499,369,396.9999],[342,396.9999,348.75,403.7499],[348.75,396.9999,355.5,403.7499],[355.5,396.9999,362.25,403.7499],[362.25,396.9999,369,403.7499],[346.5,403.7499,353.25,410.4999],[357.75,403.7499,364.5,410.4999]]},"properties":{"verified":true,"iconValue":6}}
   ]
 };
+export default expandCompactHull({scs}).scs;

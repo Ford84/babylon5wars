@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","aft","primary"],
   "source": {"publication":"Centauri Centurion Attack Cruiser SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri centurion attack cruiser.pdf","sha256":"3aae5b04e5d1ac998306cb200aa033c154a45d8064c4b46ac89f8bbe9d93f783"},
   "compactSystems": [
@@ -31,3 +32,4 @@ export default {
     {"id":"jump_aft_centre","typeId":"jump-engine","section":"aft","armour":6,"grid":{"rows":[5,5,5,5,5],"origin":[292.5,725.5]},"properties":{"verified":true,"powerRequired":3}}
   ]
 };
+export default expandCompactHull({scs}).scs;

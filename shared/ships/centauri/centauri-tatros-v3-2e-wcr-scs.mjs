@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","primary","aft"],
   "source": {"sha256":"dfea2711b9a7d8d4750f117f119662f84253f0ca327c9f480edf1cacf43a6f0a"},
   "compactSystems": [
@@ -21,3 +22,4 @@ export default {
     {"id":"sentinel_5","typeId":"weapon:sentinel-point-defence","section":"forward","armour":1,"grid":{"rows":[2,2],"origin":[385.14261,434.94919]},"properties":{"verified":true,"mountNumber":5}}
   ]
 };
+export default expandCompactHull({scs}).scs;

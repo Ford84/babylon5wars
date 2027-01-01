@@ -24,6 +24,7 @@ test('all migrated modules expand to the pinned original JavaScript records',asy
   Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
  for(const entry of manifest.modules){
   const scs=(await import(pathToFileURL(resolve(entry.path)).href)).default;
+  assert.ok(Array.isArray(scs.systems),entry.path+" must retain the direct import contract");
   const expanded=expandCompactHull({scs}).scs;
   const hash=createHash('sha256').update(JSON.stringify(stable(expanded))).digest('hex');
   assert.equal(hash,entry.sourceJsSha256,entry.path);

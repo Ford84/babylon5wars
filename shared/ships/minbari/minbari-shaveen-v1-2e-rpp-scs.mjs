@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary"],
   "source": {"sha256":"28ac7ef608c87590b7e05d21d5ab9323611dd0023d9d303a4d0e7343317be757"},
   "combatFlyerTracks": [{"id":"flyer-1","boxes":16,"rows":[4,4,4,4],"damageBoxes":[{"id":"flyer-1:1","rect":[546.75,730,553.5,736.75]},{"id":"flyer-1:2","rect":[553.5,730,560.25,736.75]},{"id":"flyer-1:3","rect":[560.25,730,567,736.75]},{"id":"flyer-1:4","rect":[567,730,573.75,736.75]},{"id":"flyer-1:5","rect":[546.75,736.75,553.5,743.5]},{"id":"flyer-1:6","rect":[553.5,736.75,560.25,743.5]},{"id":"flyer-1:7","rect":[560.25,736.75,567,743.5]},{"id":"flyer-1:8","rect":[567,736.75,573.75,743.5]},{"id":"flyer-1:9","rect":[546.75,743.5,553.5,750.25]},{"id":"flyer-1:10","rect":[553.5,743.5,560.25,750.25]},{"id":"flyer-1:11","rect":[560.25,743.5,567,750.25]},{"id":"flyer-1:12","rect":[567,743.5,573.75,750.25]},{"id":"flyer-1:13","rect":[546.75,750.25,553.5,757]},{"id":"flyer-1:14","rect":[553.5,750.25,560.25,757]},{"id":"flyer-1:15","rect":[560.25,750.25,567,757]},{"id":"flyer-1:16","rect":[567,750.25,573.75,757]}]}],
@@ -25,3 +26,4 @@ export default {
     {"id":"fu_6","typeId":"weapon:fusion-cannon","section":"aft","armour":3,"grid":{"rows":[3,3,1,1],"origin":[423,649]},"properties":{"verified":true,"mountNumber":6,"displayName":"Fusion Cannon · Mount 6"}}
   ]
 };
+export default expandCompactHull({scs}).scs;

@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","primary","aft"],
   "cargoFlyerTracks": [{"id":"cargo_shuttle_1","boxes":8,"damageBoxes":[{"id":"cargo_shuttle_1:1","rect":[404,213.25,410.75,220]},{"id":"cargo_shuttle_1:2","rect":[410.75,213.25,417.5,220]},{"id":"cargo_shuttle_1:3","rect":[417.5,213.25,424.25,220]},{"id":"cargo_shuttle_1:4","rect":[424.25,213.25,431,220]},{"id":"cargo_shuttle_1:5","rect":[431,213.25,437.75,220]},{"id":"cargo_shuttle_1:6","rect":[437.75,213.25,444.5,220]},{"id":"cargo_shuttle_1:7","rect":[444.5,213.25,451.25,220]},{"id":"cargo_shuttle_1:8","rect":[451.25,213.25,458,220]}]}],
   "compactSystems": [
@@ -20,3 +21,4 @@ export default {
     {"id":"cargo_a","typeId":"cargo","section":"aft","armour":0,"grid":{"rows":[10,10,10,10,10,10,10,10,10,10,10,10,10,10,10],"origin":[275.457,467.2461]},"properties":{"verified":true,"iconValue":5,"transferRate":5}}
   ]
 };
+export default expandCompactHull({scs}).scs;

@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["primary"],
   "source": {"publication":"Centauri Maximus Defense Frigate SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri maximus defense frigate.pdf","sha256":"d9a3166864a71a280c8d0f21e1c3996869f440da960bd05e1ce21e343c59169a"},
   "compactSystems": [
@@ -24,3 +25,4 @@ export default {
     {"id":"aft_starboard_thrust","typeId":"thruster","section":"aft","armour":3,"grid":{"rows":[2,5,5],"rects":[[360.25,642.25,367,649],[367,642.25,373.75,649],[350,649,356.75,655.75],[356.75,649,363.5,655.75],[363.5,649,370.25,655.75],[370.25,649,377,655.75],[377,649,383.75,655.75],[350,655.75,356.75,662.5],[356.75,655.75,363.5,662.5],[363.5,655.75,370.25,662.5],[370.25,655.75,377,662.5],[377,655.75,383.75,662.5]]},"properties":{"verified":true,"iconValue":5}}
   ]
 };
+export default expandCompactHull({scs}).scs;

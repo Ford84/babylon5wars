@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["primary"],
   "compactSystems": [
     {"id":"heavy_slicer","typeId":"weapon:heavy-molecular-slicer-beam","section":"primary","armour":5,"grid":{"rows":[3,3,3,3,3,3],"rects":[[294.75,289.5,301.5,296.25],[301.5,289.5,308.25,296.25],[308.25,289.5,315,296.25],[294.75,296.25,301.5,303],[301.5,296.25,308.25,303],[308.25,296.25,315,303],[294.75,303,301.5,309.75],[301.5,303,308.25,309.75],[308.25,303,315,309.75],[294.75,309.75,301.5,316.5],[301.5,309.75,308.25,316.5],[308.25,309.75,315,316.5],[294.75,316.5,301.5,323.25],[301.5,316.5,308.25,323.25],[308.25,316.5,315,323.25],[294.75,323.453,301.5,330.203],[301.5,323.453,308.25,330.203],[308.25,323.453,315,330.203]]},"properties":{"verified":true,"powerRequired":16,"arc":{"start":300,"end":60,"coverageDegrees":120,"verified":true,"source":"Original p1 shaded seven-hex sector, quantised to 30 degree lanes","additionalSectors":[{"start":150,"end":210,"coverageDegrees":60,"verified":true,"source":"Original p1 shaded seven-hex sector, quantised to 30 degree lanes"}]}}},
@@ -32,3 +33,4 @@ export default {
     {"id":"bio_thruster_9","typeId":"thruster","section":"primary","armour":6,"grid":{"rows":[4,4],"origin":[425.249,728.751]},"properties":{"verified":true,"iconValue":3}}
   ]
 };
+export default expandCompactHull({scs}).scs;

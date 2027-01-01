@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["primary"],
   "source": {"sha256":"ee4266794540d2e5c970908c171386f6cb3b48e60f19f231f8b360e81586d6c9"},
   "compactSystems": [
@@ -15,3 +16,4 @@ export default {
     {"id":"jump_aft_centre","typeId":"jump-engine","section":"primary","armour":4,"grid":{"rows":[4,4],"origin":[211.563,405.2832]},"properties":{"verified":true,"powerRequired":4}}
   ]
 };
+export default expandCompactHull({scs}).scs;

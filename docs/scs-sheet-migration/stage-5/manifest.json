@@ -7,7 +7,7 @@
       "hullId": "belt-alliance-heavy-gunboat-v2-2e-sf2",
       "sourceGitBlob": "38505002d8dbdd1832d2a497ff527165025e1d73",
       "sourceRecordSha256": "a741d1513199cf6f63588d814ab5654691355b04201690cf56fd5447f016ccb3",
-      "outputSha256": "c355c5bc95ae19357868c43c39dfcf45d9f97cbc81c9040d4c7c46d1d2cd6524",
+      "outputSha256": "4b9edf0706cfe6e1e9ab9afba7b87b90d299d5254ad13f5ac4cdd6f695d036a5",
       "counts": {
         "systems": 24,
         "damageCells": 275,
@@ -22,7 +22,7 @@
       "hullId": "centauri-accelerator-primus-v1-2e-s5-2206",
       "sourceGitBlob": "73ad0d755f812d7051ac8d28c9177c208932b9ad",
       "sourceRecordSha256": "6d899b7616f3cc2659e2f3bc40baf015bf87c8f794d5151c2587ed282c7748c2",
-      "outputSha256": "e7f84232e4651f28765aff345fc334ca34bc72fbc3def7fb9fb92cb21f7ad641",
+      "outputSha256": "aa42f51b35a257893fe265dc0f85eeb229c446f672bb8dc14efa12cb17a6b226",
       "counts": {
         "systems": 31,
         "damageCells": 521,
@@ -37,7 +37,7 @@
       "hullId": "centauri-accelerator-primus-v1-2e-s5",
       "sourceGitBlob": "73ad0d755f812d7051ac8d28c9177c208932b9ad",
       "sourceRecordSha256": "6d899b7616f3cc2659e2f3bc40baf015bf87c8f794d5151c2587ed282c7748c2",
-      "outputSha256": "e7f84232e4651f28765aff345fc334ca34bc72fbc3def7fb9fb92cb21f7ad641",
+      "outputSha256": "aa42f51b35a257893fe265dc0f85eeb229c446f672bb8dc14efa12cb17a6b226",
       "counts": {
         "systems": 31,
         "damageCells": 521,
@@ -52,7 +52,7 @@
       "hullId": "centauri-altarian-magnus-v2-2e-sf",
       "sourceGitBlob": "349e6b119a3ada4a0b66cee7a1ca4862d0c38f96",
       "sourceRecordSha256": "e23fa7849fc66d2e2772a4a4e0a626e8e9ee002d714d3cdcdcfd7bc6fc4fab01",
-      "outputSha256": "4f0296d16473261683ba0ec7424af649d60e525e6ee39e577db8154ff32b0f25",
+      "outputSha256": "424882b2fab5ba423970e697f133962a8a8149d31af560bc4ecad715af1d3ae3",
       "counts": {
         "systems": 23,
         "damageCells": 369,
@@ -67,7 +67,7 @@
       "hullId": "centauri-altarian-v2-2e-sf",
       "sourceGitBlob": "78fc300c67cccce06d6d1f5b41f0014d3023dccd",
       "sourceRecordSha256": "ce6f96ea4fa5d8f8cff17c51d35a0c53e0b96bb6cac7a45c2eb66ee76056ae21",
-      "outputSha256": "7e409f8931ea2a1cb6215a7f1493dfde9c261459f5ba0dfc4253ab53a278a6ad",
+      "outputSha256": "c8462367eea189aebd2479c9323026f60d4be83d73eec975ae777f34ad0a2b31",
       "counts": {
         "systems": 23,
         "damageCells": 362,
@@ -82,7 +82,7 @@
       "hullId": "centauri-altaron-v2-2e-v4",
       "sourceGitBlob": "02b4756d216e11af29f3c663fe2a4cada4cdaa16",
       "sourceRecordSha256": "45cad4220b38345659d1487cd00f0f898d14bda83bc382e8b956d6596c36d041",
-      "outputSha256": "32f364a6ef4bbdb8f919caa218347c1465d532e500b95b976c719803cde202dc",
+      "outputSha256": "41ac5602fcfc4b716b2bd614d53b302867a2e091dc0cabf20fa5deb402f8b0a4",
       "counts": {
         "systems": 23,
         "damageCells": 359,
@@ -97,7 +97,7 @@
       "hullId": "centauri-amar-v2-2e-sf",
       "sourceGitBlob": "c3d41b5b6d3235ddff2c598bf0e9d18fd757daa7",
       "sourceRecordSha256": "d7109df5034fda529eacb24f88aab99d3ef24384c2f16777a6a2ecf5a5984909",
-      "outputSha256": "2a690879a959c791ab400b034874bb9bde7206f1b52fb6f652847b0fa26a624a",
+      "outputSha256": "08a322fac77fa71f98b74e71aa9617f8fd773f539ef24cb063538191d1d2a5f4",
       "counts": {
         "systems": 21,
         "damageCells": 291,
@@ -112,7 +112,7 @@
       "hullId": "centauri-armus-v2-2e-s8",
       "sourceGitBlob": "4e51e8c3d32a0fa418a982b8c75be4e3fa43ebdc",
       "sourceRecordSha256": "c1d366dca58f33fae54100826252b30bf6915bd8ae082b57540d4ab3c7061fbf",
-      "outputSha256": "dc64c51c2ac4becd0724b37a7a9248e58702f1f6e46024e64dc38a76e228c8c9",
+      "outputSha256": "3a812459703f1e1f4e81383695fd27ec71759cf202bb98c1713be176b68cb476",
       "counts": {
         "systems": 29,
         "damageCells": 410,
@@ -127,7 +127,7 @@
       "hullId": "centauri-astur-v2-2e-wcr-1985",
       "sourceGitBlob": "7177d64d508aab37ab27505e8129f0e168e6e24d",
       "sourceRecordSha256": "54cd9ffb94f5283bc9a75ea727233675fe7227ec7c6171e27da05b117873bd13",
-      "outputSha256": "70642b8d22d53b25f0195db26cbc959aab799ce04d267a2d1eab4a6193611f3d",
+      "outputSha256": "4758c069afc845d81d61ca78974bc666b4e24c3ba08d92d08e494df55a1587ee",
       "counts": {
         "systems": 29,
         "damageCells": 473,
@@ -142,7 +142,7 @@
       "hullId": "centauri-astur-v2-2e-wcr-2005",
       "sourceGitBlob": "4d7bc09f0902187628be658c4cfbdfab0c8e0cbe",
       "sourceRecordSha256": "c2f30481e3fd65fbbe85e7374024d06a6790abc0bf2e17f66193d642f22cfd1f",
-      "outputSha256": "3ee2f7584efd18cd608fd0cfebfd17e471c4c0a52b9edff2785c1f44be0b414a",
+      "outputSha256": "dd465d4e11fe2592ecd75af43a1ed03792838f64243d036842a29c0cd3ad7eef",
       "counts": {
         "systems": 29,
         "damageCells": 465,
@@ -157,7 +157,7 @@
       "hullId": "centauri-astur-v2-2e-wcr",
       "sourceGitBlob": "b2cefeee7ce66da44bf970ec2da88522767d4c48",
       "sourceRecordSha256": "8947bd6e6045af4e1604c05e8a60024fa359b9a9a5585b323c1670630cf1b31e",
-      "outputSha256": "d34f29a3d5923fb86a63bc4d30b52ab19e287f8a57f6ffcdf9d3feabce183053",
+      "outputSha256": "e451999d6776f9e97ad5c9933a8bf045a1d288391272baf86cdfe5ec9eb949e5",
       "counts": {
         "systems": 27,
         "damageCells": 477,
@@ -172,7 +172,7 @@
       "hullId": "centauri-asturias-v1-2e-v6-2005",
       "sourceGitBlob": "0fa7d71179160a2467b1688cec6a849d5a036177",
       "sourceRecordSha256": "9d40a4e29b038c8c6bfd2823aae1bcd91a36deaa967cded9e9ca31a52a45520f",
-      "outputSha256": "9ea10d39a514b088cfc2f5193d8c6d397a2d08063e4a9feefc036aba3588ffb2",
+      "outputSha256": "584082afc5e7ff4c541891a5443c033feb5a89bb4866047014b6a03408bd345f",
       "counts": {
         "systems": 27,
         "damageCells": 450,
@@ -187,7 +187,7 @@
       "hullId": "centauri-asturias-v1-2e-v6-2012",
       "sourceGitBlob": "57beeed0377421206208acaa4636cafd020fb540",
       "sourceRecordSha256": "c0b1b28066d802f869ea446c53e43d76a3234d0d2c0abcec9756ca6d1d996a4f",
-      "outputSha256": "46b695145116c120773cd6482380e9e4ea0d7dbe747bab42ef0e15903e5c52eb",
+      "outputSha256": "8fc173d92a954491e8fdd67209e29356cb371ab8314332165a36f2c3e932c0b9",
       "counts": {
         "systems": 29,
         "damageCells": 438,
@@ -202,7 +202,7 @@
       "hullId": "centauri-asturias-v1-2e-v6",
       "sourceGitBlob": "a42b709b32853b01f46487f5779d1193e0a5b335",
       "sourceRecordSha256": "6fd48c0234769d66fcefd97732bfa5a03f4def5bb4b70b94a443b6f7215137e1",
-      "outputSha256": "f53207733789ff8d8b3747bc9f9daaf0fbd3e0c4586bc098f437c17b3d47280e",
+      "outputSha256": "6185d5d864efe83af72490ea7e201aa0331bbfd6322c1f88e33237248e119b0e",
       "counts": {
         "systems": 27,
         "damageCells": 462,
@@ -217,7 +217,7 @@
       "hullId": "centauri-aurillia-v1-2e-v6-1985",
       "sourceGitBlob": "8e0f73b91e22daeea07c755e375f75552b953414",
       "sourceRecordSha256": "bf89f2182b9ef680e2f8c0d25ab173d62d85984f344a37182c74910bc6943dd1",
-      "outputSha256": "053634cefccfe68270834b1c3af3569cc46ebe59878cedd48bff220a433d81f1",
+      "outputSha256": "52ac81975e08784238ac29801668634fcc5565ce10a1040c08df535900715f50",
       "counts": {
         "systems": 26,
         "damageCells": 449,
@@ -232,7 +232,7 @@
       "hullId": "centauri-aurillia-v1-2e-v6-2010",
       "sourceGitBlob": "d78445a818f5c6c97bd8665bc42f27c6ed863ff4",
       "sourceRecordSha256": "bd2567a5c1aca5f64a3e9e7d13fce9235d66b277f697be385c38e87e5cdf99c9",
-      "outputSha256": "384a8306e993260b561ddc827a3438c9737db340293a4656b927b898ebf6a6b4",
+      "outputSha256": "c52b23b89cf5d0c16d6b09ceecb54d45cee3a26d18a37278625856620ca62d10",
       "counts": {
         "systems": 28,
         "damageCells": 441,
@@ -247,7 +247,7 @@
       "hullId": "centauri-aurillia-v1-2e-v6",
       "sourceGitBlob": "037e94546ae7f644f0ad826f5a551274fb08625a",
       "sourceRecordSha256": "89d138093a990f81a79786da99e9bcb8ee6fd57cd0b959164ac346d5a37f2e09",
-      "outputSha256": "49fdfdbe50f2e1d367b98e532dbcbbf69c58cbc5a4aaf31c35c3c9da99618ed4",
+      "outputSha256": "484c74eb0c4d72d18c02be0c5059625172fa8d6608b11eb1d91014b11fb97a5a",
       "counts": {
         "systems": 26,
         "damageCells": 457,
@@ -262,7 +262,7 @@
       "hullId": "centauri-balcirax-v3-2e-wcr",
       "sourceGitBlob": "9a570c84aac0813d76528511bd6cab630c4e0a75",
       "sourceRecordSha256": "f59fec3a9685a3525a2944ddf628eadaa83af2a86a11c9feaa4fcbbaad636066",
-      "outputSha256": "db57650553f3b27d2764aae0e51740e99d1f1151c970840cfe6f705d4efe182b",
+      "outputSha256": "a091b455d3d3b3d878400b74516dfe55711f79098b62e28e32ecff6a16473190",
       "counts": {
         "systems": 23,
         "damageCells": 313,
@@ -277,7 +277,7 @@
       "hullId": "centauri-balciron-v3-2e-wcr-1985",
       "sourceGitBlob": "364ff437f6a42a1f6f860be30389bc9aee97c5a6",
       "sourceRecordSha256": "38462f250763c65b585595e75827e81c040801acbed247427dad8a9b73514c92",
-      "outputSha256": "c51ac7a6dc76ebd7400c1dc73215a5013e8d3392456e94b91c6df9f59e16b771",
+      "outputSha256": "d7cf188e5763f3cd857ab57eb41480a1630da997ee052cf0aa33ce39acc54a51",
       "counts": {
         "systems": 24,
         "damageCells": 315,
@@ -292,7 +292,7 @@
       "hullId": "centauri-balciron-v3-2e-wcr-2005",
       "sourceGitBlob": "b892a2d5f810e16ee68895d97d725a86e7dfefdf",
       "sourceRecordSha256": "1a01b80a976a70b5ddbb9824688d4311f0b18a5a9444c0da300d35806463c944",
-      "outputSha256": "346fab18d0f4545d75e394ddde28d9cd1a25ffe42666816d2fd2cc91404a846c",
+      "outputSha256": "3e157d4c70112be464dd1b32a66a4e1c35fac99a9df2734a7fef666dc8da19a7",
       "counts": {
         "systems": 24,
         "damageCells": 307,
@@ -307,7 +307,7 @@
       "hullId": "centauri-balciron-v3-2e-wcr",
       "sourceGitBlob": "eb66a55270432161354beb5e6829fe90a32d516b",
       "sourceRecordSha256": "f37b25e01c68a11b2ea05a99f7eaf975335f0ec822f34769aff64b80d2895ba8",
-      "outputSha256": "e9437a0ee450152e97c907436a8fc556879cadf8fef72ba51bc10c8dedd9cfa9",
+      "outputSha256": "61227b10fd810cd46d8c6aa43c3a66ebeb1be7be931f3221b9411a4e5db2cc32",
       "counts": {
         "systems": 23,
         "damageCells": 321,
@@ -322,7 +322,7 @@
       "hullId": "centauri-balsavor-v1-2e-v6-2005",
       "sourceGitBlob": "27643e3627a7c663df349907c39e4ccfe591afab",
       "sourceRecordSha256": "1c82269b99f63a42f22a629f89bd52d0ed3ceb14a78f0bde51722b62d315abcb",
-      "outputSha256": "e707c1bf0afb98fc13f08bb74379033e8eeea17181e07450f34849c96361feb0",
+      "outputSha256": "388dcaa4dfb58677801f28124f5c569f5117b668725ed7ee8fbfc6a2ab6cf46e",
       "counts": {
         "systems": 21,
         "damageCells": 304,
@@ -337,7 +337,7 @@
       "hullId": "centauri-balsavor-v1-2e-v6",
       "sourceGitBlob": "f0965bf531772168795c9f1c1f06d4af40a3fd54",
       "sourceRecordSha256": "815d79294075770756615c53074ee927159d6669a015763f503444503e0b36d7",
-      "outputSha256": "7e1f3818c3e1c1250204bc8ef00ddce65008f13e2d4cc993e16fef25146e1006",
+      "outputSha256": "1909b281f2066d1ddc6c9f3e1ae8bc2fc232330eee0bf7c0b55ae240c20eb6ae",
       "counts": {
         "systems": 21,
         "damageCells": 304,
@@ -352,7 +352,7 @@
       "hullId": "centauri-balvarin-v2-2e-sf",
       "sourceGitBlob": "e8fca3d6281d547e552c8fc3cd1f5c4fb7b443c0",
       "sourceRecordSha256": "9ec8ef32f50a30d73cacfc8aaa38511e5d54b2354142274f5446345af77ef5b3",
-      "outputSha256": "7936477471a82dbbf869c23454ff71d0142936096d076f2269660b78e861d07b",
+      "outputSha256": "dfad7c99bc171bb005b045e417c6af5aaf4770e4695a9b4da0e4937456042604",
       "counts": {
         "systems": 27,
         "damageCells": 488,
@@ -367,7 +367,7 @@
       "hullId": "centauri-balvarix-v2-2e-sf",
       "sourceGitBlob": "c2a151e245668c5f55b2141dd09f6c7321125d77",
       "sourceRecordSha256": "3df6b198c924dee2c3154ddf1ccd330ae78cd4476ce5e1ccc7162fca253b7cb2",
-      "outputSha256": "21cd7238bc81cef5937feb6d37b92b3328a8728219389592a92441740fd5abd6",
+      "outputSha256": "a430d49ecdd0ee267586235a6da405a1aa1136dd0200ee20b9491c4223a91387",
       "counts": {
         "systems": 27,
         "damageCells": 499,
@@ -382,7 +382,7 @@
       "hullId": "centauri-capit-v2-2e-s8",
       "sourceGitBlob": "18e3163d69bd8c541cee66ad548b2339a8c29193",
       "sourceRecordSha256": "a56bf95e0f7bb30ac9bb9b88a7c8733eb8d6902b39ddd1fe4e91a5e1a92d76cd",
-      "outputSha256": "eb6a7d38679d719925b1043e7b427009a46c8854c3453004dbe4870468f80b64",
+      "outputSha256": "0a233249eb94fcacb23e747e697f74c8e98f20c6478037b695120329a10e2807",
       "counts": {
         "systems": 28,
         "damageCells": 380,
@@ -397,7 +397,7 @@
       "hullId": "centauri-celerian-v4-2e-wcr-1975",
       "sourceGitBlob": "8b3a538fbf72ab0205ece4b215be5ca7b3bc07f2",
       "sourceRecordSha256": "221a7784f6a69a4a390c92aed568f1cdb7fff5f052e39431e980709c1ff04bc8",
-      "outputSha256": "11f224d68e8322e02fe10294ca8cd494a086253b2d7d7108743a5a5323e94afd",
+      "outputSha256": "d528f29342ef2ca10422d07ae1ab41a53ffa43a461075a2d8d62e1257ee74c04",
       "counts": {
         "systems": 29,
         "damageCells": 415,
@@ -412,7 +412,7 @@
       "hullId": "centauri-celerian-v4-2e-wcr-2007",
       "sourceGitBlob": "de5d5bae418883ddf8ac580821f9347325432300",
       "sourceRecordSha256": "0f16ce594c1eaf8a6eaf9c7f1f4bc536fff71c753ee34575346e8e55143071b7",
-      "outputSha256": "1b18e9dddd3b2b136c6353a188ff871d3fc2c49842c8e8cb72ceb4e7dfd4b0b2",
+      "outputSha256": "1fb079eb06db592b01403df0973f220e48bc8b58bd8f32d72716934a3adf3cc7",
       "counts": {
         "systems": 29,
         "damageCells": 410,
@@ -427,7 +427,7 @@
       "hullId": "centauri-celerian-v4-2e-wcr",
       "sourceGitBlob": "7c0d73687c1d162d53a4e79a967ef9acf2afd86e",
       "sourceRecordSha256": "a8ab0ccc45a98e4b4d7e1006ffa1bebc0ac462e305e4944d5a94896c0dfa8f86",
-      "outputSha256": "7304317e6e8044f35a14d2d3440025918c99e8744fe57cefceba2013f09983e0",
+      "outputSha256": "976f64366bcfc58d2d2445c19d0c4f17db4e46b60266afb07da34be39e88790f",
       "counts": {
         "systems": 27,
         "damageCells": 419,
@@ -442,7 +442,7 @@
       "hullId": "centauri-centaurum-upgraded-v1-2e-s5",
       "sourceGitBlob": "9bb0d8ce311565a5f35b1ebfc3de6b842b2356fd",
       "sourceRecordSha256": "5b2b7e4d99ef95cd35e823cd3ed67fcacc216748f0e86ad201d699c0bdb10b3b",
-      "outputSha256": "d1d9f0e2963ef2dc63d15f7cd214ef599b6f48004b8423de77c83afefebfc4fa",
+      "outputSha256": "b4e17d4d0d047f51e133853f96364c27c3fee07edbe9db199f9a88bd25dfea6d",
       "counts": {
         "systems": 36,
         "damageCells": 644,
@@ -457,7 +457,7 @@
       "hullId": "centauri-centaurum-v2-2e-wcr-2005",
       "sourceGitBlob": "e9d8cb97f5fa2fcea49c55aeefa672131976b58a",
       "sourceRecordSha256": "294b1c461be0e5858bd42ef3f4097e1ad984f314fa7d683465d1d623f8043c26",
-      "outputSha256": "87ea00ff574262ea684c53a54b8301f5dd3a6122ec3192fac2943a1ba63aeb6d",
+      "outputSha256": "c6a51e93fc410fa0bd48970ac563be4e64ba048240a45753c36dafc8e0540b17",
       "counts": {
         "systems": 39,
         "damageCells": 622,
@@ -472,7 +472,7 @@
       "hullId": "centauri-centaurum-v2-2e-wcr",
       "sourceGitBlob": "9e4b9be62a6b00af72f09e274a2eebbed9bca04c",
       "sourceRecordSha256": "36decf6aad2b28ed8520d2bb33fcd172739beeaafdcd5381b9d6c205242824f1",
-      "outputSha256": "94eb6b327de31c9a38b9496ba270906eb0deabc16999b7f195e63c6059b0a405",
+      "outputSha256": "b71e445b15c36d893ebc6c240786342b29491ebd9cb93e8f58ce5a374a11f9cd",
       "counts": {
         "systems": 39,
         "damageCells": 648,
@@ -487,7 +487,7 @@
       "hullId": "centauri-centurion-v2-2e-sf",
       "sourceGitBlob": "246ad7162dd294d3f31cd6d3ab33d9a1483e159d",
       "sourceRecordSha256": "215848f79f8a93e5d15ca33497c16db9a30a53fea085b63d96535a0a633370bd",
-      "outputSha256": "543b5f2d4213985695a335ef622dd919552e41b43075ae0d85398964ca2f60bc",
+      "outputSha256": "294abf361fa8c8e2791977077fdbf10466f917c11c1158218e7d62b14c6a7706",
       "counts": {
         "systems": 26,
         "damageCells": 485,
@@ -502,7 +502,7 @@
       "hullId": "centauri-civilian-freighter-v1-2e-rp2",
       "sourceGitBlob": "62baac525ab67ef6e4c97af06ebce0a15a18135b",
       "sourceRecordSha256": "a0c270cd2a768aa8a792bfb8795b6ee09e6caba9fa490da54dcc43b658093b51",
-      "outputSha256": "c67a33a92c3f14b644c9636b98c3345d5eb05dd36869eb959e21ad1bc8e3ded8",
+      "outputSha256": "d498e30a958e001810ed6dd4e8296bfaec4ecb14cb0c59aa5e4e9cc304703b0e",
       "counts": {
         "systems": 17,
         "damageCells": 249,
@@ -517,7 +517,7 @@
       "hullId": "centauri-covran-v2-2e-sf",
       "sourceGitBlob": "6b5370859937940e741b3a5e960c7060af4e89ed",
       "sourceRecordSha256": "b6a097c60f44108563be0bca0971c20ea14fc2655733ae5e68b6d7d7babf8654",
-      "outputSha256": "be12df9d10a3c0fac63aa17a5efbcd808dc7003a2065ca9a83ecf6af60ba4f4c",
+      "outputSha256": "2a84e4449a0e4a1a77d5eb1c55891122a6c9baf62eef7b013733777c583b9a3d",
       "counts": {
         "systems": 24,
         "damageCells": 399,
@@ -532,7 +532,7 @@
       "hullId": "centauri-dargan-v2-2e-sf",
       "sourceGitBlob": "53f5cdfe1c91c2af1a8317fc4c59f1e3f48bc090",
       "sourceRecordSha256": "37d18943ca5a98d6ee0d9f5530277bd8f2b1651311431decae4917fdb3993d9e",
-      "outputSha256": "858e086f7d40784867a4a2997cf05514c9a4a145af798ad7de140e91f7e527cc",
+      "outputSha256": "48ae180e918ca637d8c0695381a7c4f0198ee95413bc7b07c635e2d4f7689ad9",
       "counts": {
         "systems": 28,
         "damageCells": 479,
@@ -547,7 +547,7 @@
       "hullId": "centauri-darkner-v2-2e-sf",
       "sourceGitBlob": "d8e4e0d94494b6e08bc6fcd781d7b25b9ac4af98",
       "sourceRecordSha256": "57e194850c704a201e04fabf9231dc2a834996175ad267d31161e3dd56709635",
-      "outputSha256": "f62930cf559918ca92ee58ff3e2dfc0f35f8e3e5523da0a7b70d107882ea0a14",
+      "outputSha256": "e73b6883986c1f4745621e1cc89382c6e56f03dabd38b666a3a64007bb77c04c",
       "counts": {
         "systems": 19,
         "damageCells": 285,
@@ -562,7 +562,7 @@
       "hullId": "centauri-darmoti-v2-2e-sf",
       "sourceGitBlob": "51d36b2f60a6e37b46ecfd2ee3a4fc3e7e3b5784",
       "sourceRecordSha256": "aed589e5990f63d1f97f38a63c3a52fdd0a204ca7327e7a946f9bb5fc9292d2c",
-      "outputSha256": "72310c9ee19f5d53084c55cfca487cb4d780258ff671c279bc04aa6d973f745b",
+      "outputSha256": "119456cc742293bb34d2bb8e5693714b9a3c31dad96a76e23ad89ff9dc794de7",
       "counts": {
         "systems": 19,
         "damageCells": 313,
@@ -577,7 +577,7 @@
       "hullId": "centauri-daverous-v2-2e-wcr",
       "sourceGitBlob": "14ae588b901c83516d15ea63ae59a43613bb9036",
       "sourceRecordSha256": "4369620686830865dfbaccc2e46e213ee660d2182ac80b9f101d9b3fd16226e2",
-      "outputSha256": "c600e811e7627ebaab9d40c535738cc0c7b0ce314a2c082cbe4616e23c6a35a1",
+      "outputSha256": "a6450963b76010c3b42b38b3caec9f25c1999efefe26b8298dcbc6220b218f79",
       "counts": {
         "systems": 32,
         "damageCells": 476,
@@ -592,7 +592,7 @@
       "hullId": "centauri-decurion-v2-2e-sf",
       "sourceGitBlob": "21c519ec25896434f79de3ecee164342635463ab",
       "sourceRecordSha256": "778722b4eae5eb42365415dc7f01edac59caa17e111f3adb5edb3a6a450641cd",
-      "outputSha256": "fb25f82abfd0d3bffc4c9239b142fe65523eee0ed8bb5940071ac224b4207f6b",
+      "outputSha256": "4b3a8ebc22ce44fd91ed1c9e7439629a6b2bd0d7511db0ad41c725f6932aa891",
       "counts": {
         "systems": 26,
         "damageCells": 493,
@@ -607,7 +607,7 @@
       "hullId": "centauri-elutarian-v2-2e-sf",
       "sourceGitBlob": "0f81a0d7019ec467de1afcaf9d739f86c8d86a7e",
       "sourceRecordSha256": "c0f3b7cbf296b418d21fb1345643c3f2e5dd61788eb10473a3c0caa6090a1a2d",
-      "outputSha256": "edc88b4729469f86831e2f1c15bd387118e467261ad5b80fc18b55a10c1687ab",
+      "outputSha256": "ecb2021f343144e480e2dc5d43c99af0b25b23ca4652abb897ba290d1d4ae1af",
       "counts": {
         "systems": 23,
         "damageCells": 358,
@@ -622,7 +622,7 @@
       "hullId": "centauri-emperors-transport-v2-2e-sf",
       "sourceGitBlob": "a939548a601b8c1976884fb5a1e48e52d1d4ab5e",
       "sourceRecordSha256": "d927124861fb788757baa93c9bdc2ec3c2a6d75bffa0d89ce82e7f4549e42607",
-      "outputSha256": "8cd41ec6c00dd56c2f56623576bb4c26df50a42fd77477dc1ed1097589e9e2c8",
+      "outputSha256": "19d51def8f2edba509e02c2a48a7fd9c50f9fb9423b4d8f78dddce3d5fb3ceb5",
       "counts": {
         "systems": 28,
         "damageCells": 499,
@@ -637,7 +637,7 @@
       "hullId": "centauri-equata-v1-2e-v6-2008",
       "sourceGitBlob": "0ccb2d3daea825692ae21f03dfbdb76890c91154",
       "sourceRecordSha256": "c531ed0e5a349547295db89ab04743365b6109b2273d5eb73621e0f7fa527da7",
-      "outputSha256": "51fa98c29c9a2261c8c42380fd49d5995cf7e85ada6facd086f55e0c7c3087b9",
+      "outputSha256": "1e10042b365278c09ce797b3572f6be0fa6f3cbdc7907f038285d2532d3bc6dc",
       "counts": {
         "systems": 22,
         "damageCells": 312,
@@ -652,7 +652,7 @@
       "hullId": "centauri-equata-v1-2e-v6",
       "sourceGitBlob": "03d4ad5cf528a60c7a61a8c5fe531ef71a3ea8a5",
       "sourceRecordSha256": "e60310c12a8b2503b295144ae99e977c682e5715cd53a653d1abd5ea241a6477",
-      "outputSha256": "c2a07947c88c742136b19166edf1d0a6bf97c2d24977190b7311d17bb0528d3c",
+      "outputSha256": "86a1d8febb261646250ef821d6fe54eaccec28c9627c0775eb27b58d7b83eb4f",
       "counts": {
         "systems": 22,
         "damageCells": 311,
@@ -667,7 +667,7 @@
       "hullId": "centauri-falassa-v1-2e-v6",
       "sourceGitBlob": "c5ccc80223b5f9ec51430a6c289dc468c4302d7b",
       "sourceRecordSha256": "4a932979de37f71463484edd5dcc96ec96720f6cb2a4a917274f5cee5ab3f41d",
-      "outputSha256": "e031ec3410abc280f964785759693707906b0cd90c3b7b31d442780803e4bbd6",
+      "outputSha256": "4ce54cf1fde11547ad8e3eabaefe5cc48ca542274ab2b5c9879ea1d0844fee30",
       "counts": {
         "systems": 25,
         "damageCells": 305,
@@ -682,7 +682,7 @@
       "hullId": "centauri-falenna-v2-2e-wcr-1975",
       "sourceGitBlob": "e6a77b1fabf03b3fd26ad5ae3f9f65b9c496ce10",
       "sourceRecordSha256": "ec67fc1cefcc26fb40cb2e9e7077d51c447bdc074292061a7ba2fdd065876d2e",
-      "outputSha256": "1a58fe6531352d4661b1471de0e2edcd9c2d423f5396e5478c9acb650e58ad80",
+      "outputSha256": "971d01f43ff57ae58594e719daaaf6c08faec66f6a60cf322bf0bfd4839bd28d",
       "counts": {
         "systems": 24,
         "damageCells": 315,
@@ -697,7 +697,7 @@
       "hullId": "centauri-falenna-v2-2e-wcr",
       "sourceGitBlob": "4edbb92f24da1bbf91c9cdb5a53a78df8a7c6dd2",
       "sourceRecordSha256": "5575735e37ac35becc6ec313fe7a4abfa4de713ce3840be63e277810a282c5f1",
-      "outputSha256": "966ce894cec935b8175f8b80abba18b70ab81b25fdcea935065a7e7cc33edc9e",
+      "outputSha256": "62c9a2a54432595508eb92d9e31f7fbd0d41cfd4180ba394abb339e7480a7602",
       "counts": {
         "systems": 22,
         "damageCells": 319,
@@ -712,7 +712,7 @@
       "hullId": "centauri-garut-v3-2e-s8-2006",
       "sourceGitBlob": "9ae5d4dde19cdac1ab863f53c15e4fd03d512fed",
       "sourceRecordSha256": "f8571b969d71b16589692c778e0b2217300078961298a8db9635e41f52fcba13",
-      "outputSha256": "b05b74ced681b0ae6d030ff09cbc550f332e1f018aef382c4ec8c75f9f53ff8a",
+      "outputSha256": "9d5217c854cd67c622f68b528c54b118c3c1360bc8edf9d3b6149bdb29fed856",
       "counts": {
         "systems": 33,
         "damageCells": 1108,
@@ -727,7 +727,7 @@
       "hullId": "centauri-garut-v3-2e-s8",
       "sourceGitBlob": "e6f4c20a8326a87180cda5ec70295e3cc2855db6",
       "sourceRecordSha256": "be22e7b33c6d477bfd04721799febebb5902abe42bdfe026c4e92dcae7b0f59b",
-      "outputSha256": "1e2db7a2900c90395894bca9362d3525b42d6fffb77fa4f10e0044816ded87c6",
+      "outputSha256": "0440919d0fa9f282b6b7656b01d7199c0d2a5e61d9578c64909612452e245e2a",
       "counts": {
         "systems": 32,
         "damageCells": 1106,
@@ -742,7 +742,7 @@
       "hullId": "centauri-haven-v2-2e-sf",
       "sourceGitBlob": "ebe0b07ae47974c98b8f29849c73b16adf6e24bc",
       "sourceRecordSha256": "4bc8b0ce1a00bb0a232be111f57b5bf33756498ab7e4175a7e97c948a3faa82e",
-      "outputSha256": "1f15c2bb20fb933b84ab071e04299b2e2292d28bbbd452747bde214c9ca419e0",
+      "outputSha256": "917d4582f4fac7d082817112f82b8f673a8cae4563ae67d2d4edffd740a08d9c",
       "counts": {
         "systems": 17,
         "damageCells": 158,
@@ -757,7 +757,7 @@
       "hullId": "centauri-javelin-v1-2e-rp2",
       "sourceGitBlob": "108fe72e9413744f4b0eb0240b0bf7d09b78003b",
       "sourceRecordSha256": "63cf0e31ca4e00db1ecbed6d44c55408bd8778abe72131ed9b7078d2b0415d77",
-      "outputSha256": "35b6ab0718a7810193b7c90fe85132621a63d4495cb561f03db71069f8240a56",
+      "outputSha256": "bcc27c678730a6552906cddc03025cdf098f9c3160108805624c6ca4b9881071",
       "counts": {
         "systems": 17,
         "damageCells": 182,
@@ -772,7 +772,7 @@
       "hullId": "centauri-jenas-v3-2e-wcr",
       "sourceGitBlob": "d010ce51f17a6a6231dcf7bb23b6364fab015f14",
       "sourceRecordSha256": "f4951a4163f2905f79f2516bdf4ce35c3bc229e6aa1f998f0c53a6284a907371",
-      "outputSha256": "118ffc036059d819fd2cb0e925b36e1c348f27581fb26fb299493240f7f8f504",
+      "outputSha256": "60112984af4e0a0b01c5479a19bb3334b1e343f311f13d079d5eb3e1f75c61cc",
       "counts": {
         "systems": 15,
         "damageCells": 142,
@@ -787,7 +787,7 @@
       "hullId": "centauri-kasta-v3-2e-wcr-2007",
       "sourceGitBlob": "f66a9f54f36cce04254858df662f7fcb854a30d5",
       "sourceRecordSha256": "9c7a0027bb6de47e3e089a930a2f1c0f06d2569c5c645751a8c052834b082b6b",
-      "outputSha256": "7ae26cbdecdd0410b7c8e06b79a4ad62d82beb65e24b8bd8a4fb50ac5d731dc4",
+      "outputSha256": "cc60865450c511c8649bec5f95069268a965a51af8f45fa4339acc1efb875d04",
       "counts": {
         "systems": 29,
         "damageCells": 404,
@@ -802,7 +802,7 @@
       "hullId": "centauri-kasta-v3-2e-wcr",
       "sourceGitBlob": "38b4d1f4c648bd4bdff35e519d91588b0dda441b",
       "sourceRecordSha256": "d069d1988c3c117e2569ad244a0918b060834085b33ef1fdf819b475ff9c1c83",
-      "outputSha256": "aa61fe4fa2d3a66e2890e864a2fa0cb0e095d2f44bad2bb27aef84e47075dcf9",
+      "outputSha256": "bd7c5aca3ac42ea53908e241ed45c06e7671aff3d53cb20eedeaf75c3331a374",
       "counts": {
         "systems": 27,
         "damageCells": 404,
@@ -817,7 +817,7 @@
       "hullId": "centauri-kendari-upgraded-v2-2e-sf2-2196",
       "sourceGitBlob": "cc631042fcf9b0208c2f71b460e39d81c33b4576",
       "sourceRecordSha256": "bbd29f3c9166503d85be2908cd3dc48bbdaf1e00c1393f7860f114f20f6ab0d3",
-      "outputSha256": "129fbf6da14c2221c2cce0211c46ad38bb59309b56d8cfb7e2653434925557ef",
+      "outputSha256": "3f586765b7c972e2c9a5bcbd326e0b6cc6925722fd628bcadfc390e27562f962",
       "counts": {
         "systems": 23,
         "damageCells": 417,
@@ -832,7 +832,7 @@
       "hullId": "centauri-kendari-upgraded-v2-2e-sf2",
       "sourceGitBlob": "cc631042fcf9b0208c2f71b460e39d81c33b4576",
       "sourceRecordSha256": "bbd29f3c9166503d85be2908cd3dc48bbdaf1e00c1393f7860f114f20f6ab0d3",
-      "outputSha256": "129fbf6da14c2221c2cce0211c46ad38bb59309b56d8cfb7e2653434925557ef",
+      "outputSha256": "3f586765b7c972e2c9a5bcbd326e0b6cc6925722fd628bcadfc390e27562f962",
       "counts": {
         "systems": 23,
         "damageCells": 417,
@@ -847,7 +847,7 @@
       "hullId": "centauri-kraken-v2-2e-sf",
       "sourceGitBlob": "41d64d4f50effd13f53fe01f2e9a78a110eeb867",
       "sourceRecordSha256": "7f69e95679e4ef9e8c714096f6bdb1227a632a0fcd076534cc51b927b0bdc4f8",
-      "outputSha256": "f0764d05fe89ddb4219c770676e6e53ff15eb83bbdc05cbbfeac7d67cd1a5d14",
+      "outputSha256": "0aa540df4ce7f15b0cd00757869c4f895283c3969205071f054a6e7e120c96a8",
       "counts": {
         "systems": 75,
         "damageCells": 1302,
@@ -862,7 +862,7 @@
       "hullId": "centauri-kutai-v2-2e-sf",
       "sourceGitBlob": "f0c97a5b41c8131f246f32e6d17c16ef9a25503e",
       "sourceRecordSha256": "2e3eb3ae02c5f6c24cccfc041c4db9badbb930efb5cb4f3eccd2a8a5b204a103",
-      "outputSha256": "7a4e19f4f86064504c27105f84cc56661c47ad892a5ea375568ecba11a2c3ba5",
+      "outputSha256": "bac114a42d03231e24e0d07a36a4edf2ddb1a286835d9cc1fa7be3e687053bc1",
       "counts": {
         "systems": 24,
         "damageCells": 326,
@@ -877,7 +877,7 @@
       "hullId": "centauri-legion-a-v2-2e-wcr",
       "sourceGitBlob": "1c3ea9cb2ab00f2e30f48e5b805f0254f9be2948",
       "sourceRecordSha256": "c8e242e743fb5eb821c74f8c83650ac2022cba18bca055346e55bda94906c484",
-      "outputSha256": "db65166cceaf1a54bcbd89dd535964c41079d019b8b834bd342f71a4a206212a",
+      "outputSha256": "6dafc4b9a6e66a5a25f5b848df42f01296422f338d764335cd911b6c4712ba5e",
       "counts": {
         "systems": 8,
         "damageCells": 54,
@@ -892,7 +892,7 @@
       "hullId": "centauri-legion-b-v2-2e-wcr",
       "sourceGitBlob": "7c19f04a7b746bf0823e7e1914fd902b4458e811",
       "sourceRecordSha256": "0186e6dbe20a140c63a01ac7fb963905f316b76ee73601830a26b9475ec613f3",
-      "outputSha256": "e5898e333044fba88b9606f9eacdcb54916d3e6d7e07fe37c01dc053be0a959e",
+      "outputSha256": "b43e69df06a50ae6725715901c15f5e2a5c5d698e737c9d6740d07f0ab714a35",
       "counts": {
         "systems": 7,
         "damageCells": 52,
@@ -907,7 +907,7 @@
       "hullId": "centauri-lias-v2-2e-sf",
       "sourceGitBlob": "ad10c2947fa3936e84ca1582847cea56025e575a",
       "sourceRecordSha256": "778d8e3a6bf3c4fe7439c789ba2ef534ab2aacecae612a8322eead550fcbb789",
-      "outputSha256": "3929f28ad66cde400f56f4b70681f041f157eba8b5414dbbc3c608c81f085d12",
+      "outputSha256": "c6560c3b8b7ba2d6e70561bc5889f844f9533b318df180e3378aadfb18a8260a",
       "counts": {
         "systems": 25,
         "damageCells": 542,
@@ -922,7 +922,7 @@
       "hullId": "centauri-light-transport-armed-v1-2e-rp2",
       "sourceGitBlob": "24040c3fb91a8e0c8845b7726b86e0232664e298",
       "sourceRecordSha256": "bc9c0e57a3d0e5bff666005a7a677af6f47dfa52104d75e624b25f7037e86fe2",
-      "outputSha256": "530ac68e77796c72b0e4cc91827b8ad60313db73383d341d32fa19ac3f9780c3",
+      "outputSha256": "64843dda66b2a700bf4ed4270c4dbf670df5d8d429b08ba3aabe20eee4314932",
       "counts": {
         "systems": 6,
         "damageCells": 49,
@@ -937,7 +937,7 @@
       "hullId": "centauri-light-transport-v1-2e-rp2",
       "sourceGitBlob": "07ea6dba22aca1ad8637401bc2a12096f9c2c33e",
       "sourceRecordSha256": "807e8db7b049cf7a025e847136026e5424362369d166f676599fb12550337135",
-      "outputSha256": "8d0cdf860596cfd13e9efe7974c8850d7747deb451c425add21b2cb20ed9073e",
+      "outputSha256": "7b64213fe35c1737e963043065843a54b93064035f335740cafcc32826e3666f",
       "counts": {
         "systems": 5,
         "damageCells": 45,
@@ -952,7 +952,7 @@
       "hullId": "centauri-lupa-escort-v2-2e-v4",
       "sourceGitBlob": "b76a52e2b36f909399e9ff6ec2a602f455e4a939",
       "sourceRecordSha256": "bc89d3feee816e8f35f94f16bb703ec3ebf64720409afd60717b17020bddea52",
-      "outputSha256": "69769b604ccb58766222ce566882efb6bfce419952e61403480db6fbda5df6e2",
+      "outputSha256": "d1afdcb2eecf68080ca7f1872bb99db1938cf96f6e823d4eff916f74f9182f5d",
       "counts": {
         "systems": 7,
         "damageCells": 78,
@@ -967,7 +967,7 @@
       "hullId": "centauri-lupa-matter-v2-2e-v4",
       "sourceGitBlob": "414bc214436b120ed68e4eb6ea99e7daa9c9225e",
       "sourceRecordSha256": "221a5cb65cb13710308395610a6ce3240d6dc34df2bb6dad5564b0556626345d",
-      "outputSha256": "b7a93a942f05d687a4f21a2428b3e8021ac6512a1cf9e5177ae8da527dfc0a07",
+      "outputSha256": "aa0c1e130fe8ba1fae026652070217a4de9d610c7414fd5dc9dfce2b78ba5498",
       "counts": {
         "systems": 7,
         "damageCells": 79,
@@ -982,7 +982,7 @@
       "hullId": "centauri-lupa-particle-v2-2e-v4",
       "sourceGitBlob": "82253e33233b1e614e411319e3a1daa76f1f4509",
       "sourceRecordSha256": "023dc252f374f4e4cf9c0e8d15324eb3038978fba81dc34f158d1ca1ac8d9a8f",
-      "outputSha256": "3dee558fade0180f503de39e7db737ed9153d5cc6b531f0f2d4e61bf824337b8",
+      "outputSha256": "df5647679739f499ad00703c6b0b6d6cd0001d3cb6a5b358b4079356d4d4722d",
       "counts": {
         "systems": 7,
         "damageCells": 78,
@@ -997,7 +997,7 @@
       "hullId": "centauri-lupa-plasma-v2-2e-v4",
       "sourceGitBlob": "82de822b2ef1b6f16c41082bbe9da8806a0b45f1",
       "sourceRecordSha256": "d5f74924c71cd50dc8d94742c59592d3a97bdfb9a1e42b55f5eb7ccbfd651be2",
-      "outputSha256": "07cd97a99b8c4aec6f51613fb67882f3d474f8cfb198e553f0f969efd0704cee",
+      "outputSha256": "7dd04142c378cc07b26fa5a5f7e12751482d018198502b55e66b212d0a161118",
       "counts": {
         "systems": 7,
         "damageCells": 77,
@@ -1012,7 +1012,7 @@
       "hullId": "centauri-marcanos-v2-2e-sf",
       "sourceGitBlob": "49df7955048f090ba9d0a4e6fb02756dc8290508",
       "sourceRecordSha256": "79fa24b804e2b02fa56c1654b4b4643da4eb81bea813f3e2a831ec89d6570fd4",
-      "outputSha256": "61febd24b7bab1c03f22a69a9072fcfc90d9c1e72f31de6dbefd4413d36cd3ab",
+      "outputSha256": "e409d891e621840a1a0c88796fad24ca76c478509251debb01fb286ec980fdca",
       "counts": {
         "systems": 43,
         "damageCells": 728,
@@ -1027,7 +1027,7 @@
       "hullId": "centauri-maximus-v2-2e-sf",
       "sourceGitBlob": "3f008933b5c4e46bbf1339e2098cd5a77aa9cdcf",
       "sourceRecordSha256": "4f4da93687669d58200fd33fae09cbf7ff239b414a2d9185e2034a1af6a2e383",
-      "outputSha256": "cd7c36e5724f187a6232b111c6e733feada8bf4ac36b6d8c5fd94ebd3894dafc",
+      "outputSha256": "1ed5e8963e8c0a3fc7fde255423076bff565d93318124d20ee1630650b8e8419",
       "counts": {
         "systems": 19,
         "damageCells": 189,
@@ -1042,7 +1042,7 @@
       "hullId": "centauri-nalor-v3-2e-wcr-1975",
       "sourceGitBlob": "912dc8c6f2f95e5897b1d65e6713a6f985f0446b",
       "sourceRecordSha256": "60d792d9bc57f8ae9346917766a464cfce927d005c97f3f722041d7336447a13",
-      "outputSha256": "4ab578dd9757a23104ef07ffdb6caf1e4560d08511bd07a7dff72c5443a8f310",
+      "outputSha256": "1f002a7f4e1c6d3648878ff29b5dc86f975cfb55f90d7501f39a5fcae74403cf",
       "counts": {
         "systems": 28,
         "damageCells": 395,
@@ -1057,7 +1057,7 @@
       "hullId": "centauri-nalor-v3-2e-wcr",
       "sourceGitBlob": "6412f41f70adf79284f9d7ddde07743a462dde4c",
       "sourceRecordSha256": "5de632275201b189850bba10711025660d718fb8214d631d1e6f805a3aa9e8d1",
-      "outputSha256": "4aef9969c7a3cc9af92ab1b8c6ad2454d0655deddad284047624b3e3ee25c549",
+      "outputSha256": "7a3097455ef539215203e8597a973e2a86f815959c487db406a02c6be00327b8",
       "counts": {
         "systems": 26,
         "damageCells": 399,
@@ -1072,7 +1072,7 @@
       "hullId": "centauri-navask-v2-2e-wcr-2002",
       "sourceGitBlob": "5c7827638eda6bf6fb838f7bb328aed9eb84d49e",
       "sourceRecordSha256": "888a143107efc56984601b1650db6c173d8e5b8872e45d99bba3f3a8f0af615c",
-      "outputSha256": "7c5baee21b1751628f0b6ad9e392cd357cca752cff6f8fb3472e03ba5a5bf0c7",
+      "outputSha256": "0215cf9baea38fdd3ff0c527b0ea93cf7d665345a25a95542722d43c428a388f",
       "counts": {
         "systems": 25,
         "damageCells": 295,
@@ -1087,7 +1087,7 @@
       "hullId": "centauri-navask-v2-2e-wcr",
       "sourceGitBlob": "21a31256e61bbda5c3e75322478e51a2a7b72665",
       "sourceRecordSha256": "9cb16a612c7588820101f7fbaf8dc7d06b9f9d45c5d0ba117f370176d899defe",
-      "outputSha256": "733f6a783f4eb3f68a7b72db973d9605e66b33bc09e4e2df15848deab5a7829a",
+      "outputSha256": "e6dfbba393f5afdb660886bedfad221b62c807cd1e0a8df3db00530609befd29",
       "counts": {
         "systems": 23,
         "damageCells": 299,
@@ -1102,7 +1102,7 @@
       "hullId": "centauri-octurion-v2-2e-sf",
       "sourceGitBlob": "c8027427db24daea2bd6a491643a83322f5f5f3b",
       "sourceRecordSha256": "097cb5d789932c05b535e98b97ddbe64138affac794e14298c82f9e24637ffab",
-      "outputSha256": "0b90bb681c37f1622283c77b3561dc49f0af45d01a1be0fd2a46d3b2e552b421",
+      "outputSha256": "41eaa6a55384a53e4f6a04b3ad8c5a4abcfb9e0a911f65730b9e87d53ae35746",
       "counts": {
         "systems": 44,
         "damageCells": 783,
@@ -1117,7 +1117,7 @@
       "hullId": "centauri-optine-upgraded-v1-2e-s5",
       "sourceGitBlob": "3ed9c3004eb631f097a4f8cdc85e773231bbeb07",
       "sourceRecordSha256": "72492c6d696abc945bc27f07f5b75c644135d2dadd5365335a71d2142ec06ed2",
-      "outputSha256": "0c9594f33146780f5f641bf180ceb3d8cb3b20679e77e03c8f3aee47ae7e525a",
+      "outputSha256": "106bb0a61769df0031b2219098bfe1bb8aa5be3688729774581009561d4eca0c",
       "counts": {
         "systems": 29,
         "damageCells": 475,
@@ -1132,7 +1132,7 @@
       "hullId": "centauri-optine-v3-2e-wcr-1966",
       "sourceGitBlob": "e6c5fc329085ded9d15ff3c647af18f3089fac21",
       "sourceRecordSha256": "f06f81c517153f48ea11b8d3430383415bbc37a06946f19e0dd0b09301e3f3c3",
-      "outputSha256": "3395e4938b5aa866cb841661cb55d8ee62e4204df66fedd767aecbe147fa2b39",
+      "outputSha256": "018e6aef15cadb75b4616890b84ffc422802afac92c744907ee074df0bb4ecaa",
       "counts": {
         "systems": 35,
         "damageCells": 487,
@@ -1147,7 +1147,7 @@
       "hullId": "centauri-optine-v3-2e-wcr-2005",
       "sourceGitBlob": "b2c048fdaee6e32b2c2adbcbd237343d8174b5b9",
       "sourceRecordSha256": "fe5dfcc0790902eda7b3c012860a075f9dd6a8b785602177c5da0081cbcc56a5",
-      "outputSha256": "7396691140e2dd8441578fa91ad9d72b1e477286b0a16291d793a5ce3131ebd1",
+      "outputSha256": "aebd95e11010725946a799c76d44f0ba184e10e65d63c362bfd288c66c1307ce",
       "counts": {
         "systems": 35,
         "damageCells": 471,
@@ -1162,7 +1162,7 @@
       "hullId": "centauri-optine-v3-2e-wcr",
       "sourceGitBlob": "c271ec6d624e117d01264148b58e81aa8222270b",
       "sourceRecordSha256": "1e23189043fe7975163ff58da87a55d46346e8b828bf35fb677f7f7f08e78fc9",
-      "outputSha256": "91ee0cbdc2fd77d10527f893282ea9bcc2abd6c968fcab22c0897a3f7a21a65f",
+      "outputSha256": "b04b291c2697be2772a05e63cc48ed202976ddaf21ec6044c9a645a0dd3aed25",
       "counts": {
         "systems": 33,
         "damageCells": 499,
@@ -1177,7 +1177,7 @@
       "hullId": "centauri-orto-v3-2e-wcr",
       "sourceGitBlob": "80f3b96ab9e542711a46b41cab3ce2289388da2a",
       "sourceRecordSha256": "38f9f4e73567dbe717df53d674a10c1849902ca6973342b30817fd7daebaf1f1",
-      "outputSha256": "28e9512b30d514cdcc89450a3c4219ea07ba53db98128ba78bbf49351000ce29",
+      "outputSha256": "a143d30538376f17a8dd2da113e1641c937e566f7959aa7a1b499cee63eb65a1",
       "counts": {
         "systems": 29,
         "damageCells": 535,
@@ -1192,7 +1192,7 @@
       "hullId": "centauri-phalanx-v2-2e-sf",
       "sourceGitBlob": "6325229b8b2d420f35551ae813cc4b615cc06426",
       "sourceRecordSha256": "efb5c3fc5098dd4833cd748b046633a2c83e6f9e3bca9f060c1025c3e4ca3e62",
-      "outputSha256": "96e1b394ec30bad7fd1e78d805f20b2febda1de054acd8569a3617f959a52f67",
+      "outputSha256": "9329a1bf9453e1aa5e2b830bb166bb2749ee6474bc63dec01253f93d08352971",
       "counts": {
         "systems": 8,
         "damageCells": 70,
@@ -1207,7 +1207,7 @@
       "hullId": "centauri-plasma-kutai-v1-2e-s5-2206",
       "sourceGitBlob": "2746d39e99bd359023b12dd435ca1a461306a864",
       "sourceRecordSha256": "1549e0247ca150cfbe90f1951774117821602872000f8f7f7255db74aed0635f",
-      "outputSha256": "7c802596df5036de551c79896065d7d7d468c05dd4c6b258a8300a437156bb48",
+      "outputSha256": "49d7ccbaa070036e667ac4b0cff636f091b7e3d0266b60708069d90c490a71d0",
       "counts": {
         "systems": 24,
         "damageCells": 316,
@@ -1222,7 +1222,7 @@
       "hullId": "centauri-plasma-kutai-v1-2e-s5",
       "sourceGitBlob": "2746d39e99bd359023b12dd435ca1a461306a864",
       "sourceRecordSha256": "1549e0247ca150cfbe90f1951774117821602872000f8f7f7255db74aed0635f",
-      "outputSha256": "7c802596df5036de551c79896065d7d7d468c05dd4c6b258a8300a437156bb48",
+      "outputSha256": "49d7ccbaa070036e667ac4b0cff636f091b7e3d0266b60708069d90c490a71d0",
       "counts": {
         "systems": 24,
         "damageCells": 316,
@@ -1237,7 +1237,7 @@
       "hullId": "centauri-primus-maximus-v2-2e-v4",
       "sourceGitBlob": "0e237266f24d65de2b47067609a2abffd6e6d88a",
       "sourceRecordSha256": "bb04a2a8d9a2e92162c25327d1610f8676cd35b39b144cf1cc93f3cbb9808421",
-      "outputSha256": "ee80a33f2133644f6fa8a9e23cb0fa08549fc346f47d0012d34a40f42e33e643",
+      "outputSha256": "4945c3818a6757e25824912355fc17c6f478f53fa115168bc0a8a26a2b9405be",
       "counts": {
         "systems": 32,
         "damageCells": 515,
@@ -1252,7 +1252,7 @@
       "hullId": "centauri-privateer-alzara-v1-2e-rp2",
       "sourceGitBlob": "6da802ffb7ce114c6a4b95df3a9bd28fd3d2d541",
       "sourceRecordSha256": "29ec72d498af3c0b374b685a56839909aef12388fbebbfb9190d08c03faccdbd",
-      "outputSha256": "0c2c0388e98594d72ca00476eff7fa6883549869ce28b1a27416f6d7121e5767",
+      "outputSha256": "7565ca8231a4a75ec848a93ec855d43afba7096ed1bfbf2f7fb8589a9603af73",
       "counts": {
         "systems": 21,
         "damageCells": 345,
@@ -1267,7 +1267,7 @@
       "hullId": "centauri-privateer-cestus-v1-2e-v6",
       "sourceGitBlob": "999baf11da03aa26a45ffc3ed1799ee03870efbb",
       "sourceRecordSha256": "f4bb2a1773f7d51d1e748f63eb5329eef3241501a8dc9034082ccb44bb5d23ef",
-      "outputSha256": "fb8ca36d35f3254e2f7eed48617cf1557d58436a8759bcba26bf7589a5e63350",
+      "outputSha256": "ce80d5dd79983d86d8329b38bf8ff491588a4baae84f6b232312d02a660b86ce",
       "counts": {
         "systems": 21,
         "damageCells": 258,
@@ -1282,7 +1282,7 @@
       "hullId": "centauri-privateer-dux-v1-2e-v6",
       "sourceGitBlob": "8e069108ec4eabbe781053f0145889a3bff73bfa",
       "sourceRecordSha256": "0293eafb5a45a0d48b489ac3613ca0681be5b9787406bc3d2ebaed3fa54a30a1",
-      "outputSha256": "f64dfaaf44f83d6d5154ef5b94310d12e33aefdde645e0939ceae9dc11add64b",
+      "outputSha256": "160a57c74f29a20a6d8ce099846ad04774864f2f5cf9233e25b69c0416a3de49",
       "counts": {
         "systems": 27,
         "damageCells": 428,
@@ -1297,7 +1297,7 @@
       "hullId": "centauri-privateer-lessara-v1-2e-rp2",
       "sourceGitBlob": "3b699bea332d9ba0a5aefc0b68972565b21118de",
       "sourceRecordSha256": "b50921dad080b258fc7abf73fc18d016e64e1efdfa999e25524480a7af9a2f2b",
-      "outputSha256": "f153517b009727be4a84095a0f12a8322e4f87f2b2aed983f7bd58a010edc2f9",
+      "outputSha256": "62b64a1f6e5fe3e33f81f5c42ff81dc0111451849db317a0fad97c3efafb248e",
       "counts": {
         "systems": 27,
         "damageCells": 487,
@@ -1312,7 +1312,7 @@
       "hullId": "centauri-privateer-mogortha-v1-2e-rp2",
       "sourceGitBlob": "4d897f5866ce144e1f4a28b1920bb8550073c634",
       "sourceRecordSha256": "b5ca466b8cdfa1662cf4ae7ee73bb6243be6ff0d53e2ec660912747c888fd891",
-      "outputSha256": "3395890da2b8f51599b39b063b178d31e47ecd44b2c0bd09f612de04a4688ffe",
+      "outputSha256": "212818ca8e9adaab9f05184b30dc27f83b83ae870f18575f757d0079afc50ce9",
       "counts": {
         "systems": 16,
         "damageCells": 184,
@@ -1327,7 +1327,7 @@
       "hullId": "centauri-privateer-pillum-v1-2e-v6",
       "sourceGitBlob": "f62be7ab6d69de6d00e91cbfb46e42683bd31899",
       "sourceRecordSha256": "24162cbf42508bbd6e2d41beca8355cd99c4b30636de1a69639b2ad711f3adb2",
-      "outputSha256": "af400930a39e7e57877233c308b5226ab439615f9a3c7201a6734fc85163c383",
+      "outputSha256": "ad9e9b065408465726863dd09a1911c3632e12b1ea961bed85536dac302ac232",
       "counts": {
         "systems": 29,
         "damageCells": 403,
@@ -1342,7 +1342,7 @@
       "hullId": "centauri-sakar-v3-2e-wcr-1980",
       "sourceGitBlob": "76a839452f23760c7c486dd5f6d91d155e652852",
       "sourceRecordSha256": "9fd677ee6c32b51153bb9abfba76ce9363a009cf35d550f9e094d28adb944af0",
-      "outputSha256": "e7420dfb10d2e6b26662f4ebeb8fcdd00790eb384cae2675bc2d04a4db355493",
+      "outputSha256": "df51de6142de65a6c56ee858f6f9c76a34ab2633a80a334dd1e81fe594fa8e81",
       "counts": {
         "systems": 33,
         "damageCells": 527,
@@ -1357,7 +1357,7 @@
       "hullId": "centauri-sakar-v3-2e-wcr",
       "sourceGitBlob": "57bf311cf7edfc9dcf83c600a9469390294a2311",
       "sourceRecordSha256": "822d2e85272b3f4236793f37266ce24c64bcee108682cb4d7d0ed919061810a2",
-      "outputSha256": "26f2d0a1d298c8b372a8504f803b6434ebe33ed225e3948ac9b284b1008c6826",
+      "outputSha256": "9252658a6ba1977ff0fd1e4834a8d154e527938b2f90e9de1e2d8833b3a4e308",
       "counts": {
         "systems": 30,
         "damageCells": 545,
@@ -1372,7 +1372,7 @@
       "hullId": "centauri-strela-v3-2e-wcr-2003",
       "sourceGitBlob": "f1b0a823b733e47e179763fd616fc6f393c70694",
       "sourceRecordSha256": "e014555d44c7cac342c7fb3adc88a5c114b7f7431f73f074cbc8ec2d9275b12b",
-      "outputSha256": "24aef2c762edb2dcc4dee4a061140bc10f692030a82a66dda33d5ac7e3c2eb48",
+      "outputSha256": "f9788385be61b9827c77ae18fb7454e884e16ebb5de9abcdab89f9bf4ed83b26",
       "counts": {
         "systems": 24,
         "damageCells": 325,
@@ -1387,7 +1387,7 @@
       "hullId": "centauri-strela-v3-2e-wcr-2008",
       "sourceGitBlob": "a933cf84aeb341a11e7ce652ab283cb103855f88",
       "sourceRecordSha256": "f1528034f1ee209a26e852c3f0be37d5b4cc86843d44d194bee0dbd24f547e4e",
-      "outputSha256": "3170072753fdd0e77c270700459e8935b0073ce58b1262c289e80d7fb19c75d0",
+      "outputSha256": "50046accbfba5c12cf38982a79e1c19f3981d3c883877fc68043fca11ea76063",
       "counts": {
         "systems": 24,
         "damageCells": 320,
@@ -1402,7 +1402,7 @@
       "hullId": "centauri-strela-v3-2e-wcr",
       "sourceGitBlob": "91d2ea70aeff417e68589dcb954239b1a4fef5f6",
       "sourceRecordSha256": "8130ef4010d80aecbfddd500b3f6b9aef7b8b72502a02c57a2d9ce137fc6f381",
-      "outputSha256": "c74333d16aeae5ac08362d20224965618711c110e07c86d913eb6918721350c9",
+      "outputSha256": "1949ae55e5e58636873b82f273ca8242ca604e026d4661f738791153cc99bd9b",
       "counts": {
         "systems": 22,
         "damageCells": 329,
@@ -1417,7 +1417,7 @@
       "hullId": "centauri-sulust-v2-2e-sf",
       "sourceGitBlob": "4439cb24910c9f63b72a240cf789fc409957ebcf",
       "sourceRecordSha256": "5e45ebc51184b8293eecc6cf7286d169400a0ec57be96910ec3410c8c26dcc42",
-      "outputSha256": "6c0c92a0f834382071b020eb903b34855c961bfb07cc3a7fe197889d581bf02c",
+      "outputSha256": "12cbadd113a65dd7e0842af248b714e2f976a45ebcf12de054b70bb926286793",
       "counts": {
         "systems": 23,
         "damageCells": 332,
@@ -1432,7 +1432,7 @@
       "hullId": "centauri-tacit-v3-2e-wcr-1990",
       "sourceGitBlob": "03fd9bb7b92013019ca721d516fb13c7ad671245",
       "sourceRecordSha256": "ce1e241a7fe639f9332e2e4dff7c1ab9c53b48d21fbe5560e58bd6c74f63b8af",
-      "outputSha256": "b2efb15ed1ad72c15e2b6733c0fd3c3a1b5c48e92c1de1bd9b17f45863bcacee",
+      "outputSha256": "5f1561dce6cfaa5e9440e96f828b2f771d3cbe43267336dea46f91c05942fb98",
       "counts": {
         "systems": 22,
         "damageCells": 254,
@@ -1447,7 +1447,7 @@
       "hullId": "centauri-tacit-v3-2e-wcr",
       "sourceGitBlob": "19575dda9970d74aec27a50f052d64bd1fc7bfe1",
       "sourceRecordSha256": "76727b4bbfbd431f7c36aefe7ba58f95cabee5ffadd425022833604dd06f970c",
-      "outputSha256": "5dc258cc5d9786c3954dc424138ab0a2cfecb31971dff00c155d0ab16210e42a",
+      "outputSha256": "5c61f04f82cb0a5cf922e62390d12812e8a23f417b75c3ade54f4b371ba2f4c7",
       "counts": {
         "systems": 20,
         "damageCells": 266,
@@ -1462,7 +1462,7 @@
       "hullId": "centauri-talvan-upgraded-v1-2e-s5",
       "sourceGitBlob": "d8c1d5164b3a76bf74e9ad670ab2f8130f237fe7",
       "sourceRecordSha256": "50d65f1f5aa6111aa4f0d07d8f3d73b509939888069dfc83c0656736451e695d",
-      "outputSha256": "a8a55a0827affbceaffeb30e99555d104607e4c9c86645ef90b2997d9c252bca",
+      "outputSha256": "1a9cc1cfc4a37b5e51e19c82ee8a83cb3d5229c89103a089dd2a9662822396a1",
       "counts": {
         "systems": 25,
         "damageCells": 465,
@@ -1477,7 +1477,7 @@
       "hullId": "centauri-talvan-v2-2e-wcr-1990",
       "sourceGitBlob": "723d2c5b3029faf6b60df1c40565a9ef7220ea9b",
       "sourceRecordSha256": "6e59c305b98a10554025b2903903453aefb4fb3963953dc3dd1f2b7b0de7cae2",
-      "outputSha256": "7da4afb4a00f146f636eeef356ab16172c50193ac20ad56cec507131bc038c76",
+      "outputSha256": "874b8371fa63c029aab7b6d99be51a0acc60d5e9e96a5cc99fc33fa3757e83f1",
       "counts": {
         "systems": 28,
         "damageCells": 452,
@@ -1492,7 +1492,7 @@
       "hullId": "centauri-talvan-v2-2e-wcr-2006",
       "sourceGitBlob": "1f6c2f1359cf1b7d551095de3a04283dd89c02a4",
       "sourceRecordSha256": "177f35343c481b9dd4dd84cd231058eb49b6540f3865750e78a5a028559380fc",
-      "outputSha256": "83520754b68f449eeb508bb480674f28da47ef261ca8d2298903bc7b0f3ba664",
+      "outputSha256": "01b5e16ecb5729ed0fb9d88a09a3dca14d3d9b48203b65717ac247d83fbc6e6f",
       "counts": {
         "systems": 28,
         "damageCells": 452,
@@ -1507,7 +1507,7 @@
       "hullId": "centauri-talvan-v2-2e-wcr",
       "sourceGitBlob": "d4bc7c3365d916b0b66bbcafebc4fd65bf56e3f9",
       "sourceRecordSha256": "065320b2c56b978aba8ce16794401f8b7d81eb368c7d8f48e08b02e2535596c3",
-      "outputSha256": "5cfd1c4813c3bec7b85697132265712abeccd59ce70778e2d8eacc5af7773d5d",
+      "outputSha256": "f5a34ed344264f4b43a84b7f5e1dae850b56bf84716f439efca74410dac1f80e",
       "counts": {
         "systems": 26,
         "damageCells": 464,
@@ -1522,7 +1522,7 @@
       "hullId": "centauri-taras-v1-2e-v6",
       "sourceGitBlob": "b06766b5948ce6b188946a287e0a623229113013",
       "sourceRecordSha256": "c95167bef2549ce88ba5816cb060d999a62658cf2a06fafaff78d2fad7614480",
-      "outputSha256": "1a11483f7a8a17501b019920eef51d0f2f57f7188c00e566b3745653edec90ed",
+      "outputSha256": "9174f8696f42e6503786721a134b77beb82e97e3f3aecd5d0428fc6f6b43d70c",
       "counts": {
         "systems": 21,
         "damageCells": 253,
@@ -1537,7 +1537,7 @@
       "hullId": "centauri-tatros-v3-2e-wcr",
       "sourceGitBlob": "526da24a632560fe4d417f4db535da8848fa126f",
       "sourceRecordSha256": "c2be1345ec783945eeb73222cbb1dd5d9ec20b5c248e2268bb2cb54dbc0cc82e",
-      "outputSha256": "919cc8c5a13de01d1561dccf3c9d701ccbfe1d5e81a8d1e4726a789e6dce67d5",
+      "outputSha256": "d4ae92e70591acfa2039aca982a86e86379336d150ea7227bb2c16d2ebde0f27",
       "counts": {
         "systems": 16,
         "damageCells": 145,
@@ -1552,7 +1552,7 @@
       "hullId": "centauri-valtor-v3-2e-wcr-1966",
       "sourceGitBlob": "2b15177638fb3a3679c1a41da919b9dc32f16119",
       "sourceRecordSha256": "f1ee822d104e90dee6343a5909ba399106d643bdbc91ab5eb1e77c77e4579528",
-      "outputSha256": "e89985faf5cd40e4bd2bcf9cb9dc32514ffc9e43d8176ced7e14c130559f431e",
+      "outputSha256": "1cd14605c82f25e44a7c3f2fcfcffb95b9b5ea5b4b55f6ded0a22c49cb8c01c1",
       "counts": {
         "systems": 35,
         "damageCells": 487,
@@ -1567,7 +1567,7 @@
       "hullId": "centauri-valtor-v3-2e-wcr",
       "sourceGitBlob": "72571638b3a56bf7edfd4723c0e9d408e10b93e0",
       "sourceRecordSha256": "52aec13c3d65485c17962d33b2b05ffca9d52460e0efa41bb56d58823d9bb5ac",
-      "outputSha256": "3fa4866dbf67d7520e5d50d45d7cc205132508942152470d3b518a4ef7957ac6",
+      "outputSha256": "df868c2e2b8dc074a544574fa80fc19494a30cc3b008e16260dea76910fcb2f3",
       "counts": {
         "systems": 33,
         "damageCells": 499,
@@ -1582,7 +1582,7 @@
       "hullId": "centauri-varilon-v1-2e-v6-2005",
       "sourceGitBlob": "4b226dbf047b89a3c5d3adfc91ad85b86e86c606",
       "sourceRecordSha256": "c65d3c76e89f5f176f53c46e57206a86572845766023259fc5039e98d847b436",
-      "outputSha256": "4788f844c18aa05e8390288d9ff875c5d12ce7ad444cc894b5d08caa6e6bafac",
+      "outputSha256": "8eca8c4269d0ee4a5b1159932c34429376febac48157769e97ec6272c6b86848",
       "counts": {
         "systems": 25,
         "damageCells": 303,
@@ -1597,7 +1597,7 @@
       "hullId": "centauri-varilon-v1-2e-v6",
       "sourceGitBlob": "ba75be0e2718ee5b7a632124568cc9d31f2a6ac5",
       "sourceRecordSha256": "f7c660c81cb32158f6b23de52127cd4ab11ac5a7d7675215edee4f9e8286d329",
-      "outputSha256": "d18b2cb02bf92eea045e7a6055ded8510b554c94e9988399ed6180405a4e7cc4",
+      "outputSha256": "85a7a7f64688b26485ed19f468e87061b612c51c4ba5523de43778a736a73b4f",
       "counts": {
         "systems": 25,
         "damageCells": 303,
@@ -1612,7 +1612,7 @@
       "hullId": "centauri-vasachi-v2-2e-sf",
       "sourceGitBlob": "76f6aad53741a832537be861a2cac16a08291c3b",
       "sourceRecordSha256": "6d11414bb7ae154dd4af8ac717d0a1db0a9515acafa4e746c21591d3b03afd1a",
-      "outputSha256": "5cbc3733bdac091a3b217a9fea614e1ec96de1ac94c7624efb3a6c1341bea2cf",
+      "outputSha256": "9d52ccca898cc1ac38f4fb9c435b8aaf386df0d1b2a4947b11e8c673bc070487",
       "counts": {
         "systems": 22,
         "damageCells": 332,
@@ -1627,7 +1627,7 @@
       "hullId": "centauri-virlisi-v3-2e-s8",
       "sourceGitBlob": "ea72616ffe935e61a441100c3fe3a409721d291a",
       "sourceRecordSha256": "2459e8f14279f771f014825fe6694fe11944605e40e1ff1cfd7fc5b326d3412d",
-      "outputSha256": "528aed9ede6a49b2c8c0f8f85ebf214acf1b939120162643bfc9539d0d365575",
+      "outputSha256": "04311787cd9f84c13e7cef469c89dd8466f40f919e40a0915c4f0409872f98ef",
       "counts": {
         "systems": 27,
         "damageCells": 631,
@@ -1642,7 +1642,7 @@
       "hullId": "centauri-worthus-v2-2e-wcr",
       "sourceGitBlob": "9ab74581172da85394d19117210194bd4ba003b4",
       "sourceRecordSha256": "1d8ea1403d8a36fddab9860427917d8de165c7d8060428cc8db3a5ff3a2a2ae5",
-      "outputSha256": "7a62cc9dcb4cb82e473b24d46ca7b34e35add89209843c707f9d6853104b653c",
+      "outputSha256": "0bb97ed2b49f0b26720e6e0fedc8c726cd9d75dda9cd73fff1a2285f33289420",
       "counts": {
         "systems": 51,
         "damageCells": 750,
@@ -1657,7 +1657,7 @@
       "hullId": "civilian-freedom-station-2258",
       "sourceGitBlob": "6b988351906e2ea3a1a5cea69e7f78a0e43a2c6e",
       "sourceRecordSha256": "5483b3e964af7a9b9ab181dbca065a6b62e395e6dd58910707bfa1e6559911eb",
-      "outputSha256": "ec872d6b7b6b74eef4aae61af53c27dc7815965b8cd5ae98cb085e5dcd1963df",
+      "outputSha256": "db3414a7f445847586e381bea638436898595b1700d72c5812589ef1f05d9a80",
       "counts": {
         "systems": 60,
         "damageCells": 658,
@@ -1672,7 +1672,7 @@
       "hullId": "civilian-freedom-station",
       "sourceGitBlob": "7d79936a8f3f3a53bf1b32dfd462556764785a6d",
       "sourceRecordSha256": "3bc4b45d9e4299502f2cbf54e2dd2c11479a98b3a48d766c3d8d5628c5da01e8",
-      "outputSha256": "7d8658e8afab6048909c39143dc107cb03ddabccc1b4ba2c2ce3c4656ea87c1e",
+      "outputSha256": "c3305580684ec38ed9a4ac55cbbc684b794d22b4c7b09dc7f1d7c0f7103add95",
       "counts": {
         "systems": 38,
         "damageCells": 583,
@@ -1687,7 +1687,7 @@
       "hullId": "confederation-constellation-v1-2e-st",
       "sourceGitBlob": "f29b934de2aa1c66ee6434ee5c1f55b76f9632b2",
       "sourceRecordSha256": "eed30181fcac7a5ba2c29b9408d8b6c8d0634ac26bbb8afbd910ff739bf0be2d",
-      "outputSha256": "914e0745598a8e3f398abdb3484c8029761df3fbfd72f138095ef290c1c2909b",
+      "outputSha256": "23ffef41d7784c9a79d7315ac9dbc739b47d6068fd955c1bd049ef66b0e707b7",
       "counts": {
         "systems": 49,
         "damageCells": 725,
@@ -1702,7 +1702,7 @@
       "hullId": "death-four-horsemen-draft",
       "sourceGitBlob": "8bab210037ecf7dd78ee87525aaa9734d5ae57db",
       "sourceRecordSha256": "1672b78bc8cb6d88f387fc807b69d8b1ac1cf0a3f53fd34a1128d64c4662ea83",
-      "outputSha256": "b22854b18e1a3e93533a3ac454057adf2389ad0767ed9c9b4a5d45a3709f994d",
+      "outputSha256": "a55afef6c5b6ec33cd547a684617a4979305bb46548a7c367e7f4f92ceb867e6",
       "counts": {
         "systems": 39,
         "damageCells": 540,
@@ -1717,7 +1717,7 @@
       "hullId": "drazi-dudroma-a-v2-2e-s8",
       "sourceGitBlob": "476b14ffc3a99f2295d5bf70e7b2cd7fce04e74b",
       "sourceRecordSha256": "20b800e3107e362bb4b03c1244e46d10c2a99f83a10476609960a5c412ab87e8",
-      "outputSha256": "7123663b5836c2dae78a0b080e061e01a1a9a697ea575448981787aab837a3f6",
+      "outputSha256": "39b55d94e200f8fb6ef82c967a667314455d059c5df6f36ef3e0c8d24e803872",
       "counts": {
         "systems": 8,
         "damageCells": 68,
@@ -1732,7 +1732,7 @@
       "hullId": "drazi-dudroma-b-v2-2e-s8",
       "sourceGitBlob": "10a88ceea83f35efe785509ca40168cbfcf1830c",
       "sourceRecordSha256": "eaf200e8d2482a8126d308ceded3c6144dd3eae42a46373cf9d49ed95fbaa119",
-      "outputSha256": "83f1a2a953acd1c0911bc66d2c6d521c56c776d85c410980d216149bae2b7bd7",
+      "outputSha256": "7a06258e6989a93e304b88605abd2fd352c99b26e61bc08184da376580cec1d4",
       "counts": {
         "systems": 8,
         "damageCells": 68,
@@ -1747,7 +1747,7 @@
       "hullId": "drazi-dudroma-c-v1-2e-s8",
       "sourceGitBlob": "9e11874a2895e9d8490ee31e17cd84874fc5a036",
       "sourceRecordSha256": "e0de2dc791b5abfe514533711dc911d80b58183950ceda5e9b7f14e400ed7c67",
-      "outputSha256": "e58b5f6b2fdcecb127df9dc51b0821b8d41733b663018a61b0ef010fcdcd8b77",
+      "outputSha256": "d38f7adf300d5784d548d0017ce12568111bf2c3c1e49b93dbb9b62a75e2c710",
       "counts": {
         "systems": 7,
         "damageCells": 68,
@@ -1762,7 +1762,7 @@
       "hullId": "drazi-shodroma-v2-2e-sf",
       "sourceGitBlob": "2a69be60f276f0b4a1d138a98fd4ccaf5ffa263e",
       "sourceRecordSha256": "710f3f6b2370fab818456b3e84fe15038ffb8d24d9afbb34b393c29d1a1b8d0e",
-      "outputSha256": "4acc0175bc290126aaed92ca82d9aafdcd23268f04f39309b5e519c5de527f0f",
+      "outputSha256": "a8c6f1a697edeab372602229031f8ac171b18db06583aa71efcf1a7ded1aefe9",
       "counts": {
         "systems": 7,
         "damageCells": 82,
@@ -1777,7 +1777,7 @@
       "hullId": "earth-apollo-v2-2e-sf2",
       "sourceGitBlob": "438140ae2de6fcc4ce94787bea930f79fc826ad4",
       "sourceRecordSha256": "7243de2fefbaaa184b290a97461a0f8960bf1718091fa12ad4fc4e3cbafec58e",
-      "outputSha256": "43b7cbb61ea70f0a2ddb9de8d537dd9f894413677251bfa946e755ac3ecb0c6f",
+      "outputSha256": "7f224dc15ea84c35f17e9c73ce94926023566b9e062798d6a72b635479c5c3f7",
       "counts": {
         "systems": 38,
         "damageCells": 559,
@@ -1792,7 +1792,7 @@
       "hullId": "earth-artemis-alpha-v1-2e-v3",
       "sourceGitBlob": "2065517f56c2353e60b436e46a46928a29a9aa2b",
       "sourceRecordSha256": "f66145d2a45859047c2b3fa89dfa436a7f0fd4e00489274ce62b5dc59c734f58",
-      "outputSha256": "a6f86dad716861befb9e9e7044fd5a41b5afa782dcf8e5c9b68777992e01add4",
+      "outputSha256": "b7af1bbaf565d96ab2f896ec04115cc837f08500861874d922f22830918f99e9",
       "counts": {
         "systems": 26,
         "damageCells": 272,
@@ -1807,7 +1807,7 @@
       "hullId": "earth-artemis-escort-frigate-v2-2e-sf",
       "sourceGitBlob": "af5256e45083a71474519c972bfe96cebaf3345e",
       "sourceRecordSha256": "1854333368c9bb289bfd0d1bf489bf57659a89ecb0e9ca3c2bfc9c26e808b0cd",
-      "outputSha256": "4d9e620a22b8ede8a5d0b8846bd4f1d7f6acb075811793e4cbbf822ad7193aee",
+      "outputSha256": "4593fbade703d481fd3dc9d13b4377108ea360e1567b924ed7a01a0df361cdca",
       "counts": {
         "systems": 26,
         "damageCells": 312,
@@ -1822,7 +1822,7 @@
       "hullId": "earth-artemis-gunship-v1-2-2e-s10",
       "sourceGitBlob": "080f9b94ac72fbb0cf9f9227731eaf2b2565d91c",
       "sourceRecordSha256": "a6990e8909a1da1fe5c662736a3a4756077505163ee39bd541d5d681e10e8c9b",
-      "outputSha256": "243d34f36bd41c60169518bb68a8a8b739b1b5d2b6f9e940ed554b62ec649182",
+      "outputSha256": "82cefef26f217508deee40fd46000be43d6f06facbece02fae10aa4f1858a1c7",
       "counts": {
         "systems": 26,
         "damageCells": 324,
@@ -1837,7 +1837,7 @@
       "hullId": "earth-artemis-v2-2e-sf",
       "sourceGitBlob": "ffbc1e81b4f84c9b911f752d8b3e8a2ffaf6f179",
       "sourceRecordSha256": "79dbd1e47de7f38aadb1e6a8c05ec576e91d2082368cc893d19b0ff07c233583",
-      "outputSha256": "b9e02a0ea01f5b55c9779f691362732cc9ed07cd331086b6ddf759305b31a420",
+      "outputSha256": "87ea2b28571c1429d6594c8293fab681f4ac534c4d3a9796ba5ef89e8d03c26f",
       "counts": {
         "systems": 26,
         "damageCells": 330,
@@ -1852,7 +1852,7 @@
       "hullId": "earth-avenger-beta-v2-2e-sf2",
       "sourceGitBlob": "d6de9f5d4ca66d393ee29a04122b9559959535e7",
       "sourceRecordSha256": "3d181aeb1cbce5343186edaffdd722f8609db844f95eda34642f2daf61170061",
-      "outputSha256": "3d4f012dfb3b6cc6f45f4e40f258ed35c62b9429747359218849a06ac3e57896",
+      "outputSha256": "12ca80a81f05c1dbee2f49f7389c39ffcc0469ef41a765323d3cef56c3418f0b",
       "counts": {
         "systems": 42,
         "damageCells": 512,
@@ -1867,7 +1867,7 @@
       "hullId": "earth-avenger-v2-2e-sf",
       "sourceGitBlob": "a4f32238e98a0888f4bbb509f58bc0cb61ad4de5",
       "sourceRecordSha256": "2273f8cd584b3254114fccc778d92b84de9ad32d19c80ef27ef31dee76326483",
-      "outputSha256": "7f0a6f33fb7a2ea509a6e6b8b962b9cb394661d88e85c20145491665beb09364",
+      "outputSha256": "2db0046de0b21abd03f4034ac7c8aca401a53d1db6ad7bf3f248f7f80dc3ed5a",
       "counts": {
         "systems": 42,
         "damageCells": 535,
@@ -1882,7 +1882,7 @@
       "hullId": "earth-cronos-attack-frigate-v2-2e-sf2",
       "sourceGitBlob": "fff7d512b640c320a83e6cce210bf22b59e6c72d",
       "sourceRecordSha256": "4d62a264947be84e6c52e221aac67ec6e1eb5cf5d5b1b4c14005feb75376a33d",
-      "outputSha256": "40ed2733764a34d8530c925dd6d453d8be9288fe5241a17a3fc065ad497250df",
+      "outputSha256": "56807bea2c7347015ad3d282d5179200e367a0abee97a97463a558fa7f26d9bc",
       "counts": {
         "systems": 30,
         "damageCells": 379,
@@ -1897,7 +1897,7 @@
       "hullId": "earth-delphi-v1-2e-s3",
       "sourceGitBlob": "3f5a12312da550cb3060ea5113690f3a082f8fb4",
       "sourceRecordSha256": "732b0d630bcdb3be63e5b86b2de9e6bb9c7530b83f1ed17ee1725d1806077a5c",
-      "outputSha256": "066c00b09557bae68d8ab92020853b60184ddf1ce4fe79059051b7d573fc7dda",
+      "outputSha256": "d9c6970fc83414f56e7254cf56742b3b045a74a4da668bd5fe4baa4c361ceb51",
       "counts": {
         "systems": 34,
         "damageCells": 524,
@@ -1912,7 +1912,7 @@
       "hullId": "earth-hecate-alpha-v1-2e-v3",
       "sourceGitBlob": "2b6ca3cae8f0585da4c7ec7a416344c260a64b4b",
       "sourceRecordSha256": "33ab145e1f17fa8136faeb544b8a748191f601712fd2188e55c8a2f2338918a4",
-      "outputSha256": "4d6e447f8b91fbcdd9a54c5116a2c3172bc8e1332616ea66496aa0dd433850b2",
+      "outputSha256": "afaecabe94dfd3d7c1f64b9fa1a6161e276a676d18f1410f9395b1b1d798988f",
       "counts": {
         "systems": 32,
         "damageCells": 496,
@@ -1927,7 +1927,7 @@
       "hullId": "earth-hecate-beta-v1-2e-v3",
       "sourceGitBlob": "87638d30ffdaf18e46616081f1d7d83bd71e660b",
       "sourceRecordSha256": "603a0f975bf969b23d481c9ee677d5d30451aebfbdf0f2c8687e57dfcfb6e841",
-      "outputSha256": "45a51b861262537aeebc93f58bf923fe3a6ce1de19242beaad60b44b0cc2f14f",
+      "outputSha256": "0caee1ac4562bbd08c6cd714ca4f075bd75e718d497c9e83f0e4fdc40d8be470",
       "counts": {
         "systems": 34,
         "damageCells": 528,
@@ -1942,7 +1942,7 @@
       "hullId": "earth-hermes-v2-2e-sf",
       "sourceGitBlob": "7fa219e20acf2afcda60a5fa33e42561ff204923",
       "sourceRecordSha256": "314b7eaed761e6ac7952024698dd8be4f7ae41c1ebb06946d61ee5a6bc8b8c21",
-      "outputSha256": "9f1484e9c2765f63201528ffcdbc69687fdc41e764fcfbdc686f795b6f0f05c0",
+      "outputSha256": "d9e7ba5388ed6c35fa5323d9de360eb5fb524eed7b8d5411d7c19e3bf45b4fad",
       "counts": {
         "systems": 24,
         "damageCells": 335,
@@ -1957,7 +1957,7 @@
       "hullId": "earth-hyperion-aegis-cruiser-v2-2e-sf",
       "sourceGitBlob": "92754dd783184759c47f1bbc325e5751b8cd2c2b",
       "sourceRecordSha256": "170f0d58e3ab71f79796db3f0963dd78f97e5843d420769d35e70caef0ce4a9d",
-      "outputSha256": "4e6bf3880a1eabb7f10984bf2d5297f43bcc954a3727d6378441311fe3926a41",
+      "outputSha256": "7e7f764473b356828a96525a069fff150f63828921e55276674a6cdaa6f45461",
       "counts": {
         "systems": 35,
         "damageCells": 515,
@@ -1972,7 +1972,7 @@
       "hullId": "earth-hyperion-alpha-v1-2e-dw",
       "sourceGitBlob": "a7a1b83c7a6fc19d8d69cf8b82d5b2df7b0a3384",
       "sourceRecordSha256": "be70c1e28d8a519b8de0c7b3af0f29ed4a2b4b74d0f071f6b5576088c823a547",
-      "outputSha256": "d5e5f27c6e4fe0da81c0f9678a41eae86c4b6ac6368840bf7c3b51d32d53bc7f",
+      "outputSha256": "f959bb9d41af13f066a35c8136512868283008742d1216f85d3cc5c304e7cf12",
       "counts": {
         "systems": 32,
         "damageCells": 499,
@@ -1987,7 +1987,7 @@
       "hullId": "earth-hyperion-command-cruiser-v2-2e-sf",
       "sourceGitBlob": "0ef52fe5ebfa237b39f163a3c3cb746e6782daf9",
       "sourceRecordSha256": "1ed37e6f383658ce7d102dbd5c4ccad8d837af795673fa1a41a2afbc36c6740f",
-      "outputSha256": "d5f5c3fb1cdffab3a30e342e9b70e0d5a4b59bc1795c61beb7a5c6fdea1a398e",
+      "outputSha256": "82579ff9848884ef8b79e0fbf4b1fba29a7d98914c7fc0239f102cb7408f37c8",
       "counts": {
         "systems": 32,
         "damageCells": 521,
@@ -2002,7 +2002,7 @@
       "hullId": "earth-hyperion-missile-cruiser-v2-2e-sf",
       "sourceGitBlob": "9cc92d9b679b4293db7dc18adf054a0494b1c90e",
       "sourceRecordSha256": "65899b259cf07d778f5fea5dbc469697de45a3aeac9f309c35ec597d73747185",
-      "outputSha256": "05901a5a002314e8e1129ef4ee580dd63181acf6a78e9e17161819130b71497b",
+      "outputSha256": "afc36351917f2f7fc68e8df995592cb47ae88dfe93d15903b0d7c744d7b55dfb",
       "counts": {
         "systems": 31,
         "damageCells": 494,
@@ -2017,7 +2017,7 @@
       "hullId": "earth-hyperion-patrol-cruiser-v2-2e-v4",
       "sourceGitBlob": "0a6197c7161add1cd11b5c64206fe40f399ec1c5",
       "sourceRecordSha256": "afc519bf8dec96ca30b9d16c534786946b3a28c34510eb2fff614cbc703f7f87",
-      "outputSha256": "6e214cde7964becd520f1d44f7ad86c520656167bc773354956c2c960adb2eab",
+      "outputSha256": "3ec8efd7ef3ec0f5172f5ba756a6e6d77a3a0a4ddc330258c9a107d366eb7115",
       "counts": {
         "systems": 34,
         "damageCells": 533,
@@ -2032,7 +2032,7 @@
       "hullId": "earth-hyperion-pulse-cruiser-v2-2e-sf",
       "sourceGitBlob": "a456cfd7d03c5ad4db85ef40344b1785751a9716",
       "sourceRecordSha256": "3f3285168ff4bc2140fd988609c71f945ec7cbfecc004fd6f05e5d19eb79da50",
-      "outputSha256": "e8971faed445d1ee0217239d951ed1bbbd61730a505c496a5c5798b27784a399",
+      "outputSha256": "3159e19db90cd13b6c1ab89ffeb9d595f580580ceb5ea7af47ffd6544148e65a",
       "counts": {
         "systems": 34,
         "damageCells": 519,
@@ -2047,7 +2047,7 @@
       "hullId": "earth-hyperion-rail-cruiser-v2-2e-sf",
       "sourceGitBlob": "5176d2a2366bc73d88e2eb0a41c3151e752adc69",
       "sourceRecordSha256": "97d0797c1e07f417751e3ce91f8e75ee0d386e3d08f8d24894d614affb9b8b54",
-      "outputSha256": "503324e5454229487e2da13bb3c4adb91e6a9f3bfcad43a402b4401e14976557",
+      "outputSha256": "b89e1147f10919171d4047e3089a8bc2407306b51daafeef8a2cf5136cd7509c",
       "counts": {
         "systems": 32,
         "damageCells": 524,
@@ -2062,7 +2062,7 @@
       "hullId": "earth-hyperion-v3-2e-sf",
       "sourceGitBlob": "7d6c1cd05d65a395fea4d39e64e5acbfb540d961",
       "sourceRecordSha256": "e8da235d984281d2c143ea1f9d58aa8d8f365005f7aaab8c67798e5069812300",
-      "outputSha256": "49519dfc7a09c67636937ebb485fac97f0ea8508f38a0133a83707c10ae905ec",
+      "outputSha256": "1b24b8db2b73b5ba87e841016d6c82b41237e7e6a7771662bf437504fa5dd62a",
       "counts": {
         "systems": 34,
         "damageCells": 529,
@@ -2077,7 +2077,7 @@
       "hullId": "earth-laertes-police-corvette-v1-2e-v3",
       "sourceGitBlob": "12b5968d9542cc5c555beb083e1c6bbe50eb7644",
       "sourceRecordSha256": "2446bbdb72b75ed5bac0ed4505809c02292f5bf020c31eda3e58b5a2e924eff2",
-      "outputSha256": "4d08c0c1f8dff5e721ccbf07201017e43daaafa79de4bb078464b6268c6b8289",
+      "outputSha256": "9cc42dfda479cad5f6a24ca9ebd6b9161f199d13922981ae039e78b2ee34ae76",
       "counts": {
         "systems": 20,
         "damageCells": 162,
@@ -2092,7 +2092,7 @@
       "hullId": "earth-nova-alpha-v2-2e-sf2",
       "sourceGitBlob": "7377d9feeaaf82027928a5c71fb626841fcfccfd",
       "sourceRecordSha256": "a58241b9dac8374adfdf1d69f121ef243cc27d2d2a78df09f1005c795d2f8ee8",
-      "outputSha256": "284128a5647c255ccd85d9e73783f24ba9bbecb1edde6f42b67774f662f2cbb1",
+      "outputSha256": "59bae2ed56da44ce547d59a9cbaa746bc9776c57ace005e5b684cf8c47d38edf",
       "counts": {
         "systems": 41,
         "damageCells": 609,
@@ -2107,7 +2107,7 @@
       "hullId": "earth-nova-v3-2e-sf",
       "sourceGitBlob": "4a482623349dab806b50f36a39566f108443c9a3",
       "sourceRecordSha256": "385201a5e823e4cc1597ef9af6a5dec78e9c019c9c4d66e55c29ad53b0673e0e",
-      "outputSha256": "43f2515e0112994630f5049b425ed3bcff43520a662bf12eb3a9f2d3fe66d889",
+      "outputSha256": "277dc57623fa13d74c2ca4e92956fc7cb42c9eda841bb267deb19958b1beaa9e",
       "counts": {
         "systems": 41,
         "damageCells": 691,
@@ -2122,7 +2122,7 @@
       "hullId": "earth-olympus-alpha-v1-2e-dw",
       "sourceGitBlob": "2357da9f9469ee8527e2f03366c624fd826e9abe",
       "sourceRecordSha256": "354221d4ac80757bd980ed73a64a2f364f08894fdfe9076699f763f15c7abbe0",
-      "outputSha256": "c28aebbddc8efd6ae054a2996238290f3627ca38383c6c5406f35bacb8a60a0e",
+      "outputSha256": "a3b3f2f0deae967a2742e0aeb3170faf471f817fc67e8c601e42918892663797",
       "counts": {
         "systems": 25,
         "damageCells": 314,
@@ -2137,7 +2137,7 @@
       "hullId": "earth-olympus-gunship-v2-2e-sf",
       "sourceGitBlob": "7b30664b946c863e680a79460ac9021c07b81e5b",
       "sourceRecordSha256": "4c4b9b822d0b3b859c452bb63744eca35fce22d2b7e1829b97e7691f52df2da8",
-      "outputSha256": "34cfef768e62d0d1107add30827182fe882043472f36f73e61df0a9a8a3c8d2f",
+      "outputSha256": "07fbf6d1b1661274961e281c8007cd18b38fd6dd3d73a2eb2f168f88e849634f",
       "counts": {
         "systems": 26,
         "damageCells": 341,
@@ -2152,7 +2152,7 @@
       "hullId": "earth-olympus-v3-2e-sf",
       "sourceGitBlob": "ce686eb2694062319fd30fdf15248817c4456b0f",
       "sourceRecordSha256": "500376b97a1257b4a0963af0cb98953a0736c2514f2b1a7e233b09e778fdedab",
-      "outputSha256": "1cb27bfc9c944b057a869e802e5e825b7e9558dd65f718e7e4d73b40eaccb689",
+      "outputSha256": "d1e7bc794b8d11d47e3ed8cf9bbdc5e40ba179e3e2a1b55e653294ffbed1eb53",
       "counts": {
         "systems": 26,
         "damageCells": 341,
@@ -2167,7 +2167,7 @@
       "hullId": "earth-omega-command-destroyer-v2-2e-sf",
       "sourceGitBlob": "ff96d282fc05833b669b0c71de5711b468bc8437",
       "sourceRecordSha256": "aa1e10d9f0101d7f71cb43cdf1b8a97253fe68aabf9efd963da6511fbf787f32",
-      "outputSha256": "d3ecf1bc586f487c5f79c876fa8e2e5fb3fcf4346f27bacedd95a3a4ce2bde5b",
+      "outputSha256": "5fe0368fdcf5ea10df674269b171e25e09e278a097dd3115ea9038f95bb2e8c1",
       "counts": {
         "systems": 44,
         "damageCells": 659,
@@ -2182,7 +2182,7 @@
       "hullId": "earth-omega-pulse-v2-2e-sf",
       "sourceGitBlob": "4b9dc3f7e670aee1b77bc4455ae5205daf954b9d",
       "sourceRecordSha256": "7036831da0b85371459af6b14251d78e17c5d815c29aac4d40ced0e54aebde64",
-      "outputSha256": "26eb471481de4acaa05d24e2ffbde80acf86545b477a2bcccb054f9f3bd519e6",
+      "outputSha256": "ec249a3d00c24685aa91e09082f17dabfebc1294137782024ee43d10a06d2cbe",
       "counts": {
         "systems": 45,
         "damageCells": 643,
@@ -2197,7 +2197,7 @@
       "hullId": "earth-omega-v3-2e-sf",
       "sourceGitBlob": "baae9a8ee76f5c31625de695ee1db422a78dc526",
       "sourceRecordSha256": "dfcf1f1878da458d0226c8101f55824e6d4214ce7b53ca58b0f947e30ffaae9d",
-      "outputSha256": "746f65f606d55f491ebdb7aae89ec819f96140a8e76ffaa1e78bf020e24d5ba8",
+      "outputSha256": "6e17d835a5d8653f8ac290a9e97fa9650a746b89149e3c16b4e19ec1dfe5f726",
       "counts": {
         "systems": 43,
         "damageCells": 639,
@@ -2212,7 +2212,7 @@
       "hullId": "earth-oracle-light-cruiser-v1-2e-v3",
       "sourceGitBlob": "a36e8e8213801de9235c97466211f1434a261672",
       "sourceRecordSha256": "028c5c2112bf784264eb51f8ec2eb563a19f978dbd4c4a49ccd3a4c5082c92dc",
-      "outputSha256": "cd67a33e41eb1eea57e90a098ee663e8ede0b59420ad8e1632db306ff6a099df",
+      "outputSha256": "ab0026d9f9048076e761604f24277c25018c607a78d78b82c69cf752d0768176",
       "counts": {
         "systems": 31,
         "damageCells": 479,
@@ -2227,7 +2227,7 @@
       "hullId": "earth-oracle-v2-2e-sf",
       "sourceGitBlob": "d612422a5b0b7633c21f09283d86a90bfc990d0c",
       "sourceRecordSha256": "f7bccb5e2e0fd63add41751b602801e98ed463e3bc42542d7e584e0e5b355b7c",
-      "outputSha256": "8202846459706003fb1a6a26f13d7ed88cc93daec60ba38b427cbed62320fe9d",
+      "outputSha256": "4ef237d082050f3be5eb8e7ea6d7761dc4de927fd133c3c16e2039ab549546f5",
       "counts": {
         "systems": 31,
         "damageCells": 486,
@@ -2242,7 +2242,7 @@
       "hullId": "earth-orestes-gamma-v2-2e-sf2",
       "sourceGitBlob": "54dfa6583ccf3e27f803e8be332bb6f344fb5eb5",
       "sourceRecordSha256": "49ebbcc9023a4cd9a6af82aa4c95f96388dcbf7e13d660957cb24e782941f917",
-      "outputSha256": "515497b65de622d5bf8023025b73900af88b505e88cd3ed8caa63cf6fcefc26f",
+      "outputSha256": "103c02f242743c39caf732bdb3e5f4bc45e51eef5c107e39ba5d9f5765bf6910",
       "counts": {
         "systems": 28,
         "damageCells": 493,
@@ -2257,7 +2257,7 @@
       "hullId": "earth-orestes-v2-2e-sf",
       "sourceGitBlob": "98a424039ff8754da9b228205621c25ece32895f",
       "sourceRecordSha256": "09c67af2b664376dc5a79ae3acb1311c32349c943ee11563edf58e4b3f3633dc",
-      "outputSha256": "7c102e4219a231ce072c1c96941e472edf36890d7b4fbe5d4d06c06f969390c6",
+      "outputSha256": "e9b6bde2ed36e99a7e7313edab340caa88e0ccbe252f1c6d3282b42e17942d11",
       "counts": {
         "systems": 28,
         "damageCells": 495,
@@ -2272,7 +2272,7 @@
       "hullId": "earth-orion-v2-2e-sf",
       "sourceGitBlob": "778cb3169f8bc5718b016ef09a931adb516c9124",
       "sourceRecordSha256": "553c28aec1b8bd95a8a10a08641466a71a33ab3cae54b6e216664f0ea4913260",
-      "outputSha256": "af3b2d4675df6b31012c9aa5e06608f5b17dd87db3b276cfed1a1f047ceb6363",
+      "outputSha256": "46b288c851e1f42b0d15022ed09740ea54890531d43506e7b1e194df2b315c6e",
       "counts": {
         "systems": 57,
         "damageCells": 835,
@@ -2287,7 +2287,7 @@
       "hullId": "earth-osat-heavy-alpha-v2-2e-sf",
       "sourceGitBlob": "7850fad44c7717a64b276287f14e8da2e4e18dde",
       "sourceRecordSha256": "19f4c9fca51a5eebfd6c0a440fa1c0eb12481f2afd7e6b0e80c5f1eacf391e94",
-      "outputSha256": "a1bdaef299c5d2b4920b8d9b80deaf2b2054e26c2133e914b97a304d8730ea5d",
+      "outputSha256": "a54343f8c1935cab51ebf776c7fcb47302cb125c556ee40089fc61dff4603c15",
       "counts": {
         "systems": 16,
         "damageCells": 232,
@@ -2302,7 +2302,7 @@
       "hullId": "earth-osat-heavy-beta-v2-2e-sf",
       "sourceGitBlob": "c66f43734288ccf1438e23706fae66eba8fd5c01",
       "sourceRecordSha256": "914640ab0d1cfc63b541ef580d6c9e31777b3f2c936dfc8a780eb731308b7769",
-      "outputSha256": "fee07578d4eb06e3c8495583bcc526d1d0901f10a17e9003e8de3163973a4ed5",
+      "outputSha256": "ab827f928c44a9e1c69c4c4cf6049041f4b30e33a595c4e1d0780c15bab2e41a",
       "counts": {
         "systems": 15,
         "damageCells": 228,
@@ -2317,7 +2317,7 @@
       "hullId": "earth-osat-standard-v2-2e-sf",
       "sourceGitBlob": "3d481bdd93c8207e5e14b887e51c57ec69333f5a",
       "sourceRecordSha256": "efcab62250bf57cfb9888e9c21e0006c230974fabc76397ddb5565116b5315c1",
-      "outputSha256": "359f8d4d2cca0cb693443f732b61996709ba0e76bc8c755caf861f39040061f6",
+      "outputSha256": "acbf62b2632db8a61bf1f119a507abe1b14875f2510e0856a3d9699a98b5cf86",
       "counts": {
         "systems": 9,
         "damageCells": 80,
@@ -2332,7 +2332,7 @@
       "hullId": "earth-poseidon-v2-2e-sf",
       "sourceGitBlob": "c8b4db0f3dbce05e632932ee2c3968f367962a9b",
       "sourceRecordSha256": "6b2631415cb2b3fedf2fbc6fecc975613a6181b1b21af6c93e0701b0baaf82bc",
-      "outputSha256": "c2385aa7f3f17d2ca1f9f05a6269a2ffa098418855589bd92830036b2812e03c",
+      "outputSha256": "0176479f317d617b95c6131fe3969cc0f5778d2e51f201721df14d6bd0c0a303",
       "counts": {
         "systems": 46,
         "damageCells": 790,
@@ -2347,7 +2347,7 @@
       "hullId": "earth-sagittarius-v2-2e-sf",
       "sourceGitBlob": "45385a7a745b16003f1eafe3e0cf4e69eb13064e",
       "sourceRecordSha256": "a64bf4ce5b0963d9d2d67389e2d390f1428074a0c984e0d871441c798079a9b5",
-      "outputSha256": "787f778f4423c57e2ce0ad4385082424c08a9672946018fb460390322722d4ce",
+      "outputSha256": "2a7f2c777220f85fe0369b10657a7baf8e243e8be20303718bf8e05a2a3008cc",
       "counts": {
         "systems": 29,
         "damageCells": 435,
@@ -2362,7 +2362,7 @@
       "hullId": "earth-tethys-laser-boat-v2-2e-sf",
       "sourceGitBlob": "ff064fa5d115b127e284a1cef45b463cdb6183b3",
       "sourceRecordSha256": "de82e001ebe25bb909ea9497d43098a258426918b9a0aa30139345209ce5155e",
-      "outputSha256": "1b0e3eedce5bef365bc222eaaa5a9971bcefadde066b3424321fec9409593b89",
+      "outputSha256": "9f0cd02baf1f3b66e3c92ddd4893dddf8590f2db2a3841c482c0f325594f41a9",
       "counts": {
         "systems": 20,
         "damageCells": 177,
@@ -2377,7 +2377,7 @@
       "hullId": "earth-tethys-missile-boat-v2-2e-sf",
       "sourceGitBlob": "8e27259de1baa456179e516b90bb8dd2a408b81f",
       "sourceRecordSha256": "85af663fe7025de6e6cbbf3b7d07044c76ca89f33aed333b5c87aa75b911972f",
-      "outputSha256": "f9b62fee5fe77ddb89a0afeae86bb1b9e0e8fb1b07be8329095a3acfbae81644",
+      "outputSha256": "c050444e96c59a18f80347f28ab11f480c12c1a11ccda1660a901700b97dd22f",
       "counts": {
         "systems": 20,
         "damageCells": 177,
@@ -2392,7 +2392,7 @@
       "hullId": "earth-tethys-plasma-boat-v1-2e-v3",
       "sourceGitBlob": "eb65364f7fa4d5797070cc93438a4cffe126de79",
       "sourceRecordSha256": "dbf2f15137f2a5ad6c715aaca7199707243f01dde70869c0d892f302188c7c0b",
-      "outputSha256": "c26f812f4fa50f52969b8a47cdb65cb02343bdcf5cdd837a1d6f89624c53fc09",
+      "outputSha256": "c5b145b7c68f3cdabcec234f4d4987bd7b7ab103d27201eefa27f9475700af56",
       "counts": {
         "systems": 20,
         "damageCells": 169,
@@ -2407,7 +2407,7 @@
       "hullId": "earth-tethys-police-leader-v2-2e-sf",
       "sourceGitBlob": "6732d6d1225cae5d6b11011bbba6ab3dd79fcd58",
       "sourceRecordSha256": "3f44156b1ed57c72d6aa090d98413e50ada0655b99dd2bf6d63c62b33d2031f5",
-      "outputSha256": "b1346e1f97493bc4abc9a3b1397ed185689f96216b931ed248e158b5062971aa",
+      "outputSha256": "7115f1f258a51faa3fcb9a21c7390ba9808de12afd6394bfc2cf07e3367f7ca8",
       "counts": {
         "systems": 20,
         "damageCells": 182,
@@ -2422,7 +2422,7 @@
       "hullId": "earth-tethys-v2-2e-sf",
       "sourceGitBlob": "83843fac18ff1f3c57b4d750eb5f9d1187d90742",
       "sourceRecordSha256": "159a44a4746635df519b02df89c499b57180cc8658d01d0acf7eeab28317995b",
-      "outputSha256": "4ade70507b4640e720a9ab6f1f44f5337ec793130f5dd4115f83e459ada0c7e8",
+      "outputSha256": "59aff1d65513365cd4254f48e3a66a16eb5d35e09515c3f529fbdbc3612eb399",
       "counts": {
         "systems": 20,
         "damageCells": 177,
@@ -2437,7 +2437,7 @@
       "hullId": "earth-warlock-v1-2e-s3",
       "sourceGitBlob": "3cf6342661a7d7dc84a56da4c1e83d83f2ecfe29",
       "sourceRecordSha256": "31ba709ae96eb57116bcd8b46c4ff1d767a752ac7ab8c23e6333d03793cf2199",
-      "outputSha256": "2482282289f0cdb27b3026d2481aa83a4ac9cdedf37ddbb7b148e545573509bd",
+      "outputSha256": "e1328b0bb5c09269372fc7e9e75c472548ef41f73b80dd395b3f284e28290578",
       "counts": {
         "systems": 53,
         "damageCells": 837,
@@ -2452,7 +2452,7 @@
       "hullId": "minbari-ashinar-v1-2e-babcom-2067",
       "sourceGitBlob": "16b4cb29059895266a6d88451eed778a7ae58d30",
       "sourceRecordSha256": "2b833a9f577efba5a2840ab418faee02f5e3ad0ac4af4a6ddda802bc75435865",
-      "outputSha256": "004bbed6876073e8e3557feafafcd1e6f423fe5a67e0f136d04ef941bc85f395",
+      "outputSha256": "9df348897daee2a62903a25869143ff44f3f26486f738dc5fb9af5286c06e183",
       "counts": {
         "systems": 27,
         "damageCells": 440,
@@ -2467,7 +2467,7 @@
       "hullId": "minbari-ashinar-v1-2e-babcom",
       "sourceGitBlob": "16b4cb29059895266a6d88451eed778a7ae58d30",
       "sourceRecordSha256": "2b833a9f577efba5a2840ab418faee02f5e3ad0ac4af4a6ddda802bc75435865",
-      "outputSha256": "004bbed6876073e8e3557feafafcd1e6f423fe5a67e0f136d04ef941bc85f395",
+      "outputSha256": "9df348897daee2a62903a25869143ff44f3f26486f738dc5fb9af5286c06e183",
       "counts": {
         "systems": 27,
         "damageCells": 440,
@@ -2482,7 +2482,7 @@
       "hullId": "minbari-ashinta-v2-2e-sf",
       "sourceGitBlob": "b8c084983b11db34d57c452f2b2218299131d96d",
       "sourceRecordSha256": "62d8a6a7343b496d9a56072fb9abc68e134a4e936b17b140f5c8d28768102933",
-      "outputSha256": "a0fee7abe326b4bb9346b2318729af5ae234ffd66b3c26cc510bbdc70b3ad37d",
+      "outputSha256": "50b76fbeabaf36b0f6d7e1f444150fa0e5680c4016e5dc513b8eb55ed660b4f0",
       "counts": {
         "systems": 28,
         "damageCells": 474,
@@ -2497,7 +2497,7 @@
       "hullId": "minbari-black-star-ii-v1-2e-g",
       "sourceGitBlob": "5a1b781f47b868bad1b191ccccd44e779447da8c",
       "sourceRecordSha256": "9f17445c0f56e6575a8f82feec1dd3d2d8e20dfc516ee95b14061a68141d3522",
-      "outputSha256": "db8888cef0ed63f88d5abd882fadea1f47726830355f5d5e920efdc3b25f3887",
+      "outputSha256": "d58b531a681d6bed02ef3251705f809ce14811659da07235817009639db3f65a",
       "counts": {
         "systems": 20,
         "damageCells": 255,
@@ -2512,7 +2512,7 @@
       "hullId": "minbari-blue-dwarf-v1-4-r1",
       "sourceGitBlob": "5724d618a87f13163913c251b0be6579d8bf623a",
       "sourceRecordSha256": "867b1f3ff6d6934fe6e02089dc6416dbdf4e2a9cbe2e9a94b16299b24060563b",
-      "outputSha256": "e2f6891e89cf3caba6d1bbdcb728c157c1b58247d861e9483ddc71041fdc1ca4",
+      "outputSha256": "b5b3313f61da9abca25c2f3cabcde2cd6d4e4cc610448534b55cd6e4c95ec249",
       "counts": {
         "systems": 10,
         "damageCells": 104,
@@ -2527,7 +2527,7 @@
       "hullId": "minbari-drala-fi-v1-r1",
       "sourceGitBlob": "9fdbb305fc421d27eeca725c6577297e5d250dc3",
       "sourceRecordSha256": "da26c4cc143c286c43e99aa89d990662bd34d71d1e0ce15ad4e080ace72ca8a1",
-      "outputSha256": "974ffbde97976265b2beac9be5ab43ad8908cbaabaa8fecc067e6c97376449f2",
+      "outputSha256": "39b55d3b63e6fbe6cbbf1a2a68bfac0925f6e04090431432548b23534e3d6316",
       "counts": {
         "systems": 51,
         "damageCells": 1094,
@@ -2542,7 +2542,7 @@
       "hullId": "minbari-esharan-v2-2e-sf",
       "sourceGitBlob": "caeeeee023a169f78a9a9906db5896afaac9c785",
       "sourceRecordSha256": "6fbd5a350e8679fb3df7726f4ca348da114fca70a11bf3580796c24947c985f0",
-      "outputSha256": "aac66e662f85670d7da8ccd412d91512493c1659d6288c7fe9bd061009f2baf1",
+      "outputSha256": "7006450c9d99ebacde318c819ac60d3fac8099315f6f07424598691b4a3fadff",
       "counts": {
         "systems": 28,
         "damageCells": 474,
@@ -2557,7 +2557,7 @@
       "hullId": "minbari-grey-sharlin-v2-2e-sf",
       "sourceGitBlob": "7010da26c04fbba22bba90f2556155b0fb964a9f",
       "sourceRecordSha256": "a2ad9c225a6633344b1c565be24c89981305d6bee4b2d0d83de3cbd46789cf44",
-      "outputSha256": "064ca33f9be1365e86469ee11322b635ec427d63bf05c3fc77cbea2a6f8c9e03",
+      "outputSha256": "2455a2f26b32eaa1b1cfd3af63c882b4eb3a3c1d7c4d320069b74ddacac7591a",
       "counts": {
         "systems": 43,
         "damageCells": 943,
@@ -2572,7 +2572,7 @@
       "hullId": "minbari-leshath-v2-2e-sf",
       "sourceGitBlob": "b1f08a399c2287999ddf6d7e60614d3206e9af84",
       "sourceRecordSha256": "cac61fdc33345235bf032d260f21cc06054eeb68166dc3ba118025e5ad1565da",
-      "outputSha256": "33884959af6059ed1ca43eb63c1c42e38cf01d8652dbf8f872333a3fba47f26e",
+      "outputSha256": "1511f4b879e94193b6e4a89dea2328016d00deedb01d150abb2d32b6146f579b",
       "counts": {
         "systems": 32,
         "damageCells": 662,
@@ -2587,7 +2587,7 @@
       "hullId": "minbari-letann-v2-2e-sf2",
       "sourceGitBlob": "ca0dc242a585c43a8405d135c1be450274d00c3c",
       "sourceRecordSha256": "44f606a14dd34a6f15f284f4f8b1aa3bf1fefc373c3d89229a001a3c89585f9e",
-      "outputSha256": "20ce8b7b803dd1fbc96380201647b6d30ca2ec223e3f799256ae7741b4835f1f",
+      "outputSha256": "8622538fa5450f585edea99854ffc8f270e6177445668d5448ef99da720f49ea",
       "counts": {
         "systems": 23,
         "damageCells": 440,
@@ -2602,7 +2602,7 @@
       "hullId": "minbari-morshin-v2-2e-sf",
       "sourceGitBlob": "5b4dfbe59af6014fe848bb3dca8fc5be05df9a65",
       "sourceRecordSha256": "ee8287935a7f7a6a72387151cf569a8d4f82ca0efd8a69c093dbdf55cf7dc307",
-      "outputSha256": "89b21b7727099fc957e0ede9650dd0cd0bc689d4368c8faa58b8dced1d888523",
+      "outputSha256": "57b9f82829bac429616a880042a07cc291c63178962f45cebb0f190b7e7f7a31",
       "counts": {
         "systems": 24,
         "damageCells": 406,
@@ -2617,7 +2617,7 @@
       "hullId": "minbari-neshatan-v2-2e-sf",
       "sourceGitBlob": "216707c80ad428fe3d946d9e37bda0e0426bc747",
       "sourceRecordSha256": "2f28cabc846dc5d4f342c922f1e31fcb94b85c278d149f3b9677943cbcba796e",
-      "outputSha256": "881f086a6420ccde18f19b7f3704a7e2afd18d844c27b9a8e34d411a0cfa8603",
+      "outputSha256": "c7193b1225ec5f1e22efeb5ddfdc4efe7bb8349372ee62689f91487361d51b1e",
       "counts": {
         "systems": 31,
         "damageCells": 743,
@@ -2632,7 +2632,7 @@
       "hullId": "minbari-neshati-v1-r1",
       "sourceGitBlob": "035385232e4db48a8de6ce452df77eba42519453",
       "sourceRecordSha256": "e65b1ed3c2d8a4e8a6c8d5659ed4fc534ccaf39d48c96ec7c6c3fd1584c5e47c",
-      "outputSha256": "79b1f464cb15b06534668c9d3b4f4d50c00675ca8378a5bbfb903317ecdf45c3",
+      "outputSha256": "4a275b158cb9732a8c375f1aa29584f918de34d7b4d6a37a6e2dc9bba86a287e",
       "counts": {
         "systems": 31,
         "damageCells": 729,
@@ -2647,7 +2647,7 @@
       "hullId": "minbari-retlata-v2-2e-sf2",
       "sourceGitBlob": "46ad01573ac37805fc460e657de9367e41720772",
       "sourceRecordSha256": "0837ae667fa8c0a82e4a969238b0378d7529e196756f6c66d6a95ebd8dca7d8c",
-      "outputSha256": "57611e5dfded853211ab4db715523d4f53a0672d79f6f53700db42b69f756264",
+      "outputSha256": "c33fffa6134bb3e54aa74935397c0c69d6df837ff9f4beed90d9bea3536c014a",
       "counts": {
         "systems": 29,
         "damageCells": 518,
@@ -2662,7 +2662,7 @@
       "hullId": "minbari-rogata-v2-2e-sf",
       "sourceGitBlob": "9dfc0a66c805b5cb8846ad3863243cf78be388e3",
       "sourceRecordSha256": "b3dfedc74ef437b6671e7a25943b2b694dd79cb7e4324f2ebbbb9bda07d18af3",
-      "outputSha256": "082d7a1afb59b3f1a94034e680df9eac27e3b8896b10badb57aefbe9dd786a55",
+      "outputSha256": "8a3ae3b3e6b39d8118f40f74615383af0db16a5b181a1ecab0e09ed3b142beba",
       "counts": {
         "systems": 28,
         "damageCells": 436,
@@ -2677,7 +2677,7 @@
       "hullId": "minbari-rolatha-v1-2e-rp2",
       "sourceGitBlob": "867c81180491128897e19269fa32ff875e402b28",
       "sourceRecordSha256": "085675c245dfdbb25aab3dd420040f98db838bb7413a3a61296c8d7f93664e28",
-      "outputSha256": "67ee94bfd5cd8451583b18b9e32dac4341be0157a5285a64fb39bcfd2d503bf0",
+      "outputSha256": "e7359000cb52c7aa354621dff15fb27b287a9ec1dbdb3332f2361362ec90d4f2",
       "counts": {
         "systems": 15,
         "damageCells": 303,
@@ -2692,7 +2692,7 @@
       "hullId": "minbari-rolentha-v2-2e-sf2",
       "sourceGitBlob": "5edbd629a5d930d1c59071bd1b1c63aac032c238",
       "sourceRecordSha256": "c2023155e683bdc67fcd6590fd5d012a758abe64758f229672e40d459e21c957",
-      "outputSha256": "d9c86be6e36db84accd73e30f11b18cc3eee7b2aa2244d4685506ac783c200df",
+      "outputSha256": "c4edc009208ffcb3d376577593bc1ad5f27d74a7f152baa932d5432cdab674e7",
       "counts": {
         "systems": 28,
         "damageCells": 440,
@@ -2707,7 +2707,7 @@
       "hullId": "minbari-shantavi-v2-2e-sf",
       "sourceGitBlob": "fbb253daed2a09fb6d301d6bfc87e7ecdfac628f",
       "sourceRecordSha256": "5d3c04d90241e6aae2f572f760de608803605d031db3919651bc04667a1dcc93",
-      "outputSha256": "97cd953ca59a3f8bf2bac90e91e2dc8d6ca0faf1ecff656621f3615fd6d6a0a6",
+      "outputSha256": "369a72fc4706d6eb58b8bc3045a96ee7dcc27569b683325356cb9c8b437c832d",
       "counts": {
         "systems": 22,
         "damageCells": 439,
@@ -2722,7 +2722,7 @@
       "hullId": "minbari-sharaal-v2-2e-sf",
       "sourceGitBlob": "c18d17903d41130a9b34c3306794428290011033",
       "sourceRecordSha256": "f80d6f01b82e2b07e91bc15c345f078613f316251638a11990704e106f446ade",
-      "outputSha256": "9a6175cdeff781efc1bd2e8bc80da6452e4b1e1851508df1173f829d21805e3e",
+      "outputSha256": "ed35d32338ee7f132dc00015c653f01662d6b3d9810a6f0bccce9800566982f3",
       "counts": {
         "systems": 38,
         "damageCells": 820,
@@ -2737,7 +2737,7 @@
       "hullId": "minbari-shargoti-v2-2e-sf",
       "sourceGitBlob": "15bfc6a037e6b514fe526537ddbfdf42fbac1d45",
       "sourceRecordSha256": "c9f0b186d66f0f1bc90b945517ff7fb5d7e67d59cbf0a999d311cd07a0149872",
-      "outputSha256": "f7ee2e431a1ff21f9be25486dd9d02846e4f1e7c131549adda8e861641835acd",
+      "outputSha256": "e23652ff83bc4c3415d6b2e47d97bdf4c414bf5926c6beda50c9aec22a1ce156",
       "counts": {
         "systems": 51,
         "damageCells": 1090,
@@ -2752,7 +2752,7 @@
       "hullId": "minbari-sharlin-v3-2e-sf",
       "sourceGitBlob": "84c3b1ee111a82ce1d6f9366e3ea34e010a95fbe",
       "sourceRecordSha256": "11920003b07df9cbf202c3269c38c96029dbc7770882677ee840b52a00075379",
-      "outputSha256": "0071c2494625729cdc57e3c017883c61bbfaea69e5a279d465e5240e2170d785",
+      "outputSha256": "67a8350077daef1c316ed2d0ba1f5ea89f55cb988d1863a6344cfd84fb00379d",
       "counts": {
         "systems": 43,
         "damageCells": 927,
@@ -2767,7 +2767,7 @@
       "hullId": "minbari-sharzha-v1-2e-babcom",
       "sourceGitBlob": "fc51d3fba038c4820ef23035a2c0371af9334824",
       "sourceRecordSha256": "4af751a67c0e9846b97563ec03317546e32983fecfd86aafaba354a4e9dd8bfb",
-      "outputSha256": "80cb762372169d5c0414253dd92b1e3864757caa6a54dacb9233ced478dfc319",
+      "outputSha256": "84c4f33170bd60f85b7373ff5f1e031b0a8b45f6c4f52552cbd3adf64a6ac0bb",
       "counts": {
         "systems": 43,
         "damageCells": 936,
@@ -2782,7 +2782,7 @@
       "hullId": "minbari-shaveen-police-leader-v3-2e-v4",
       "sourceGitBlob": "9081743ad3a2c6af695095080cc7964257ae2fde",
       "sourceRecordSha256": "b5716ae918465ad8fa8bd8dae18b090a462342b61c4433b75630b35f86aba7ba",
-      "outputSha256": "2ed4e9e84071899d75639f1c21f6357f3270ef481dba24f4d6ed86aa3513cc2b",
+      "outputSha256": "fad42be25f5eacaa608f9c064d3bbec471229d3b0001e5e4079f36a04fafbcdd",
       "counts": {
         "systems": 19,
         "damageCells": 214,
@@ -2797,7 +2797,7 @@
       "hullId": "minbari-shaveen-v1-2e-rpp",
       "sourceGitBlob": "6695f07e431326a0fa7d70d55d4923799c4552f5",
       "sourceRecordSha256": "279a67aa71a9cfdee5c07f55d563d627cda9a40b165da3a07d20e91ecd7e2d28",
-      "outputSha256": "7184d8722923f12ea7a2a3b0ad9daa388a7ee312ee77823056d12ad890cc40e7",
+      "outputSha256": "2a90b940a814a4492a57796813b0c23d0ae7020f23fa270ac8331cb11ad9debc",
       "counts": {
         "systems": 19,
         "damageCells": 212,
@@ -2812,7 +2812,7 @@
       "hullId": "minbari-sheganna-v2-2e-sf",
       "sourceGitBlob": "00f11d348a7a04164f26c3094f8fee4e0554cde9",
       "sourceRecordSha256": "a2e58715b5a77e47abb0b3d05a80e36a363bff2e976081b3cdb836f015873174",
-      "outputSha256": "8112821879797ad406c6b0802b817a14dd553a7a168259493911b891d508c4b9",
+      "outputSha256": "72ce4ed7b4afb70d28126eeab8994a099bb1599fb20d43b739b3c3292a5efa08",
       "counts": {
         "systems": 10,
         "damageCells": 106,
@@ -2827,7 +2827,7 @@
       "hullId": "minbari-tigara-v2-2e-sf",
       "sourceGitBlob": "1ee041954b0230773d933c1c02ed848625629346",
       "sourceRecordSha256": "7008b82826bde6b105ed160d3c5298159265995a619234d88d87f4e284c2b3ee",
-      "outputSha256": "69e7b013a5ffad4d8a30a22f712430fc23705e219fcda2f04f0a829243010ef7",
+      "outputSha256": "5115568df10a7991eadc7c947be2f523d4709f2dc64e79452ad77b195e66dc3d",
       "counts": {
         "systems": 33,
         "damageCells": 645,
@@ -2842,7 +2842,7 @@
       "hullId": "minbari-tigarin-v4-2e-v4",
       "sourceGitBlob": "1fa16a9a93d1fee06914a37b496b743dc8e236c3",
       "sourceRecordSha256": "11bc114867437ef256161c46562225338945880ce39f77455570c835e829e65b",
-      "outputSha256": "47507dca710aad430c0d411ee99e317d7df58349c87a099ad634a45b9f883003",
+      "outputSha256": "1386b409ea1de1b29625a0502b516f4273ae5f9f3a835072112853cd56f2fa5a",
       "counts": {
         "systems": 35,
         "damageCells": 683,
@@ -2857,7 +2857,7 @@
       "hullId": "minbari-tinashi-v3-2e-sf",
       "sourceGitBlob": "8aadc04972f80e0333eb10e79254124e2717d789",
       "sourceRecordSha256": "d9ef9ab761d88c46612283d3f3f1990a236cb91a05616208e4b0f5bab8b1c8cd",
-      "outputSha256": "8473a40b539538c084e80380b6d9358a959c7df9c850d9a8756e764e2dbca406",
+      "outputSha256": "932f1a929671f584c74afbeac9dd38c585f6acf1b96a2b6b3790d36fb80c8823",
       "counts": {
         "systems": 26,
         "damageCells": 464,
@@ -2872,7 +2872,7 @@
       "hullId": "minbari-tinshara-v1-2e-babcom-2053",
       "sourceGitBlob": "0780d951819cdf78f18f6d108797d0a185dcf5d9",
       "sourceRecordSha256": "622450849a4e49270c9a1fb5f0113f24113bd9baf1865a5368e771fa87110138",
-      "outputSha256": "ad2f29452694c071537250e2673fa12b69ca863b4e6f4557c8c059f86c725b54",
+      "outputSha256": "1e0c43ab4fcb4e503de73a122cea33e2e08dc2897e564b52c5a22f16068ea8c8",
       "counts": {
         "systems": 25,
         "damageCells": 424,
@@ -2887,7 +2887,7 @@
       "hullId": "minbari-tinshara-v1-2e-babcom",
       "sourceGitBlob": "0780d951819cdf78f18f6d108797d0a185dcf5d9",
       "sourceRecordSha256": "622450849a4e49270c9a1fb5f0113f24113bd9baf1865a5368e771fa87110138",
-      "outputSha256": "ad2f29452694c071537250e2673fa12b69ca863b4e6f4557c8c059f86c725b54",
+      "outputSha256": "1e0c43ab4fcb4e503de73a122cea33e2e08dc2897e564b52c5a22f16068ea8c8",
       "counts": {
         "systems": 25,
         "damageCells": 424,
@@ -2902,7 +2902,7 @@
       "hullId": "minbari-torotha-upgraded-v1-r1",
       "sourceGitBlob": "820dd2af151f6467933ecc4af30988d9a3424e83",
       "sourceRecordSha256": "26fb09a20800c3a31e6398ef9df922784cd11d178020307887be7d9d3a7dc8b0",
-      "outputSha256": "f8541c5e87f3e391e5d5a8a9b336814140d2f0b6dcabcb8d1228c2c1671d1fa3",
+      "outputSha256": "300cfd9b68dde0e266cc5f6665df2c2df945e47d16978f898ebefb4abcd4527d",
       "counts": {
         "systems": 18,
         "damageCells": 242,
@@ -2917,7 +2917,7 @@
       "hullId": "minbari-torotha-v2-2e-sf",
       "sourceGitBlob": "f6aec890ce5d3e390d35384330467418f683d321",
       "sourceRecordSha256": "e544b891e926b1c09f162e02a4daea41898d3bbb65ea7e9425430e05c8a560d6",
-      "outputSha256": "7fcbf84f0de1533827ee38ffbb451c5a55d4e334555de9fddf1797c1a6709e2e",
+      "outputSha256": "d9b88a1cb7a261255bd99e6842beb7e8649e7d7d61ba8826f4d7b5c60d707072",
       "counts": {
         "systems": 18,
         "damageCells": 238,
@@ -2932,7 +2932,7 @@
       "hullId": "minbari-tradana-v1-2e-s3",
       "sourceGitBlob": "497ec3e2223d6bda57412a953b7845f97134ce45",
       "sourceRecordSha256": "72623b46780117ccd3c68e3076af5a584c94787c1d7851232fd40b4877af59ee",
-      "outputSha256": "081ab557fe74f71b73bf34755c75a3e057e3e1ee077808a1b51bd49048ddd498",
+      "outputSha256": "9e1fec8ce9d7edc3bf6ff23ea9e0a23cd32deddaa84a5ca3b036924aae94eac3",
       "counts": {
         "systems": 20,
         "damageCells": 257,
@@ -2947,7 +2947,7 @@
       "hullId": "minbari-trolata-v4-2e-v4",
       "sourceGitBlob": "eef0ccffaabf314856898c02dda519266d42fdd0",
       "sourceRecordSha256": "b463ccef891aa6e3d7f289e0b466e2e5f71391ab2dfbacb729e1415f7cc38b20",
-      "outputSha256": "d92b55e91646d703af8a52e613ec5a50617ac1de9fd828a078da764e451ff754",
+      "outputSha256": "a7c2b593a55dc934bb0a5179b3040821380f35e138697a7af1a4a48b2b503347",
       "counts": {
         "systems": 31,
         "damageCells": 560,
@@ -2962,7 +2962,7 @@
       "hullId": "minbari-troligan-v2-2e-sf",
       "sourceGitBlob": "4e2e967f1fe2b2bd6b5bf923f57f2925c327779c",
       "sourceRecordSha256": "800d349b6aec99ef91414f3555f709744d9acbf5eb2270082671689c41537e39",
-      "outputSha256": "0c5e9d5c245703f2e6d6cf6a5fe0961f7020abcdafb20194d34ec69c8450bc91",
+      "outputSha256": "50cfa0d75d91beff9b1d1dc2aaa9d6a5a3a5b4682d18f0c592658fd57b058baf",
       "counts": {
         "systems": 29,
         "damageCells": 542,
@@ -2977,7 +2977,7 @@
       "hullId": "narn-arcismus-v2-2e-sf",
       "sourceGitBlob": "1b65b45f3bea418650a5219b34cb966e96c6ce98",
       "sourceRecordSha256": "59eae8594f0d59df2dc08eca3d3d24811ba214257050fbc11a4ac36647c6e041",
-      "outputSha256": "ea58fffc2bc28292680fb97d20f3af4ac5bf18020262dc5a9f1a319545473d6a",
+      "outputSha256": "82102b0aa6c813ea76d6711997f0e6c7c650024bc647eeeaa98f6055a511ea47",
       "counts": {
         "systems": 27,
         "damageCells": 436,
@@ -2992,7 +2992,7 @@
       "hullId": "narn-bintak-v2-2e-sf",
       "sourceGitBlob": "e5889c9b724d49704a87d566dee4610af65edbe1",
       "sourceRecordSha256": "450cd9a64d64dfade1a1d1bd761d952c64911e5d7717774fc7eeaa469daa99d3",
-      "outputSha256": "37f49b4b0d77f598664543c20d93db06dbcd0b025eb25eeb1bbc384f89b4fc30",
+      "outputSha256": "b415ea1ecc57b550dc596f3b3fe8b32941f9d964478b08bb75a7f360a92a84c2",
       "counts": {
         "systems": 40,
         "damageCells": 874,
@@ -3007,7 +3007,7 @@
       "hullId": "narn-dagkar-v2-2e-sf",
       "sourceGitBlob": "0cc25e872b86b3164634799e023ca2c10b2843e1",
       "sourceRecordSha256": "a7fa7a2b3b58090bb918d137420f5ac497ead53d8028b43a6c49a6591b697f90",
-      "outputSha256": "2e2da35aef190302c2922c4a0c3c639ab696040e4ad9fdcc06879551df337907",
+      "outputSha256": "3d3f89a7bdc90b3a7367afa6a3ff8ec9b0451edafdd17a3f7ee9d874ffdb5bae",
       "counts": {
         "systems": 24,
         "damageCells": 244,
@@ -3022,7 +3022,7 @@
       "hullId": "narn-dagkur-v1-2e-s9",
       "sourceGitBlob": "c6596d897c016485a090bf3dd07ddb0522f601ed",
       "sourceRecordSha256": "1ec751029a3fa6581aeb9e6fb25d8070d5dc25f8c31a1915affd79f6fc82bb35",
-      "outputSha256": "df44e5401df3ea6b11a8fa071f0000d91902c11f143c938a50b3e0cb5c83f7e3",
+      "outputSha256": "32eeb374975e417b63a58c04e9501e6fd08ab44e62b5d69f5dba5ba6c8cb0491",
       "counts": {
         "systems": 20,
         "damageCells": 222,
@@ -3037,7 +3037,7 @@
       "hullId": "narn-dsharda-pulse-v1-2e-rp2",
       "sourceGitBlob": "aa3530d992baf1f5d604aff96404ac32698abc2f",
       "sourceRecordSha256": "a4bf5b1d823be58d6898e4b8e386d8209b74a3441fa4463b9fc1ca2eaa653eda",
-      "outputSha256": "417f7f58323dae6373340ee9efbb95cef71b445699e55032704813db5c4c5da4",
+      "outputSha256": "3cb45e8c55875554d9bc543ecb1cdd0f87993a0c0ce86bde5f5beb2f57af7bca",
       "counts": {
         "systems": 7,
         "damageCells": 67,
@@ -3052,7 +3052,7 @@
       "hullId": "narn-dsharda-v1-2e-rp2",
       "sourceGitBlob": "9706a229082d9ed5abb09ad5d621e7df5b7e8e50",
       "sourceRecordSha256": "39fae557747da2c8aba19581d9065e474fa6f9345e0f0933e382eca62bdd7835",
-      "outputSha256": "317d224084a412c9f3d9964147de7524a3f74f770ebcb10f763930655088f8c5",
+      "outputSha256": "f1327b2adcd995caccf866a72e356116ea86ba32e0f243639a66bdf0e06de05a",
       "counts": {
         "systems": 7,
         "damageCells": 63,
@@ -3067,7 +3067,7 @@
       "hullId": "narn-dtarn-attack-v4-2e-v4",
       "sourceGitBlob": "539fb2f3bd68e26e5efdf6b384e04e3d38d8d02f",
       "sourceRecordSha256": "145fc7437e850f875798911a2e9cc6164dc90ce5d60be725b6827c0cab4c56d2",
-      "outputSha256": "e6987c91f29c5a522cfffc405aa8726e1503e0184426c41f5c26bdc7fc45f992",
+      "outputSha256": "45fbf47bdd3fed1e0428185d8a46695c6a9d2c9f24abfdbb4fbadccb8c284422",
       "counts": {
         "systems": 7,
         "damageCells": 85,
@@ -3082,7 +3082,7 @@
       "hullId": "narn-dtarn-escort-v4-2e-v4",
       "sourceGitBlob": "f73c590e58502d0a77432ec5fac2e60fd0b2669f",
       "sourceRecordSha256": "0658c66dce32b1aac43087361ae2860dd1d2813e10a41f00f3b37c3b7648e5d2",
-      "outputSha256": "2414ace82fcaf0eb6071e328720a657fb271eab76dc32c02b78a31b590814ce1",
+      "outputSha256": "97ecdad8336ca030452feed0543ea6a1696c3eb60db96b88906ffb1806c65729",
       "counts": {
         "systems": 7,
         "damageCells": 85,
@@ -3097,7 +3097,7 @@
       "hullId": "narn-dtarn-plasma-v4-2e-v4",
       "sourceGitBlob": "ff3bf21cf64619c1a95c59a6e938ec595e00da0e",
       "sourceRecordSha256": "0216be000074f789ef9dfe66dc96fad046844f904d1200c92e0204b371f823d4",
-      "outputSha256": "c398078d946122dd78832c127d48e622d34c72783c6dbb1158562a9098a76d2c",
+      "outputSha256": "fa19eb063bf03d9c7112ed1377c110ae60d3d56af93c8ebf1bcd2e02c3805535",
       "counts": {
         "systems": 7,
         "damageCells": 80,
@@ -3112,7 +3112,7 @@
       "hullId": "narn-dtarn-pulse-v4-2e-v4",
       "sourceGitBlob": "530c69b86465fe5bdd7596a6d79156dcfbfcbb24",
       "sourceRecordSha256": "6a127d2eefb1c164b3fbbb3007b0fcabc36560c75c3e6e43382b55512cd8ed63",
-      "outputSha256": "0f06a390262b6f2b42e3c340f60f26e8f6c45a0e4358b8c9279b6f70c4f9e28e",
+      "outputSha256": "aa501a554bc728fd62bab5730dbc5ed14f52f66f669540982399f1897d55f967",
       "counts": {
         "systems": 7,
         "damageCells": 81,
@@ -3127,7 +3127,7 @@
       "hullId": "narn-gkarith-v2-2e-sf",
       "sourceGitBlob": "3ae0ab405713f1361cc5a8217666588d13e3f598",
       "sourceRecordSha256": "3d4606a9691f96f5c1b6de429dc87d51f8b3eb7abb33a4b593d0dbb09c990a3a",
-      "outputSha256": "a7f9d9179284ffce75536cee16a1795d89d0c1ea6865a3202a57189bee43b528",
+      "outputSha256": "81274ec9641d171a14d1049b472f017f2e91e8a8152e826487762d5a2d41b38e",
       "counts": {
         "systems": 28,
         "damageCells": 502,
@@ -3142,7 +3142,7 @@
       "hullId": "narn-glan-v2-2e-sf",
       "sourceGitBlob": "d5a927c691725c8b4183b6d5127a4d17e0bd24fa",
       "sourceRecordSha256": "01f0bfc598db1eed78955ca2baa962b4c95ed39f611350c7baf80296333a99d4",
-      "outputSha256": "867b4bf70aa475e6cf7183987ecb62a21763aa362d69b269e86b2272e87cb6e8",
+      "outputSha256": "4746c36bcd0178840df7eb59b0e8614dea5586a1ab4afcc165814354129b5e2e",
       "counts": {
         "systems": 30,
         "damageCells": 600,
@@ -3157,7 +3157,7 @@
       "hullId": "narn-gquan-v3-2e-sf",
       "sourceGitBlob": "98d2bb106280857f1c198f97fbbd082e44ffb5e2",
       "sourceRecordSha256": "c57809b1e058d498cd0cf8c354f3d7f65e993fbf2e2db78c039034efbe67c70e",
-      "outputSha256": "cb67245b06152eeed989a47943d6ff2b7a298bbb7eb733ead0f867ab0f235039",
+      "outputSha256": "c7f1fe3fd0336e1b596fafd6592b40d900e63bca317de9995226b2bc31d3a5a1",
       "counts": {
         "systems": 30,
         "damageCells": 592,
@@ -3172,7 +3172,7 @@
       "hullId": "narn-gquonth-v2-2e-sf",
       "sourceGitBlob": "c520d692a8328bd8f0540530dd583f37ec13f7e0",
       "sourceRecordSha256": "0b636bb364fa213af500a4a46e2133d56c70dd99dfac8ebab6c8e46d6a61f330",
-      "outputSha256": "5e78d009529a5eb348dfa5f8b92d65ddc794fe4d643c85596b557ef1bba3d1a3",
+      "outputSha256": "42388ff7110c8261f8e11411a4c1b07a20d5eea9ac05470c697d02aace7002bf",
       "counts": {
         "systems": 32,
         "damageCells": 599,
@@ -3187,7 +3187,7 @@
       "hullId": "narn-gsten-v2-2e-sf",
       "sourceGitBlob": "fb8ca9d25d4112b5ec217d6ebc16a7c1b4540de0",
       "sourceRecordSha256": "0a1838645a086dd3ab9f4ec3113b6d53019c0f3542f7ebb427a4751914cbe1a7",
-      "outputSha256": "8bc447557d5189b7bfbe5c2703ac3d2be8e141eb94d004117c4c55a5150d8290",
+      "outputSha256": "5b4f50284c98d6d5842b8399d492240919e4141e04ae4665e88896462a807307",
       "counts": {
         "systems": 28,
         "damageCells": 500,
@@ -3202,7 +3202,7 @@
       "hullId": "narn-gstor-v2-2e-sf2",
       "sourceGitBlob": "b54211fc2904114079302117669c8cdb4702a698",
       "sourceRecordSha256": "5941ffef7b9c772f9cb642ccf09d1c213fabd22af86637b9d05e748dafa3eff3",
-      "outputSha256": "8eabe5f43033dd85bf592bdb5da455cdaa869685693d37c9f91028cdd9079fe4",
+      "outputSha256": "2bba77dbb20ce9e1d1580e5507f27cbca192a084a8b1c8a2eb0f4298a110a749",
       "counts": {
         "systems": 30,
         "damageCells": 594,
@@ -3217,7 +3217,7 @@
       "hullId": "narn-gtal-v2-2e-sf",
       "sourceGitBlob": "99a2d193478491c27f7f2dfd6fb7d72ea9d0dab8",
       "sourceRecordSha256": "05e5984108011a25bbd57eea3b8b9824e496cd02af34687e3ee01b77a3385469",
-      "outputSha256": "f835cbe863be92c5980f81db971c6443ad737ce587bef218fd9ffc524884f0f8",
+      "outputSha256": "1d459b45614a92e3ce4c9b9317422d34a782bd425cec7eed5a9fdaca4ea2ecb6",
       "counts": {
         "systems": 32,
         "damageCells": 620,
@@ -3232,7 +3232,7 @@
       "hullId": "narn-heavy-thentus-v2-2e-sf2",
       "sourceGitBlob": "a896da8b601140245d00579a646cc42ac21c5eab",
       "sourceRecordSha256": "c8b110f7bd93ce3b2feccf381f0d0faba45eff152aaa965b2ef1b78b57744ce7",
-      "outputSha256": "54f54381c3bdbd0370e55b769ff1a7d33f6273a0c0ce648dc96e0937a0f3ebbd",
+      "outputSha256": "fc31d3324eb1c2eecd6aebf9721b2e578b40d4828c0826e7db454de9363ea81a",
       "counts": {
         "systems": 18,
         "damageCells": 222,
@@ -3247,7 +3247,7 @@
       "hullId": "narn-jadul-v2-2e-sf",
       "sourceGitBlob": "875cbf9a4abaee6375bfb19bf47566cbe4086f42",
       "sourceRecordSha256": "3d28a2768de8e940895f0494290df38bdf2c2619431fb524927ceab4441c109c",
-      "outputSha256": "7ea26d98d010095a2fa461caa684bc037ec5e0012257e45d3876fa0cef4e7608",
+      "outputSha256": "260191df0eddfc155fd6c12bea8a73be24b0bf89989158c4b9bf24d99d9ad08f",
       "counts": {
         "systems": 38,
         "damageCells": 671,
@@ -3262,7 +3262,7 @@
       "hullId": "narn-jastat-v2-2e-sf",
       "sourceGitBlob": "57bed2da0b4a5d004141bd3ec979aacf56011d87",
       "sourceRecordSha256": "e62cd669329edfbaa6046796c55bd89cf678faac761075eea55a33a251f3607b",
-      "outputSha256": "c804f2442cdff8bd48bfd23a029ccde381718b9da95db87fce140e6087bd667d",
+      "outputSha256": "7c4bd3dc3914ea33809e9061934fcb5e91798e84317ebc492c5d04230c0a4c3b",
       "counts": {
         "systems": 73,
         "damageCells": 1160,
@@ -3277,7 +3277,7 @@
       "hullId": "narn-katan-v2-2e-v4",
       "sourceGitBlob": "1cc15aa6d342da18980d6cb2525ac6a9545b7251",
       "sourceRecordSha256": "723f8a8ab99f2e6669b3426e24a2f53677d56cd891a13007f55e59c779eda4f7",
-      "outputSha256": "62023d72c5e9729bf13038b6011ccb1f7be2866c11ee0ba21b6041b0de5aa481",
+      "outputSha256": "439e8def57ecbf875cb94065114de18fb894801df90ef9109c82092b3b2b3982",
       "counts": {
         "systems": 21,
         "damageCells": 342,
@@ -3292,7 +3292,7 @@
       "hullId": "narn-katoc-v2-2e-sf",
       "sourceGitBlob": "873c2a578f1e0a160e52860bbe11e13cac265f67",
       "sourceRecordSha256": "0d7a46ecd25d2d269ea0adf72a6f0553491f6d98affb9de748e59739a3402415",
-      "outputSha256": "4e7d798728105193768785e162f392e04f49f6cdfb4893f71bee49c24426c460",
+      "outputSha256": "8021401e511da061b5a815e46dfaa59cf0d8e2896f9098feb092b4ae77cf5899",
       "counts": {
         "systems": 21,
         "damageCells": 349,
@@ -3307,7 +3307,7 @@
       "hullId": "narn-lkarus-v1-2e-rpp2",
       "sourceGitBlob": "d75654532619b48bc3b3719cbb2b689653cbb98c",
       "sourceRecordSha256": "96f99537db19dd1006ed7b35432992127359d9ec6605eabd0f6869a9fc0be215",
-      "outputSha256": "9450880708a12369eb610b0b25b597f644a3602e0d06f6ecae9dd759a6e7b6fe",
+      "outputSha256": "7072d078ed8cd9d807ef16b4d21cb4901f14e11b41afefe11f702998fcd86f15",
       "counts": {
         "systems": 28,
         "damageCells": 496,
@@ -3322,7 +3322,7 @@
       "hullId": "narn-privateer-lkarus-early-v1-2e-rp2",
       "sourceGitBlob": "c06e70fc7f1b8ab4a8e9319fd5c46c42288856fd",
       "sourceRecordSha256": "8ca583050a219b71dc64976a4b2255554093f56aea348afaa9631a4cc5ea7b75",
-      "outputSha256": "fe484ecf834ab13baa01e8b02681d6d2f1e3b3a9cb8fbc84219c7fcdf9f58245",
+      "outputSha256": "b29fba9aab8f53d852f013499e014d4aa7fecedbb4dd228140dd8a0e8fe12d46",
       "counts": {
         "systems": 26,
         "damageCells": 467,
@@ -3337,7 +3337,7 @@
       "hullId": "narn-privateer-lkarus-v1-2e-rp2",
       "sourceGitBlob": "660238fc04bdc59b92ef8b1112660946fa7421f4",
       "sourceRecordSha256": "3f66b33ea3e1290bbd638fb1a38b3d86cef6fc602e46a7f8575a16cbb076ef98",
-      "outputSha256": "7ababced1dd570a37833ebf80d7ae2a0d8f40442e13167f7547405b9bf559cca",
+      "outputSha256": "2c918a55fb5ee1d015c3d2274aaefe940de2cb1ce9f23e9788c5d068e999cb68",
       "counts": {
         "systems": 26,
         "damageCells": 475,
@@ -3352,7 +3352,7 @@
       "hullId": "narn-privateer-lshon-pulse-v1-2e-rp2",
       "sourceGitBlob": "3baeceacba99c3d1338a5c1031e085decaf6d8f8",
       "sourceRecordSha256": "7981f4ebfc7cc8e0434d5ffb32cac9b0424673a4c056be8fb173d82e41ef7daa",
-      "outputSha256": "b18970db326eb65eb9bc0465df769c8e2b4bf71b2bf05b0740938b69bd559ddb",
+      "outputSha256": "62112431ff707e1a316c7be974d03d48da8797ec07c186fea36ca8be79dc926f",
       "counts": {
         "systems": 7,
         "damageCells": 63,
@@ -3367,7 +3367,7 @@
       "hullId": "narn-privateer-lshon-v1-2e-rp2",
       "sourceGitBlob": "3af91f3e24d4f31ca179c1ebd2e78902691da138",
       "sourceRecordSha256": "eb018016d617c41e8970f48e608888b8a25d92f1934532f1bc348eb159ddf2b7",
-      "outputSha256": "de117d526510809f173fb828c7df00a091cd48485dd07db5c927073cccb80659",
+      "outputSha256": "547157c274afcdbabc084619f96fda57f075a879034fa384bd09608ba1454111",
       "counts": {
         "systems": 7,
         "damageCells": 58,
@@ -3382,7 +3382,7 @@
       "hullId": "narn-privateer-tlaca-early-v1-2e-rp2",
       "sourceGitBlob": "691a79b849d837198b8548d49061a3ab8384e2e4",
       "sourceRecordSha256": "5a20a1297be36e7e7b103da650e9b85563397a3e85a580ddfefd335129dd0920",
-      "outputSha256": "b1ee4117f5b7e068d9f7044af5fa4b0e546e762610bfff6cc4fe9fdcdc827c09",
+      "outputSha256": "2c08c1e7f79cf54078a326cde2510ad6616ff710f62ae304db8869fccdafbaab",
       "counts": {
         "systems": 17,
         "damageCells": 147,
@@ -3397,7 +3397,7 @@
       "hullId": "narn-privateer-tlaca-v1-2e-rp2",
       "sourceGitBlob": "b62594c203fa8f538bfde9bc91fc818c56dab1dd",
       "sourceRecordSha256": "efc6ccd5f66c661a94cc8f1d4cc8fd074e21e6e9809db8b1477f66fffbdbbec9",
-      "outputSha256": "5288ba00ea6e98a01df32f7c28eff49aff59ef2ad7e84c19f86e792a005a7ac5",
+      "outputSha256": "39ae2643d0764b8532f734c610be67cf190e7066daea82bbef8114855d370c23",
       "counts": {
         "systems": 17,
         "damageCells": 151,
@@ -3412,7 +3412,7 @@
       "hullId": "narn-rongoth-v2-2e-sf",
       "sourceGitBlob": "65dcc2e2a75ae73ec3daad3e92118c71b1b15bd8",
       "sourceRecordSha256": "51a8a59905f35bee278d06c6759dbdb7dde8dc67206411333f6bb4b519a41155",
-      "outputSha256": "b7a3eed2e446c61b444f76dd06381109b197e06578edba75795678ff2dfdd0dd",
+      "outputSha256": "51ea43c8a99751d6646c7e91bb557442b15dc241ca008d2a33ec868a7578a5c0",
       "counts": {
         "systems": 25,
         "damageCells": 317,
@@ -3427,7 +3427,7 @@
       "hullId": "narn-rothan-v2-2e-sf",
       "sourceGitBlob": "ba18a17b8d7f1af9d7a4fa54af71b67b1f9f6efe",
       "sourceRecordSha256": "856935e33e99150e6f482a946a5fe416658467af4d9f7b03a975d2bf8a1f054e",
-      "outputSha256": "6f90698c2fe693ae802b789f231b2efad630376006b2e35137e5f01d1f08fa46",
+      "outputSha256": "d466bb7f5e5ca505ddc8395e071e08c945affade1e701cc40dcf57118a04c029",
       "counts": {
         "systems": 25,
         "damageCells": 321,
@@ -3442,7 +3442,7 @@
       "hullId": "narn-shokar-v2-2e-sf",
       "sourceGitBlob": "aba0236035179d67bd56bc4ef7b26b3d1824754d",
       "sourceRecordSha256": "1b6c18d0c98289d78bf8cdf6b51d191a057555a76add61c16dc1b11ca58321d3",
-      "outputSha256": "1182ee11f1533521f6d3f1e1d39aae781d79e5d9194969b52eacf3819386ffcd",
+      "outputSha256": "e83f6cc77c76b9c21a800e5584238e209e9ef89a2d3ad1729758f6476795ca80",
       "counts": {
         "systems": 26,
         "damageCells": 422,
@@ -3457,7 +3457,7 @@
       "hullId": "narn-shokos-v2-2e-sf",
       "sourceGitBlob": "fcad69daced912aa1ef8ceee0b4c5586cb10aefe",
       "sourceRecordSha256": "02a7adbd2879d2d9a3e49d2621982bdbc6ede42bd9729250013c788f1a40750c",
-      "outputSha256": "dab68620d13b3629a4cefdc163eb2768ba9b1fb7a24fba1bf6b8500a3b776cc8",
+      "outputSha256": "6aa5549211aa2a21fb033d199b3771e435b8553dcae5a5028b3e319e6e935657",
       "counts": {
         "systems": 17,
         "damageCells": 175,
@@ -3472,7 +3472,7 @@
       "hullId": "narn-shokov-v2-2e-sf",
       "sourceGitBlob": "a8faa03b42099a81229a2ed80a868ed4d5040a67",
       "sourceRecordSha256": "091bcb6b79d8ab4d85e757c11a379bef3e0300202311e49afe583f0ac19e3b57",
-      "outputSha256": "76acf75d16fbe8fbdd46c61f9154c914d935562fc54f015b37b550397b39e3fd",
+      "outputSha256": "7506bc6104e8e754e3610cd62612676abc93e62344d3f7acff62bbd3ee128541",
       "counts": {
         "systems": 17,
         "damageCells": 172,
@@ -3487,7 +3487,7 @@
       "hullId": "narn-tgan-v2-2e-sf",
       "sourceGitBlob": "bb2f8b70c95b6c6c3565439eed67da6630895b7b",
       "sourceRecordSha256": "1d7d9ec7dd0759bbc75a9a5fb5418a3a442b728c7bbafe29e6b02fd0ed47186e",
-      "outputSha256": "a1cc4ff40859b762a24337a8946ac13e87df430cf1a327786f61298ed66bfd96",
+      "outputSha256": "713b3c45ca5f11ce1f6b9d6482e38d502abc55fa27c7f82cb739991c4617fa26",
       "counts": {
         "systems": 9,
         "damageCells": 76,
@@ -3502,7 +3502,7 @@
       "hullId": "narn-thentus-v2-2e-sf",
       "sourceGitBlob": "d933203d8aa7c9290577f86baa41032d2499723b",
       "sourceRecordSha256": "68c7c63be2a16e625c5d6bc21c7126cea5d32077ffb43f341f7324d2c94735aa",
-      "outputSha256": "e8889db59b816269d4ba2eb9025f07c3b4a9fc0f19c79a630ae08fa2b4bf484b",
+      "outputSha256": "57b1c4bb03fbab39a439158c643aca9a070ab3d8ec7461fd0c0cc4ff8478d24e",
       "counts": {
         "systems": 18,
         "damageCells": 222,
@@ -3517,7 +3517,7 @@
       "hullId": "narn-tlacran-early-v1-2e-rp2",
       "sourceGitBlob": "3985668a41ed4fec72832823d6edda25a52cac23",
       "sourceRecordSha256": "a07f5312f107abdac85e0adb5945718e6a2777f45b1b92259fa87fcc66e957cb",
-      "outputSha256": "fff7fb12aec86cf9de80adde3b318f34bf82286a558fed1dc4dfb0e4a78e9a2f",
+      "outputSha256": "1934936782899c8d513dcb9bf43e01f086671c1c92e6cb0fdabd595774660d05",
       "counts": {
         "systems": 15,
         "damageCells": 272,
@@ -3532,7 +3532,7 @@
       "hullId": "narn-tlacran-v1-2e-rp2",
       "sourceGitBlob": "418538c31decbb874c4e167b068dbe7f59313033",
       "sourceRecordSha256": "57505aa1b1bffabaf82148a68c5a63da69b6c22c1bb957702ba406f227fe8671",
-      "outputSha256": "6391a760669ca8f3d9e5f73fd3bea8508fbcc71e3da6a8a65acd9548e0b3198b",
+      "outputSha256": "021a24aa27a6403121bd9215ef9e9a684ad03e3763b3b6ca34f728b30b207d54",
       "counts": {
         "systems": 15,
         "damageCells": 276,
@@ -3547,7 +3547,7 @@
       "hullId": "narn-tlos-early-v1-2e-rp2",
       "sourceGitBlob": "8d75687f532e76250382f1af604afa9ca9bf518f",
       "sourceRecordSha256": "dce30a159f652b26323612acf02af64533d669ffc40f8d330778383acf6e148c",
-      "outputSha256": "2da11f86c2826421b7d2c34c1e83a7d39ce8b49dfbe3aa3199ac6a6660928359",
+      "outputSha256": "b00faf153430aa4038c4289c11db22c8b6e277684360ba77e32e2f356ce6b8d2",
       "counts": {
         "systems": 30,
         "damageCells": 713,
@@ -3562,7 +3562,7 @@
       "hullId": "narn-tlos-v1-2e-rp2",
       "sourceGitBlob": "adab27b09f7895f13194e37f6c8175edc3751904",
       "sourceRecordSha256": "7fc7aa0390bb9c5d0bdf1015e1a77efedb9afd9705beafc5cf2c49c61d94d700",
-      "outputSha256": "f5c44e6125be1136b408e3bfe448d89959ee7a4125868bdf757c62bc2314a488",
+      "outputSha256": "c5b99f195a5eee7d5d77fcd31867661adfe3aea30ba367782a2d3223b79ef45b",
       "counts": {
         "systems": 30,
         "damageCells": 721,
@@ -3577,7 +3577,7 @@
       "hullId": "narn-tloth-v3-2e-sf",
       "sourceGitBlob": "6ff389413009b6ac26dde3f0dcf9b38e3a12caa6",
       "sourceRecordSha256": "ec22d11849fe5dca0fef6e8a2d7db8deb1ffe0b5323967f88e375c984d58f62d",
-      "outputSha256": "012b2bc2904c987b84f2cff3280aed3a023211785ea1c6bb75a12ae5df10c7be",
+      "outputSha256": "ea7e5249b0cfe573ce074a2536d8ec20f76b3ac106b1ebaf431b5da7c71fe1bb",
       "counts": {
         "systems": 29,
         "damageCells": 535,
@@ -3592,7 +3592,7 @@
       "hullId": "narn-tnarr-v2-2e-sf2",
       "sourceGitBlob": "f1cb5ed15d342bd6d5f0197b3a707e1cd8a60876",
       "sourceRecordSha256": "02e3e2103016304eac74671893e78e6d765c89d325b433d101fccb38cd548457",
-      "outputSha256": "aec630ed0958876750e5b1dc9be05bfd6ca5721bf3dda5dd910b09a05ccc4ce1",
+      "outputSha256": "28a12db38bfa18859058261514a1aa0e3dfceac8afb0654ff1616773bd2e23f9",
       "counts": {
         "systems": 29,
         "damageCells": 527,
@@ -3607,7 +3607,7 @@
       "hullId": "narn-tnorr-v2-2e-sf2",
       "sourceGitBlob": "15196682efa783957017b43d223c462bed5f5b93",
       "sourceRecordSha256": "a50238ec261d09c89d3b6424828840795520a65f32b337d9a89914d8c205412e",
-      "outputSha256": "9c10cfc3c74aa039656cf91cfbbb2a653fd359ad5b3202c0822e277cb2abb378",
+      "outputSha256": "9d961bcb5f247f06acdfd07bcf3b35c712cac31d57be522e3fbf096449c3d94f",
       "counts": {
         "systems": 17,
         "damageCells": 220,
@@ -3622,7 +3622,7 @@
       "hullId": "narn-trakk-v2-2e-sf",
       "sourceGitBlob": "e5fdc5a9d63ef615366c32ec2a762ee8fb9040f6",
       "sourceRecordSha256": "2beab64873cb6185f06dcaaa72ec6e96438d9b012eb4c24ad112a3682e854fbe",
-      "outputSha256": "2081b0fc6bebe368878d118f919363c55123dae142dd87067aa303f7ad73b9c3",
+      "outputSha256": "931527653ec295c0dc2cb1aa963c8cf846c9df8470e81da1a426fb4e0304354f",
       "counts": {
         "systems": 17,
         "damageCells": 224,
@@ -3637,7 +3637,7 @@
       "hullId": "narn-trann-v2-2e-sf",
       "sourceGitBlob": "37f2b6afecccfb575706539d6fb0ed8e1599a6fb",
       "sourceRecordSha256": "31745ea2f013b7dda6a42523d0b542acb308500950279611472d90dd6f208318",
-      "outputSha256": "ac7b9ec612a5c830b12879a11ff48b681e51c1914e50cd70a6d12eecaefccd0e",
+      "outputSha256": "03a776e87a15939bda0c6b6f308b6278f4a724138d300e14d17c7d1b3bc2a9d1",
       "counts": {
         "systems": 29,
         "damageCells": 530,
@@ -3652,7 +3652,7 @@
       "hullId": "narn-vakar-v2-2e-v4",
       "sourceGitBlob": "2f8fc928f2a4b09571fc09be73b0d4aa70e7f784",
       "sourceRecordSha256": "5fa0ac6d40d68882a9a3e70a4c92665ccfc9b7215e1c483b26cf673052b2aa34",
-      "outputSha256": "e2baa8f5772af90032c9261e44002198b18e60dbc9944d52edf4f1801244d2e5",
+      "outputSha256": "210b77646cdfbd881c232d848116f50b2a3cbd02b474262f4613e587318617ac",
       "counts": {
         "systems": 24,
         "damageCells": 418,
@@ -3667,7 +3667,7 @@
       "hullId": "narn-varloth-v2-2e-sf",
       "sourceGitBlob": "c4bdc3e46cb853fe1b0c9382b3b07161d6feb8da",
       "sourceRecordSha256": "828039a32a9eccaa2345340e8df50ae72b4726cab0b670c9fdedf2900f5e62fe",
-      "outputSha256": "246eed8a2d16945a6bd45cd1f64551f06b594e1d1ae28b2a54036c5a4c05417b",
+      "outputSha256": "d3eb65fb2dfdd62535ebee47c64cb69d1c63ab03975f845d929161da03f1ee39",
       "counts": {
         "systems": 24,
         "damageCells": 411,
@@ -3682,7 +3682,7 @@
       "hullId": "narn-varnic-v2-2e-sf",
       "sourceGitBlob": "ec79d45593260ec7c04fd7da35ec99334255f537",
       "sourceRecordSha256": "fd11db32da783074e3c8381a4ec9aa6e49beec51db83e8a5e425e95f36d41349",
-      "outputSha256": "130ddc60d927930c77b6d0aa81cb6474c041dc26cd3a0d3f2c6ceb9f97ebd06d",
+      "outputSha256": "0eb02b6967e2d06ac10897adbe60543f561bf0c20bdf75a158c82b9d4f5ad164",
       "counts": {
         "systems": 24,
         "damageCells": 415,
@@ -3697,7 +3697,7 @@
       "hullId": "raider-strike-carrier-v3-2e-sf",
       "sourceGitBlob": "f9f9e76307a9578de25f4767ad471f43d089a51c",
       "sourceRecordSha256": "24accb02cb0b6e5962a1e590f5b15c1d0d5068f1b597b8f28e01e439bf12784d",
-      "outputSha256": "77f2f04b9bffe21bb6cda6defbae606d1d4f40785084d721910c1e2a613b98e7",
+      "outputSha256": "d45dc880dfdd1780fd35c1725267041b4e4744eb58ec723b89b6ae17f2e3a25c",
       "counts": {
         "systems": 31,
         "damageCells": 469,
@@ -3712,7 +3712,7 @@
       "hullId": "shadow-battle-cruiser-v1-2e-wa",
       "sourceGitBlob": "d3978516414cd8c01daebdf509186196a1ba9510",
       "sourceRecordSha256": "9f370c035ad74265d7e46b1f1673eb2ce16d19b4f90a3f74ccd84b285322d479",
-      "outputSha256": "c9ef372766dc99fcebd75903e3574a41f9783cd4204ef7c853a69ba8a70b75e2",
+      "outputSha256": "96036918543e21fe9b1173ca33e0aec56e0ae8b7ae342d1c8b233a5fff5b22f4",
       "counts": {
         "systems": 28,
         "damageCells": 408,
@@ -3727,7 +3727,7 @@
       "hullId": "shadow-carrier-v2-2e-sf-primordial",
       "sourceGitBlob": "03cc6d48ee2e6070c4b3d403795eadda1b1f2801",
       "sourceRecordSha256": "5e85ca242fd8883d388b860bfce23a0673ebfe9b89a69bd32b0bf4cf4b9a3a8f",
-      "outputSha256": "8119a43cec2f6a0b8275234773918db783c77df9d0732c6f385a438a1b373b6a",
+      "outputSha256": "342a3f28dff9fcb5042de8bb5be4223ee1705ae63453dd939134917e1fe35a00",
       "counts": {
         "systems": 16,
         "damageCells": 256,
@@ -3742,7 +3742,7 @@
       "hullId": "shadow-carrier-v2-2e-sf",
       "sourceGitBlob": "7f45fd6f6a6666f86ae5d74937b9c86bd3729e87",
       "sourceRecordSha256": "ad9c38ee1c80cf88ef0697afaf58b32198dbbdcfdeafb0fdcc6533209a301fb3",
-      "outputSha256": "4efcee88588d34e3aa2931d6897b03d5da318de18bd1c7c7cfd1eaed1cd80ee3",
+      "outputSha256": "8a1b5a2e1578f11b3aaeb63f1a00971a2183b7d6d2b0e8c3adf686b3364c47f1",
       "counts": {
         "systems": 16,
         "damageCells": 256,
@@ -3757,7 +3757,7 @@
       "hullId": "shadow-cruiser-v2-2e-sf-primordial",
       "sourceGitBlob": "8b9c9c2f9fea5351db9178676b24c37b10d872f5",
       "sourceRecordSha256": "7e310be72988aa1c4c8cc3b08bf0fa52c9c700838e3cbfe2f5227be4782a65e1",
-      "outputSha256": "de6a5af424263e2ed337b0b2e16ac161a72c3bcf6db1e4636edb2d7de931fcda",
+      "outputSha256": "34b0179c26549545c8ab74518211b4bda0f5b771c590fae52c622dcf4a23ae32",
       "counts": {
         "systems": 18,
         "damageCells": 233,
@@ -3772,7 +3772,7 @@
       "hullId": "shadow-cruiser-v2-2e-sf",
       "sourceGitBlob": "76f07f8d55afcdb73b2904312ea8d726358f81a0",
       "sourceRecordSha256": "d9494492e6788ad6e90b4f3c9fa50c68652a9a4e5c476ccae013ac667f69210a",
-      "outputSha256": "fdfebdc356201141c72c0f80ed61c62269a4a770bf54e2c132f6f4dfad14e732",
+      "outputSha256": "1909a391896976acbcc0afebcd079e34f21812d0acf5d08b2ba4c8134850bd8c",
       "counts": {
         "systems": 18,
         "damageCells": 233,
@@ -3787,7 +3787,7 @@
       "hullId": "shadow-destroyer-v2-2e-sf",
       "sourceGitBlob": "a2b70f739e0eca04236a4c085d1c99ec626bbcf6",
       "sourceRecordSha256": "a89269f2b545f2e8cc39737f3ea71958bd686d0260b975958f5754faa35c4388",
-      "outputSha256": "c4c51f39511310d2add0067c524fe37d493dc8b58c25ffa12467cc3035bed379",
+      "outputSha256": "fdbdecf9de04671604761a70e6394e7bd355d1cb9c5e4b5fb251b54af892737b",
       "counts": {
         "systems": 16,
         "damageCells": 174,
@@ -3802,7 +3802,7 @@
       "hullId": "shadow-dreadnought-v2-2e-sf-primordial",
       "sourceGitBlob": "ea46226a25cc6d03d0b539d80ed2c1cb197f6787",
       "sourceRecordSha256": "b3c0e6e72756141139c610ae66e800cb240f5037b9c670c8f42b02a1795b97d3",
-      "outputSha256": "dabc14ef6ac7f687193b7bc6724cc717bfe52f65652bef5d831a6777ed326586",
+      "outputSha256": "56d701e734f3a360078f0e388bbd1fd00b732adeab77259dfa567fd02db3ef36",
       "counts": {
         "systems": 22,
         "damageCells": 343,
@@ -3817,7 +3817,7 @@
       "hullId": "shadow-dreadnought-v2-2e-sf",
       "sourceGitBlob": "2e8ee7cfc53504a2cac04555403ba70d6f4e582b",
       "sourceRecordSha256": "3f49cafb10f0bb705d2e9ffea72b6aeb66e06c709af456dff22f42be9e60fe40",
-      "outputSha256": "a86d2c26665ac4872754ba01b44a3fc51272bde916b5e110445c008f20c93caf",
+      "outputSha256": "995a3869685317b02b74146852a2b366329281bdfcd26d148fd971da7c9eaed4",
       "counts": {
         "systems": 22,
         "damageCells": 343,
@@ -3832,7 +3832,7 @@
       "hullId": "shadow-patrol-cruiser-v1-2e-wa-primordial",
       "sourceGitBlob": "07c3c201cb728f04006cd451a5f1e7189ac8ff79",
       "sourceRecordSha256": "bc4d22740ad3511f80f4c8749a7b8f0cfe1a269dbca4210b5b84e115092b8c8b",
-      "outputSha256": "1d3cbe3e2a5178a1d0cff25c77ae5c4c1726eb1f0691caac778860832ee41e06",
+      "outputSha256": "ea43a38cddf672d704dea8946c1089c31cc36d432a7a50f23d5d4118e49cb8cd",
       "counts": {
         "systems": 14,
         "damageCells": 180,
@@ -3847,7 +3847,7 @@
       "hullId": "shadow-patrol-cruiser-v1-2e-wa",
       "sourceGitBlob": "c05d82a85b47fba0207b1184a200bc19029238d5",
       "sourceRecordSha256": "c45fa1afc6f119dd55dd7e2683135c7241b80fb01bf2c62ed97b287b9a0baa90",
-      "outputSha256": "189e78c8698386e449b643de20c93c3d162b6da2ed39b87a06c27b103747a141",
+      "outputSha256": "2352dd3afbab0d237250c5bc067364768fe68bb12fafbc87d2bcc998fca6eb18",
       "counts": {
         "systems": 14,
         "damageCells": 180,
@@ -3862,7 +3862,7 @@
       "hullId": "shadow-regeneration-outpost-v2-2e-sf",
       "sourceGitBlob": "d70f37bf40b4fc29a7228d2e15bb50f74da3e476",
       "sourceRecordSha256": "b16c8554137c51eac17f435a8aca8c9a520a6dc838aa141425102a5a7e9f5955",
-      "outputSha256": "54a61b81efcbcf389ea9ad0934cf7197d236ed3ae4a1475a63d350f0f3f7ddb8",
+      "outputSha256": "011b832600b772625ef932cd25f89a2b8808dbcea5b07a57d6a7aba3bdd492a0",
       "counts": {
         "systems": 23,
         "damageCells": 425,
@@ -3877,7 +3877,7 @@
       "hullId": "shadow-scout-v2-2e-sf",
       "sourceGitBlob": "c097f083a98695009fc842ff1b73346abbc4c41b",
       "sourceRecordSha256": "b21f6e3f890dff132e7b5624c6f1f1aca94dc7f60e3812184271d6f6c77fead4",
-      "outputSha256": "e2f88ac5822f0c19b8ff149abcd6ab8f6087874b6342a0fb34c311d81f98d4e8",
+      "outputSha256": "8a764ab47a7644fb62fe42014c862c80b7097032ac2f44720362261dcb1d8054",
       "counts": {
         "systems": 14,
         "damageCells": 153,
@@ -3892,7 +3892,7 @@
       "hullId": "shadow-strike-destroyer-v4-2e-v4",
       "sourceGitBlob": "f45d8f0f2e12a8c215438cee4bc91bb3b8ca7723",
       "sourceRecordSha256": "36b4d6c5e6b8ccb8f68c39a05618fc8f437b225a5b42c61e39adcacc1616f390",
-      "outputSha256": "50aaf1db511c4b7d49e473562be7e177837ec8448a20d257270c299da7a170d0",
+      "outputSha256": "a6915ec53c83701545910ebcaaf8bbc19adc163a90e2b06ba759b15c749ad264",
       "counts": {
         "systems": 14,
         "damageCells": 156,
@@ -3907,7 +3907,7 @@
       "hullId": "vorlon-battle-destroyer-v2-2e-sf",
       "sourceGitBlob": "25e1df5a181f1f01838076eb8ce5b97251953575",
       "sourceRecordSha256": "df72d0667d01c38f4f8d9be80304265d79ce1375fbeea455f80b9fee6cf4d2f3",
-      "outputSha256": "4e9c6aea5083909ea81a05b9cb03df55352ab46a831fe38b5f16b057722fec58",
+      "outputSha256": "eae61c741b798e86e324114c2b103e6fe32383876d6287dffb2f3905611f51b6",
       "counts": {
         "systems": 25,
         "damageCells": 473,
@@ -3922,7 +3922,7 @@
       "hullId": "vorlon-destroyer-escort-v2-2e-sf",
       "sourceGitBlob": "ddd5f45c314050e5650e97cf2aa2238285ec8759",
       "sourceRecordSha256": "b43d7ac237f84bfe81f7930dbf86448373c8d64f4880388f761d2311af1fdf67",
-      "outputSha256": "2f662009b590f927a3979408c687e209b5a013bc7687c8599938d87d9b9d6f07",
+      "outputSha256": "2e0bb2b124e4f17c6cd53e2608e1ce46e934451ff8b7a561e194daeec6db1d1c",
       "counts": {
         "systems": 25,
         "damageCells": 463,
@@ -3937,7 +3937,7 @@
       "hullId": "vorlon-dreadnought-v2-2e-sf",
       "sourceGitBlob": "727e575941a9965af102af6f7c7f37add20b9bfc",
       "sourceRecordSha256": "aa5b4573db9a0c3665cd902b9de63e7ab18ba0f4e306fb01c3be0decb158fed8",
-      "outputSha256": "1d549e329858b1027be04d278231f0c3e99b89c7da18e43b04440b0a70ddba22",
+      "outputSha256": "cf3c60016f6e3c2dc8f1050b48138707d819f0163bf13809d816e54ebba31f4b",
       "counts": {
         "systems": 36,
         "damageCells": 1079,
@@ -3952,7 +3952,7 @@
       "hullId": "vorlon-heavy-carrier-v2-2e-sf",
       "sourceGitBlob": "09882366b7f7a3610a52924816bea98aa663883d",
       "sourceRecordSha256": "26cda3aaca1ee7d9010e64a71accf605406234ac351f3ba250d386e4ac435919",
-      "outputSha256": "62b4a88317d7b68774a93310e64aa9869acf676e369c5cce0524e77542f78795",
+      "outputSha256": "f3841f2598b8c3200a05bafc7c8d17bf05bbd2be450df24b89c353981a16a48b",
       "counts": {
         "systems": 29,
         "damageCells": 767,
@@ -3967,7 +3967,7 @@
       "hullId": "vorlon-heavy-cruiser-v2-2e-sf",
       "sourceGitBlob": "a49107c60e4379f825d5919a1236ab7aeb3669cb",
       "sourceRecordSha256": "0ada4eccb176154805dcdae37881874fb25b3e332a3286503531946ae43d6fab",
-      "outputSha256": "a052206c7f553454dc9b69c22919615e55ddf1a16f226bcae6f04bfb536ca9e3",
+      "outputSha256": "084f474e2cfa103f2e6984e882ce1efc550013c62f5d0bd61a08a15559e236f7",
       "counts": {
         "systems": 29,
         "damageCells": 757,
@@ -3982,7 +3982,7 @@
       "hullId": "vorlon-heavy-destroyer-v1-2e-wa",
       "sourceGitBlob": "10bf75604ef4a0c52f63be8f6b02a43877052937",
       "sourceRecordSha256": "0db2095ebdad27be6e494374806be4b6e127d77a227d29370547247511c72c40",
-      "outputSha256": "4f55dc149117d3c4fbe47b60e1daa6256c12eef8f0da904f8560cd7e54042562",
+      "outputSha256": "79f388326e28603e5915870e1342e13e89aba6ca113a53a940e5825a664297c1",
       "counts": {
         "systems": 25,
         "damageCells": 500,
@@ -3997,7 +3997,7 @@
       "hullId": "vorlon-light-carrier-v2-2e-sf",
       "sourceGitBlob": "33a7afbb991968771c11247fea253c34071ed55b",
       "sourceRecordSha256": "d0a3994dfb064a5b9f8295f1e2bae64a667a505a6d2cbd21af7bf42855a1b81e",
-      "outputSha256": "638354e0db3d784e316441997c3bcc6ec7ee16803c738b86009c373b959a1443",
+      "outputSha256": "e19bf56cd19f7ab5117411454e554f092c8b4a434f95dd1dacb1fae73500f060",
       "counts": {
         "systems": 25,
         "damageCells": 467,
@@ -4012,7 +4012,7 @@
       "hullId": "vorlon-light-cruiser-v2-2e-sf",
       "sourceGitBlob": "cc64ecc88f5c56f98fb3942f5e79ca065ed4cae4",
       "sourceRecordSha256": "cc110825d3cfed98e3def85141a3a6bbd955aae11dec8e1b6698d28fe975ec90",
-      "outputSha256": "bad59801110ede44c6d1e1c1a5e6d75c49963fa99c1b61ba51398a9556cb64f9",
+      "outputSha256": "ae4f8473341ebc05fd535edb60e3d8c65b1d6e504e350c68816c88ea39e6eb34",
       "counts": {
         "systems": 27,
         "damageCells": 603,
@@ -4027,7 +4027,7 @@
       "hullId": "vorlon-planet-killer-v2-2e-sf",
       "sourceGitBlob": "04ac5d227d0ac1493f95667942591547420339be",
       "sourceRecordSha256": "27c1b17da88ab58ed7e359c4b73d8ed1dd942c3fd5834d3935a6bcf41a092cc0",
-      "outputSha256": "9fb1fd9e4af7619bb839f7c92cd2e5416b8fd3a322b95ba8f2a5cf7f8cb9b733",
+      "outputSha256": "bc0b17dcd002ec21fd909640d12277cb33871c15c8c38f95160798a9835f9627",
       "counts": {
         "systems": 29,
         "damageCells": 1238,
@@ -4042,7 +4042,7 @@
       "hullId": "vorlon-scout-v2-2e-sf",
       "sourceGitBlob": "093b89305ce8787829522ff6ece9871332d01f29",
       "sourceRecordSha256": "f893514804dc220bd429faa1d875bfd51c4de768e607cfa07b7c3bf7f6c01079",
-      "outputSha256": "b7a90829253396702d4edbefdd7212cff9464ef6abeec16e643bb1a112f00a89",
+      "outputSha256": "56d2c5692cd4a265381b803861d991515f7daec13453f8fa58046cd0ff0a9ef8",
       "counts": {
         "systems": 23,
         "damageCells": 451,
@@ -4057,7 +4057,7 @@
       "hullId": "vorlon-strike-cruiser-v1-2e-wa",
       "sourceGitBlob": "c34b2644c7a8ef8268920bdea2bb102cee2c6f0a",
       "sourceRecordSha256": "0bdf78b46e8be41509a658dfa9e7462475bca35a04fe8e2a78dca8bb50801c4c",
-      "outputSha256": "797f54b14561f1bed068025243e385be56fe1badef2721f76de1a7daf9039900",
+      "outputSha256": "788848759b5af7b166232e05fe6b4f5dde4b293cabfdde9a210769233401b6c5",
       "counts": {
         "systems": 26,
         "damageCells": 672,
@@ -4072,7 +4072,7 @@
       "hullId": "vorlon-transport-v2-2e-sf",
       "sourceGitBlob": "a869345c663ba1287c81aa4bfb3f1b302011e7e0",
       "sourceRecordSha256": "7dbb3a64995253139b3672aeebe5ccd0a9fd83a7bebc2a1f0978111565b0da06",
-      "outputSha256": "01f254475eac17fec89a9da98f2bbee3ec1b588cbe1cbae6ccd943fb66858997",
+      "outputSha256": "4bd7a7ac212c155d5489c5ab8cf03906a4d51ec7462c7c6153344acc866a7fc6",
       "counts": {
         "systems": 16,
         "damageCells": 214,

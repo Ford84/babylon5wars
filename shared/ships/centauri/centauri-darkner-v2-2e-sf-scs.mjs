@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary"],
   "source": {"publication":"Centauri Darkner Fast Attack Frigate SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri darkner fast attack frigate.pdf","sha256":"0ea28e38cf72824a506e71b7e4f5467b4ff79db2f00a32a817fb5adb3084ed47"},
   "compactSystems": [
@@ -24,3 +25,4 @@ export default {
     {"id":"jump_aft_centre","typeId":"jump-engine","section":"aft","armour":4,"grid":{"rows":[5,5,5],"origin":[292.5,732.249]},"properties":{"verified":true,"sourceGroups":[31],"powerRequired":4,"auditSource":"Original SCS diagram; visual second pass and exact vector rectangle partition."}}
   ]
 };
+export default expandCompactHull({scs}).scs;

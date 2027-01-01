@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary"],
   "source": {"publication":"Centauri Elutarian Bombardment Destroyer SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri elutarian destroyer.pdf","sha256":"fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd"},
   "compactSystems": [
@@ -28,3 +29,4 @@ export default {
     {"id":"twin_8","typeId":"weapon:twin-array","section":"aft","armour":3,"grid":{"rows":[3,3],"origin":[299.521,727.75]},"properties":{"verified":true,"sourceGroups":[26],"mountNumber":8,"displayName":"Twin Array · Mount 8","auditSource":"Original SCS diagram; visual second pass and exact vector rectangle partition."}}
   ]
 };
+export default expandCompactHull({scs}).scs;

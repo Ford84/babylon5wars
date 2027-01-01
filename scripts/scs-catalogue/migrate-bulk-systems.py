@@ -47,7 +47,7 @@ process.stdout.write(JSON.stringify(out));"""
     return json.loads(result.stdout)
 
 
-def render(scs):
+def render_object(scs):
     fields = []
     for key, value in scs.items():
         if key == "compactSystems":
@@ -56,11 +56,19 @@ def render(scs):
         else:
             val = json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         fields.append("  " + json.dumps(key) + ": " + val)
-    return "// Source-coordinate systems using shared component definitions.\nexport default {\n" + ",\n".join(fields) + "\n};\n"
+    return "{\n" + ",\n".join(fields) + "\n}"
+
+
+def render(scs):
+    # Direct importers still receive the expanded SCS contract.
+    return ("// Source-coordinate systems using shared component definitions.\n"
+            'import {expandCompactHull} from "../../compact-scs.mjs";\n'
+            "const scs=" + render_object(scs) + ";\n"
+            "export default expandCompactHull({scs}).scs;\n")
 
 
 def render_inline(record, mapping=False):
-    scs=render(record["scs"]).split("export default ",1)[1].rstrip().removesuffix(";")
+    scs=render_object(record["scs"])
     fields=[json.dumps(k)+":"+json.dumps(v,ensure_ascii=False,separators=(",",":"))
             for k,v in record.items() if k!="scs"]
     wrapper=("export default {...record,scs:expandCompactHull({scs:record.scs}).scs};\n"
@@ -100,12 +108,13 @@ def run(action, manifest):
         else:
             if digest(path.read_bytes()) != entry["outputSha256"]:
                 raise ValueError("Module bytes differ: " + entry["path"])
-            if "compactSystems" not in scs:
+            encoded=json.loads(path.read_text().split("const scs=",1)[1].split(";\nexport default ",1)[0])
+            if "compactSystems" not in encoded:
                 raise ValueError("Module is not compact: " + entry["path"])
-            expanded = compact.expand_record({"scs": scs})["scs"]
-            if digest(canonical(expanded)) != entry["sourceRecordSha256"]:
+            expanded=compact.expand_record({"scs":encoded})["scs"]
+            if expanded!=scs or digest(canonical(scs))!=entry["sourceRecordSha256"]:
                 raise ValueError("Expanded record differs: " + entry["path"])
-            if statistics(scs) != entry["counts"]:
+            if statistics(encoded) != entry["counts"]:
                 raise ValueError("Module counts differ: " + entry["path"])
     inline=manifest.get("inlineModules",[])
     inline_paths=[(ROOT/e["path"]).resolve() for e in inline]

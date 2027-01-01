@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","aft","primary"],
   "source": {"publication":"Centauri Dargan Strike Cruiser — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri dargan strike cruiser.pdf","sha256":"e46e46496dbef3fbd5d96226257a3715954b4b64e049c02cb94fc47384a78cd1"},
   "compactSystems": [
@@ -33,3 +34,4 @@ export default {
     {"id":"jump_aft_centre","typeId":"jump-engine","section":"aft","armour":5,"grid":{"rows":[5,5,5,5],"origin":[292.5,678.25]},"properties":{"verified":true,"powerRequired":3}}
   ]
 };
+export default expandCompactHull({scs}).scs;

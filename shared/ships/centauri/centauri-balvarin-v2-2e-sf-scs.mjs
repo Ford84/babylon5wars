@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","aft","primary"],
   "source": {"publication":"Centauri Balvarin Carrier SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri balvarin carrier.pdf","sha256":"0b808b8ed9beefffca04129dd8fd6a665da1e84c8c7c28f8d47f507d760c23b0"},
   "compactSystems": [
@@ -32,3 +33,4 @@ export default {
     {"id":"guardian_7","typeId":"weapon:guardian-array","section":"starboard","armour":3,"grid":{"rows":[2,2],"origin":[483.75,505]},"properties":{"verified":true,"sourceGroups":[13],"mountNumber":7,"displayName":"Guardian Array · Mount 7"}}
   ]
 };
+export default expandCompactHull({scs}).scs;

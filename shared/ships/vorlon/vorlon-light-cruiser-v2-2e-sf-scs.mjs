@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary","port","starboard"],
   "source": {"publication":"Vorlon Light Cruiser SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Vorlons/Ships of the Fleet/vorlon light cruiser.pdf","sha256":"733c29f73501f32275cb2af5b0b68352cdcae000bf949b45be9de48559d7d596"},
   "compactSystems": [
@@ -32,3 +33,4 @@ export default {
     {"id":"jump-drive","typeId":"jump-engine","section":"aft","armour":5,"grid":{"rows":[3,5,5,3],"ids":["jump-drive-001","jump-drive-002","jump-drive-003","jump-drive-004","jump-drive-005","jump-drive-006","jump-drive-007","jump-drive-008","jump-drive-009","jump-drive-010","jump-drive-011","jump-drive-012","jump-drive-013","jump-drive-014","jump-drive-015","jump-drive-016"],"origin":[292.5,734.5]},"properties":{"verified":true,"sourceGroups":["grid-32"],"auditSource":"SCS extraction; record is disabled pending independent source review","powerRequired":5}}
   ]
 };
+export default expandCompactHull({scs}).scs;

@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["primary","forward","port","starboard"],
   "compactSystems": [
     {"id":"sensors","typeId":"sensor","section":"primary","armour":5,"grid":{"rows":[4,4,4,4,4],"origin":[297,513.9999]},"properties":{"verified":true,"iconValue":8,"powerRequired":3,"sensorStrength":8}},
@@ -42,3 +43,4 @@ export default {
     {"id":"hangar_starboard","typeId":"hangar","section":"starboard","armour":3,"grid":{"rows":[2,2,2,1],"rects":[[435.8574,673.7502,442.6074,680.5002],[442.6074,673.7502,449.3574,680.5002],[435.8574,680.5002,442.6074,687.2502],[442.6074,680.5002,449.3574,687.2502],[435.8574,687.2502,442.6074,694.0002],[442.6074,687.2502,449.3574,694.0002],[439.1074,694.0002,445.8574,700.7502]]},"properties":{"verified":true,"iconValue":6}}
   ]
 };
+export default expandCompactHull({scs}).scs;

@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","port","starboard","primary"],
   "source": {"sha256":"16164d2d1c02a49d838c958d134ee172a5e3e4922214e2bb86893994b6421311"},
   "compactSystems": [
@@ -29,3 +30,4 @@ export default {
     {"id":"weapon_8","typeId":"weapon:guardian-array","section":"aft","armour":3,"grid":{"rows":[2,2],"origin":[411.75,649]},"properties":{"verified":true,"mountNumber":8,"displayName":"Guardian Array · Mount 8"}}
   ]
 };
+export default expandCompactHull({scs}).scs;

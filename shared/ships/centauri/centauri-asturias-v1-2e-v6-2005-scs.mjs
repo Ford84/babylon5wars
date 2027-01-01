@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","aft","primary"],
   "compactSystems": [
     {"id":"hangar_port","typeId":"hangar","section":"port","armour":5,"grid":{"rows":[3,3,3,3],"rects":[[157.31,288.36,163.77,294.81],[163.77,288.36,170.22,294.81],[170.22,288.36,176.67,294.81],[157.31,294.81,163.77,301.27],[163.77,294.81,170.22,301.27],[170.22,294.81,176.67,301.27],[157.31,301.27,163.77,307.72],[163.77,301.27,170.22,307.72],[170.22,301.27,176.67,307.72],[157.31,307.72,163.77,314.17],[163.77,307.72,170.22,314.17],[170.22,307.72,176.67,314.17]]},"properties":{"verified":true,"iconValue":6}},
@@ -31,3 +32,4 @@ export default {
     {"id":"weapon_3","typeId":"weapon:light-particle-beam","section":"starboard","armour":3,"grid":{"rows":[1,1],"rects":[[425.21,385.255,431.66,391.705],[425.21,391.705,431.66,398.165]]},"properties":{"verified":true,"mountNumber":3}}
   ]
 };
+export default expandCompactHull({scs}).scs;

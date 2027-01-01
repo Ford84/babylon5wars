@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","aft","primary"],
   "source": {"publication":"Centauri Emperor's Transport — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri emperors transport.pdf","sha256":"6fff24f696937111eae377deec3625b0e7ca5aad5b2e2f0a00717b5f4c07ed73","publicationStatus":"official-published","classification":"official-aog"},
   "compactSystems": [
@@ -33,3 +34,4 @@ export default {
     {"id":"twin_8","typeId":"weapon:twin-array","section":"starboard","armour":3,"grid":{"rows":[3,3],"origin":[474.75,578.126]},"properties":{"verified":true,"mountNumber":8,"displayName":"Twin Array · Mount 8"}}
   ]
 };
+export default expandCompactHull({scs}).scs;

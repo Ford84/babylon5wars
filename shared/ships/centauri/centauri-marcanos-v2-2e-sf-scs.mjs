@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","aft","primary"],
   "source": {"publication":"Centauri Marcanos Civilian Base — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri marcanos civilian base.pdf","sha256":"6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548"},
   "compactSystems": [
@@ -48,3 +49,4 @@ export default {
     {"id":"hangar_2","typeId":"hangar","section":"primary","armour":5,"grid":{"rows":[4,4,4,2],"rects":[[330.75,383.4999,337.5,390.2499],[337.5,383.4999,344.25,390.2499],[344.25,383.4999,351,390.2499],[351,383.4999,357.75,390.2499],[330.75,390.2499,337.5,396.9999],[337.5,390.2499,344.25,396.9999],[344.25,390.2499,351,396.9999],[351,390.2499,357.75,396.9999],[330.75,396.9999,337.5,403.7499],[337.5,396.9999,344.25,403.7499],[344.25,396.9999,351,403.7499],[351,396.9999,357.75,403.7499],[335.25,403.7499,342,410.4999],[346.5,403.7499,353.25,410.4999]]},"properties":{"verified":true,"iconValue":6}}
   ]
 };
+export default expandCompactHull({scs}).scs;

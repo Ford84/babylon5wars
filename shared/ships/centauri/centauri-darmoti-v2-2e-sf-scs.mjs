@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary"],
   "source": {"publication":"Centauri Darmoti Escort Warship SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri darmoti escort warship.pdf","sha256":"307c43658db9f2c5aa266c8356b52d824840970ac51f56475d97717e42c3c511"},
   "compactSystems": [
@@ -24,3 +25,4 @@ export default {
     {"id":"aft_starboard_thrust","typeId":"thruster","section":"aft","armour":4,"grid":{"rows":[4,4],"origin":[383,644.5]},"properties":{"verified":true,"sourceGroups":[23],"iconValue":5,"auditSource":"Original SCS diagram; visual second pass and exact vector rectangle partition."}}
   ]
 };
+export default expandCompactHull({scs}).scs;

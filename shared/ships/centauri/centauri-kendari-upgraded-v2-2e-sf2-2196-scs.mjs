@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","aft","primary"],
   "source": {"publication":"Centauri Kendari Fleet Scout (Upgraded) — Ships of the Fleet","revision":"Version 2: 2E/SF2","page":1,"archiveMember":"Ships of the Fleet/centauri kendari upgraded.pdf","sha256":"d0a4344e368e7d203404a64b955afc4dd857d65ef86dfd25ed15193ac0a4da1f","publicationStatus":"official-published","classification":"official-aog"},
   "compactSystems": [
@@ -28,3 +29,4 @@ export default {
     {"id":"twin_6","typeId":"weapon:twin-array","section":"aft","armour":3,"grid":{"rows":[3,3],"origin":[310.25,711.501]},"properties":{"verified":true,"mountNumber":6,"displayName":"Twin Array · Mount 6"}}
   ]
 };
+export default expandCompactHull({scs}).scs;

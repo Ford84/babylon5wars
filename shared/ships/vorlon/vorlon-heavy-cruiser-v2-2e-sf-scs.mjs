@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "source": {"publication":"Vorlon Heavy Cruiser SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Vorlons/Ships of the Fleet/vorlon heavy cruiser.pdf","sha256":"7dbfca720ea9531f3fd5bfbaf7334fea47ced4c4ca88f4db39bb71e17b6fe6c7"},
   "sections": ["forward","primary","port","starboard","aft"],
   "compactSystems": [
@@ -34,3 +35,4 @@ export default {
     {"id":"jump_aft_centre","typeId":"jump-engine","section":"aft","armour":5,"grid":{"rows":[5,5,5,5],"ids":["jump_aft_centre-001","jump_aft_centre-002","jump_aft_centre-003","jump_aft_centre-004","jump_aft_centre-005","jump_aft_centre-006","jump_aft_centre-007","jump_aft_centre-008","jump_aft_centre-009","jump_aft_centre-010","jump_aft_centre-011","jump_aft_centre-012","jump_aft_centre-013","jump_aft_centre-014","jump_aft_centre-015","jump_aft_centre-016","jump_aft_centre-017","jump_aft_centre-018","jump_aft_centre-019","jump_aft_centre-020"],"origin":[292.5,734.4999]},"properties":{"verified":true,"powerRequired":6}}
   ]
 };
+export default expandCompactHull({scs}).scs;

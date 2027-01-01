@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary"],
   "source": {"sha256":"d4a97d0db5f0613a6d46f106487cf6f4f9346c11c8fc31f70fcd66dcadc90e44"},
   "compactSystems": [
@@ -23,3 +24,4 @@ export default {
     {"id":"ep_7","typeId":"weapon:electro-pulse-gun","section":"forward","armour":2,"grid":{"rows":[3,3],"origin":[301,333.9999]},"properties":{"verified":true,"mountNumber":7,"displayName":"Electro Pulse Gun · Mount 7"}}
   ]
 };
+export default expandCompactHull({scs}).scs;

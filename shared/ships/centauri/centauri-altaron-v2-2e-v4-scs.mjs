@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary"],
   "source": {"publication":"Centauri Altaron Destroyer — Variants 4","revision":"Version 2: 2E/V4","page":1,"archiveMember":"Variants-4/centauri altaron destroyer.pdf","sha256":"5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb","publicationStatus":"official-published","classification":"official-aog"},
   "compactSystems": [
@@ -28,3 +29,4 @@ export default {
     {"id":"twin_8","typeId":"weapon:twin-array","section":"aft","armour":3,"grid":{"rows":[3,3],"origin":[445.5,642.25]},"properties":{"verified":true,"mountNumber":8,"displayName":"Twin Array · Mount 8"}}
   ]
 };
+export default expandCompactHull({scs}).scs;

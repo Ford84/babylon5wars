@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","aft","primary"],
   "source": {"publication":"Centauri Primus Maximus Command Cruiser — Variants 4","revision":"Version 2: 2E/V4","page":1,"archiveMember":"Variants-4/centauri primus maximus command cruiser.pdf","sha256":"e45aa5558f03e22d02acc54e8c860ef296d912d91e5fa23d13b695c936246fac","publicationStatus":"official-published","classification":"official-aog"},
   "compactSystems": [
@@ -37,3 +38,4 @@ export default {
     {"id":"twin_12","typeId":"weapon:twin-array","section":"starboard","armour":3,"grid":{"rows":[3,3],"origin":[474.75,578.126]},"properties":{"verified":true,"mountNumber":12,"displayName":"Twin Array · Mount 12"}}
   ]
 };
+export default expandCompactHull({scs}).scs;

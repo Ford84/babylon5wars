@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary"],
   "source": {"publication":"Centauri Altarian Magnus Destroyer Leader SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri altarian magnus destroyer.pdf","sha256":"69cf7eba1c9a4f13a33ae7f43258c92f8ca2e9e0690d6670803db797edefefdf"},
   "compactSystems": [
@@ -28,3 +29,4 @@ export default {
     {"id":"matter_4","typeId":"weapon:matter-cannon","section":"aft","armour":4,"grid":{"rows":[3,3,1],"origin":[301.5,730]},"properties":{"verified":true,"sourceGroups":[27],"mountNumber":4,"displayName":"Matter Cannon · Mount 4","auditSource":"Original SCS diagram; visual second pass and exact vector rectangle partition."}}
   ]
 };
+export default expandCompactHull({scs}).scs;

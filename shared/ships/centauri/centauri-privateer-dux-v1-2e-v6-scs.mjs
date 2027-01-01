@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","primary","aft"],
   "compactSystems": [
     {"id":"hangar","typeId":"hangar","section":"forward","armour":4,"grid":{"rows":[4,4,4,2],"rects":[[293.091,259.125,299.546,265.58],[299.545,259.125,305.999,265.58],[306,259.125,312.454,265.58],[312.454,259.125,318.908,265.58],[293.091,265.58,299.546,272.034],[299.545,265.58,305.999,272.034],[306,265.58,312.454,272.034],[312.454,265.58,318.908,272.034],[293.091,272.034,299.546,278.489],[299.545,272.034,305.999,278.489],[306,272.034,312.454,278.489],[312.454,272.034,318.908,278.489],[299.545,278.489,305.999,284.943],[306,278.489,312.454,284.943]]},"properties":{"verified":true,"iconValue":6}},
@@ -31,3 +32,4 @@ export default {
     {"id":"w_08","typeId":"weapon:particle-projector","section":"starboard","armour":2,"grid":{"rows":[3,3],"rects":[[429.858,500.725,436.312,507.18],[442.767,500.725,449.221,507.18],[436.313,500.726,442.768,507.181],[429.858,507.18,436.312,513.634],[442.767,507.18,449.221,513.634],[436.313,507.181,442.768,513.635]]},"properties":{"verified":true,"mountNumber":8}}
   ]
 };
+export default expandCompactHull({scs}).scs;

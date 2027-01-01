@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","aft","primary"],
   "source": {"publication":"Centauri Vasachi Escort Destroyer SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Ships of the Fleet/centauri vasachi close escort.pdf","sha256":"59ff7cd785d3b603e99bce7ebaf6a0b1918465fa959193454cc36cf2204d1a1e"},
   "compactSystems": [
@@ -27,3 +28,4 @@ export default {
     {"id":"aft_starboard_thrust","typeId":"thruster","section":"aft","armour":4,"grid":{"rows":[4,5,5],"rects":[[333.25,732.25,340,739],[340,732.25,346.75,739],[346.75,732.25,353.5,739],[353.5,732.25,360.25,739],[329.75,739,336.5,745.75],[336.5,739,343.25,745.75],[343.25,739,350,745.75],[350,739,356.75,745.75],[356.75,739,363.5,745.75],[329.75,745.75,336.5,752.5],[336.5,745.75,343.25,752.5],[343.25,745.75,350,752.5],[350,745.75,356.75,752.5],[356.75,745.75,363.5,752.5]]},"properties":{"verified":true,"sourceGroups":[26,28],"iconValue":5,"auditSource":"Original SCS diagram; visual second pass and exact vector rectangle partition."}}
   ]
 };
+export default expandCompactHull({scs}).scs;

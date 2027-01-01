@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "source": {"publication":"Vorlon Transport SCS — Ships of the Fleet","revision":"Version 2: 2E/SF","page":1,"archiveMember":"Vorlons/Ships of the Fleet/vorlon transport.pdf","sha256":"a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01"},
   "sections": ["forward","primary","port","starboard","aft"],
   "compactSystems": [
@@ -21,3 +22,4 @@ export default {
     {"id":"aft_starboard_outer_thrust","typeId":"thruster","section":"aft","armour":5,"grid":{"rows":[5],"ids":["aft_starboard_outer_thrust-001","aft_starboard_outer_thrust-002","aft_starboard_outer_thrust-003","aft_starboard_outer_thrust-004","aft_starboard_outer_thrust-005"],"origin":[389.25,700.7502]},"properties":{"verified":true,"iconValue":2}}
   ]
 };
+export default expandCompactHull({scs}).scs;

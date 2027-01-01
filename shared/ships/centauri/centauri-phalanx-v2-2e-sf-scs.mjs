@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["primary"],
   "compactSystems": [
     {"id":"w_01","typeId":"weapon:battle-laser","section":"primary","armour":4,"grid":{"rows":[1,2,3],"rects":[[172.0222,298,178.7722,304.75],[168.7722,304.75,175.5222,311.5],[175.5222,304.75,182.2722,311.5],[165.2722,311.5,172.0222,318.25],[172.0222,311.5,178.7722,318.25],[178.7722,311.5,185.5222,318.25]]},"properties":{"verified":true,"mountNumber":1}},
@@ -12,3 +13,4 @@ export default {
     {"id":"pivot_thruster","typeId":"thruster","section":"primary","armour":4,"grid":{"rows":[3,3],"origin":[192.4261,408.2502]},"properties":{"verified":true}}
   ]
 };
+export default expandCompactHull({scs}).scs;

@@ -1,5 +1,6 @@
 // Source-coordinate systems using shared component definitions.
-export default {
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
   "sections": ["forward","port","starboard","primary","aft"],
   "compactSystems": [
     {"id":"retro_thrust_port","typeId":"thruster","section":"forward","armour":3,"grid":{"rows":[5,3],"origin":[240.75,255.25]},"properties":{"verified":true,"iconValue":3}},
@@ -33,3 +34,4 @@ export default {
     {"id":"w_12","typeId":"weapon:interceptor-mk-i","section":"aft","armour":2,"grid":{"rows":[2,2],"origin":[304.75,730]},"properties":{"verified":true,"mountNumber":12}}
   ]
 };
+export default expandCompactHull({scs}).scs;
