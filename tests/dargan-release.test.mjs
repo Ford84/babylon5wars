@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {assertSerializedShipFile} from './helpers/assert-serialized-ship-file.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {getBuiltinShip} from '../shared/ship-catalog.mjs';
@@ -23,7 +24,7 @@ test('registered Dargan matches the canonical importer, verified asset fingerpri
  assert.equal(sourceReviewFingerprint(prepared),h.activationEvidence.recordSha256);
  const definition=IMPORTED_SHIP_DEFINITIONS.find(x=>x.id===id);
  assert.equal(sourceReviewFingerprint(definition),sourceReviewFingerprint(prepared));
- for(const f of serializeImportedShipRecord(prepared).files)assert.equal(await readFile(new URL('../shared/'+f.path.slice(2),import.meta.url),'utf8'),f.content);
+ for(const f of serializeImportedShipRecord(prepared).files)await assertSerializedShipFile(f,prepared,new URL('../',import.meta.url));
 });
 test('real registered Dargan is only admitted through private start, with independent signatures',()=>{
  assert.equal(CSS_PRIVATE_START_ENABLED,true);

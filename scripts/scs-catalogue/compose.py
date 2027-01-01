@@ -20,6 +20,20 @@ ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 XML = "{http://www.w3.org/XML/1998/namespace}"
 
 @lru_cache(maxsize=1)
+def component_types_module():
+    spec=importlib.util.spec_from_file_location("scs_component_types",pathlib.Path(__file__).with_name("component-types.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
+def compact_module():
+    spec=importlib.util.spec_from_file_location("compact_scs",pathlib.Path(__file__).with_name("compact_scs.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def templates_module():
     spec=importlib.util.spec_from_file_location("scs_sheet_templates",pathlib.Path(__file__).with_name("sheet-templates.py"))
     module=importlib.util.module_from_spec(spec)
@@ -623,6 +637,8 @@ def compose(plan, base=None, template=None):
     # references before calculating occupied space, without editing the plan.
     placements=[]
     for item in plan.get("placements",[]):
+        if "typeId" in item:
+            item=component_types_module().placement(item)
         e=entries.get(item.get("id"),{})
         if e.get("kind")=="weapon-card" and e.get("id")==e.get("weaponId") and not item.get("fields"):
             item={**item,"id":weapon_card_for(e,entries)["id"]}
@@ -668,11 +684,12 @@ def compose(plan, base=None, template=None):
                 raise ValueError("Conflicting ship data field: "+key+"; use shipData.fieldOverrides")
             fields[key]=value
     if selected:
-        root,layout=templates_module().fill(selected,fields,plan.get("allowIncompleteTemplate",False))
+        root,layout=templates_module().fill(selected,fields,plan.get("allowIncompleteTemplate",False),plan.get("fitText",False))
     elif base is None:
         root = ET.Element(S+"svg",{"viewBox":"0 0 612 792","width":"612","height":"792"})
     else:
         root = parse_svg(base)
+    if plan.get("fitText"): root.set("data-fit-text","1")
     if sheet_data is not None:
         root.set("data-ship-sheet-version","1")
         ship_sheet_module().render(root,sheet_data,layout,templates_module().text_width)
@@ -693,7 +710,7 @@ def compose(plan, base=None, template=None):
             raise ValueError("Choose generated hit charts or manual chart fields")
         hc=hit_charts_module()
         result=hc.generate(chart_plan)
-        bottom=hc.render(root,result,layout["hitChartLayout"],templates_module().text_width)
+        bottom=hc.render(root,result,layout["hitChartLayout"],templates_module().text_width,plan.get("fitText",False))
         layout["regions"]["hitCharts"]["bounds"][3]=bottom-layout["regions"]["hitCharts"]["bounds"][1]
     if "componentKey" in plan and (not layout or "componentKeyLayout" not in layout):
         raise ValueError("Component keys require a supported sheet template")
@@ -706,7 +723,7 @@ def compose(plan, base=None, template=None):
         root.set("data-component-key-version","0" if items is None else "1")
         if items is not None:
             bottom=ck.render(root,items,layout,entries,artwork_module(),fragment,templates_module().text_width,
-                         component_library())
+                         component_library(),plan.get("fitText",False))
             layout["regions"]["legend"]["bounds"][3]=bottom-layout["regions"]["legend"]["bounds"][1]
     viewport = rect(list(map(float,root.get("viewBox","").replace(","," ").split())))
     used_ids = {n.get("id") for n in root.iter() if n.get("id")}
@@ -716,6 +733,14 @@ def compose(plan, base=None, template=None):
         occupied.extend(rect(r) for r in layout.get("reserved",[]))
     present,existing_boxes=existing_weapon_cards(root,base,plan,entries)
     occupied.extend(existing_boxes)
+    if "compactGrids" in plan:
+        if not layout: raise ValueError("Compact grids require a sheet template")
+        grids=plan["compactGrids"]
+        if grids is True:
+            grids=plan.get("shipData",{}).get("record",{}).get("scs",{}).get("compactSystems")
+            if not grids: raise ValueError("compactGrids true requires shipData.record.scs.compactSystems")
+        occupied.extend(compact_module().add_grids(root,grids,layout["regions"],
+            occupied,templates_module().contains,overlaps))
     geometry_defaults=plan.get("componentGeometry",{})
     if not isinstance(geometry_defaults,dict):
         raise ValueError("Expected componentGeometry catalogue ID mapping")
@@ -889,7 +914,9 @@ def validate_shared_source(node,entry):
         raise ValueError("Shared vector artwork differs from source")
     x,y,w,h=rect(list(map(float,node.get("data-catalogue-box","").split())))
     vx,vy,ew,eh=rect(entry["viewBox"])
-    if abs(w-ew)>1e-6 or abs(h-eh)>1e-6 or node.get("transform")!=f"translate({x-vx:.15g} {y-vy:.15g})":
+    match=re.fullmatch(r"translate\(([-+0-9.eE]+)\s+([-+0-9.eE]+)\)",node.get("transform",""))
+    if (abs(w-ew)>1e-6 or abs(h-eh)>1e-6 or not match
+            or abs(float(match[1])-(x-vx))>1e-6 or abs(float(match[2])-(y-vy))>1e-6):
         raise ValueError("Shared artwork placement differs")
 
 
@@ -938,7 +965,7 @@ def validate_template_sheet(root):
         exact=hc.generate({"labels":result["labels"],"charts":{
             k:{"rows":v} for k,v in result["hitCharts"].items()}})
         expected=tm.shell(m)
-        bottom=hc.render(expected,exact,m["hitChartLayout"],tm.text_width)
+        bottom=hc.render(expected,exact,m["hitChartLayout"],tm.text_width,root.get("data-fit-text")=="1")
         expected_group=next(n for n in expected.iter() if n.get("data-generated-hit-charts"))
         if ET.tostring(expected_group)!=ET.tostring(generated[0]):
             raise ValueError("Generated hit-chart artwork differs from its data")
@@ -983,7 +1010,7 @@ def validate_template_sheet(root):
         if resolved!=items: raise ValueError("Component key identities differ from catalogue")
         expected=tm.shell(m)
         bottom=ck.render(expected,resolved,m,catalogue(),artwork_module(),fragment,tm.text_width,
-                         component_library())
+                         component_library(),root.get("data-fit-text")=="1")
         expected_group=next(n for n in expected.iter() if n.get("data-generated-component-key"))
         if ET.tostring(expected_group)!=ET.tostring(keys[0]):
             raise ValueError("Component key artwork differs from its data")
@@ -1102,6 +1129,8 @@ def validate_template_sheet(root):
             if key not in actual_ids or actual_ids[key].attrib!=expected_ids[key].attrib:
                 raise ValueError("Sensor panel grid differs from template")
         sheet_notes=data["notes"]
+    compact_boxes=compact_module().validate_grids(root,m["regions"],occupied,tm.contains,overlaps)
+    occupied.extend(compact_boxes)
     armour=[n for n in root.iter() if n.get("data-generated-armour")]
     version=root.get("data-armour-version")
     if version not in (None,"1") or len(armour)!=(1 if version=="1" else 0):
@@ -1218,6 +1247,8 @@ def main():
     arc_info.add_argument("id")
     sub.add_parser("audit")
     show=sub.add_parser("show"); show.add_argument("id")
+    type_info=sub.add_parser("type-info",help="Resolve a shared component type")
+    type_info.add_argument("id")
     prev=sub.add_parser("preview"); prev.add_argument("output")
     build=sub.add_parser("compose"); build.add_argument("plan"); build.add_argument("output"); build.add_argument("--base"); build.add_argument("--template")
     hits=sub.add_parser("hit-charts",help="Generate d20 hit-chart ranges from a plan")
@@ -1227,7 +1258,9 @@ def main():
     template_cmd.add_argument("action",choices=["list","show","check"])
     template_cmd.add_argument("id",nargs="?")
     args=p.parse_args()
-    if args.command=="hit-charts":
+    if args.command=="type-info":
+        print(json.dumps(component_types_module().resolve(args.id),indent=2))
+    elif args.command=="hit-charts":
         data=json.loads(pathlib.Path(args.plan).read_text())
         print(json.dumps(hit_charts_module().generate(data.get("hitChartPlan",data)),indent=2))
     elif args.command=="validate-sheet":

@@ -1,0 +1,2540 @@
+{
+  "version": 1,
+  "built": [
+    {
+      "hullId": "belt-alliance-heavy-gunboat-v2-2e-sf2",
+      "svgSha256": "bcb1bc269f442065c18cd6f6bc3fcf7d676b1d867c31ce489467bd2eb29443d9",
+      "systems": 24,
+      "damageCells": 295,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-accelerator-primus-v1-2e-s5",
+      "svgSha256": "71c860fc4789c221002bd915c75222768cd4747f34356329466a579713284fed",
+      "systems": 31,
+      "damageCells": 541,
+      "mounts": 12,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-accelerator-primus-v1-2e-s5-2206",
+      "svgSha256": "c7f23d6ead1a4c3a4860f4fc5acfb62ec23b2217003f316d8ee33e2f95a58e43",
+      "systems": 31,
+      "damageCells": 541,
+      "mounts": 12,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-altarian-magnus-v2-2e-sf",
+      "svgSha256": "15120b5a67785aef738d3c07ea48c0060523584cc8e3622b5b92d2c2a4636e6e",
+      "systems": 23,
+      "damageCells": 379,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-altarian-v2-2e-sf",
+      "svgSha256": "5cce74f3340b539e3c98e53a55e35a6c281b9b624dcf465cfafb71a56c3bf942",
+      "systems": 23,
+      "damageCells": 372,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-altaron-v2-2e-v4",
+      "svgSha256": "38598cf718c0e629328623ae2af868eff8fd795199539ebd01df360f43a362fc",
+      "systems": 23,
+      "damageCells": 369,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-amar-v2-2e-sf",
+      "svgSha256": "2a0c4c5c74e5ae6f77cd7c4fe8dd457183db139c26a6523803cb80a7b8fcefd9",
+      "systems": 21,
+      "damageCells": 311,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-armus-v2-2e-s8",
+      "svgSha256": "c43b4ad66f61991fc27896e0c38cf6d50faa876e4cf490a252e4328375cefeb5",
+      "systems": 29,
+      "damageCells": 410,
+      "mounts": 3,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-astur-v2-2e-wcr",
+      "svgSha256": "9cd15246745d16f9bb6970894f319844a7a2b97e7590cd23d100cc586da4b5dc",
+      "systems": 27,
+      "damageCells": 714,
+      "mounts": 7,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-astur-v2-2e-wcr-1985",
+      "svgSha256": "bfa4a351fa3782f96dc2866e5bfbbc1d84335d2bd7a34641b9cd2de92f77dcdb",
+      "systems": 29,
+      "damageCells": 710,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-astur-v2-2e-wcr-2005",
+      "svgSha256": "106b095f7c17e760679bc261cbc59d856bba7f17ebdbbb1a8a057a18316e7ec7",
+      "systems": 29,
+      "damageCells": 702,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-asturias-v1-2e-v6",
+      "svgSha256": "2b177576a0c1b95b86a8009554f418227ea6b48b3bb2d5a3d7aa470118b97d88",
+      "systems": 27,
+      "damageCells": 489,
+      "mounts": 7,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-asturias-v1-2e-v6-2005",
+      "svgSha256": "9bb7055173d66f5d55f13953c2157e77852a5386e0e161294734e22d1332aee4",
+      "systems": 27,
+      "damageCells": 477,
+      "mounts": 7,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-asturias-v1-2e-v6-2012",
+      "svgSha256": "5118376ce68feb5abe0ea4e5ba0419959e81387e5de265e20ee9ed4a5fe7ecf0",
+      "systems": 29,
+      "damageCells": 465,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-aurillia-v1-2e-v6",
+      "svgSha256": "180944c053d51c600c711e8806e36b6145e75caa99b36b1b1cdaa057476cd839",
+      "systems": 26,
+      "damageCells": 484,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-aurillia-v1-2e-v6-1985",
+      "svgSha256": "b53bb0bff274f2cc0094c4a84640516e31721dae44a70a96193837ab6b1bf996",
+      "systems": 26,
+      "damageCells": 476,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-aurillia-v1-2e-v6-2010",
+      "svgSha256": "45dcabd80388841422573183224b958e5be1918703ebda70e7b47f2acf0862ed",
+      "systems": 28,
+      "damageCells": 468,
+      "mounts": 11,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-balcirax-v3-2e-wcr",
+      "svgSha256": "89b4a7122425ab0d245a73d6d5dd1b5476aceeb1e244090f84bcb21ee4c02e0b",
+      "systems": 23,
+      "damageCells": 331,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-balciron-v3-2e-wcr",
+      "svgSha256": "d54c35950099e71f5bac8bc0d6bd0d3843800b61ee8dd84276850eef04f4b54f",
+      "systems": 23,
+      "damageCells": 339,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-balciron-v3-2e-wcr-1985",
+      "svgSha256": "304a946ee0babd35344c5234d6035beeb6c7d10f75d3a1e7deec984ed6f471c6",
+      "systems": 24,
+      "damageCells": 333,
+      "mounts": 9,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-balciron-v3-2e-wcr-2005",
+      "svgSha256": "9845e67216de30a43fe458a88b160e85968b53ac9c1eba6dcda7196e5da0a3f5",
+      "systems": 24,
+      "damageCells": 325,
+      "mounts": 9,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-balsavor-v1-2e-v6",
+      "svgSha256": "920590976e4d3c176fbe546f06a2a6dbeeebcd13c08f3a8b58e5bf450574023d",
+      "systems": 21,
+      "damageCells": 322,
+      "mounts": 6,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-balsavor-v1-2e-v6-2005",
+      "svgSha256": "ac39e93c034e13e5b93d41e803cdcf63d7ad8aa284f104c6ed9c60a0f762b613",
+      "systems": 21,
+      "damageCells": 322,
+      "mounts": 6,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-balvarin-v2-2e-sf",
+      "svgSha256": "dda0ec3286bbe020fb79adec77acf32bb177b406e6c0a4b38673e71940d681df",
+      "systems": 27,
+      "damageCells": 508,
+      "mounts": 7,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-balvarix-v2-2e-sf",
+      "svgSha256": "1f3f899bbd1189cb73117508a9ccc4f0404f9945d4d339f0232bf20929ef6272",
+      "systems": 27,
+      "damageCells": 519,
+      "mounts": 7,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-capit-v2-2e-s8",
+      "svgSha256": "3eacc16f057d4ed6e9026d3b4d4f78b88927e22052d13412f23604a5a50aea5f",
+      "systems": 28,
+      "damageCells": 380,
+      "mounts": 3,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-celerian-v4-2e-wcr",
+      "svgSha256": "9db0d8d3166403a0654451bc972a9aec0d3357474acd959da9fdb4f30bb87eb1",
+      "systems": 27,
+      "damageCells": 437,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-celerian-v4-2e-wcr-1975",
+      "svgSha256": "bc8985f58681d66afcffa3ef012325f29cff9df22be6f17aecb636f95162aa15",
+      "systems": 29,
+      "damageCells": 433,
+      "mounts": 11,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-celerian-v4-2e-wcr-2007",
+      "svgSha256": "a51e577508b7baf4e307063baafbf54338b2ef089f3895f55109803212e0883d",
+      "systems": 29,
+      "damageCells": 428,
+      "mounts": 11,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-centaurum-upgraded-v1-2e-s5",
+      "svgSha256": "6ebc4812ab5d55fd5ec7753395156824f18e172beb1c9a91684e35b3d56cd296",
+      "systems": 36,
+      "damageCells": 684,
+      "mounts": 17,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-centaurum-v2-2e-wcr",
+      "svgSha256": "80492aa7b92ea2743c91185f97d1c5f74cba239b5e216471fc530d7d78c3e0f6",
+      "systems": 39,
+      "damageCells": 684,
+      "mounts": 20,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-centaurum-v2-2e-wcr-2005",
+      "svgSha256": "3ee0f486bb2cc32deab970d3bb4724b89fd8b3f74b1422d246b0443f580eea35",
+      "systems": 39,
+      "damageCells": 658,
+      "mounts": 20,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-centurion-v2-2e-sf",
+      "svgSha256": "9ffb1e790f069a4a22fc0db4d133ec0e030358800722aa9ed9b215229e51cd26",
+      "systems": 26,
+      "damageCells": 485,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-civilian-freighter-v1-2e-rp2",
+      "svgSha256": "de4dff10c8e03b31b3b849e546b37ed9fee2759386261dc9c87904cdc245248f",
+      "systems": 17,
+      "damageCells": 249,
+      "mounts": 1,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-covran-v2-2e-sf",
+      "svgSha256": "718676c62c6f1ec15341dcf41117a233bb9776479ddd6244b97242c180f84910",
+      "systems": 24,
+      "damageCells": 399,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-dargan-v2-2e-sf",
+      "svgSha256": "7c7452d82b285da487f40b960834fe6751a0bed1f11e530732573b4b81263171",
+      "systems": 28,
+      "damageCells": 499,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-darkner-v2-2e-sf",
+      "svgSha256": "b15ced83441f7f0cbdd702a5b159a27ff3500ac59f05895069c3f59f65257a73",
+      "systems": 19,
+      "damageCells": 305,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-darmoti-v2-2e-sf",
+      "svgSha256": "98613b1c7bc17d8d07ec521f7597aee6e479b19187e0752c45b1c668f1eccceb",
+      "systems": 19,
+      "damageCells": 333,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-daverous-v2-2e-wcr",
+      "svgSha256": "6334d88f69ddcb6e3a30d266e1805a652e196420b516e4c3b65732588173457b",
+      "systems": 32,
+      "damageCells": 512,
+      "mounts": 14,
+      "displayNotes": [
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "centauri-decurion-v2-2e-sf",
+      "svgSha256": "bdc16ce241c8353e13b083206b0c7b4db159732089c405d5d23a38f9a632a404",
+      "systems": 26,
+      "damageCells": 761,
+      "mounts": 7,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-elutarian-v2-2e-sf",
+      "svgSha256": "24ef2a5807fb9cdf99695ad672afc2ad86a1c6a55fde784611bab542728ad533",
+      "systems": 23,
+      "damageCells": 368,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-emperors-transport-v2-2e-sf",
+      "svgSha256": "daccdce9c8d4c902e3c51fe43aabf4988783f3b44e0d90ee049a6d079fa009e7",
+      "systems": 28,
+      "damageCells": 521,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-equata-v1-2e-v6",
+      "svgSha256": "f1e0df60e675df61661136a0061f84baa8a9048ae4c192dfe843b7a3bff251aa",
+      "systems": 22,
+      "damageCells": 320,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-equata-v1-2e-v6-2008",
+      "svgSha256": "4f252118a925ade8cc562910243dfbc369696fd8052275101e4328f4f3135b6b",
+      "systems": 22,
+      "damageCells": 321,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-falassa-v1-2e-v6",
+      "svgSha256": "c7e322e2c3153e32166688f27da139bd2ce4035ea0c6477462cf8690eb95b392",
+      "systems": 25,
+      "damageCells": 323,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-falenna-v2-2e-wcr",
+      "svgSha256": "50a1dd8c0b0fba76b9b9d8b1e01920c87e907c078f6d07c3c69dc1b56f7a3669",
+      "systems": 22,
+      "damageCells": 385,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-falenna-v2-2e-wcr-1975",
+      "svgSha256": "2e533eb55de7fbd295c36e0a05d1197852f2798cefd8fa7f1dd310550b889ad7",
+      "systems": 24,
+      "damageCells": 381,
+      "mounts": 9,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-garut-v3-2e-s8",
+      "svgSha256": "3baf73ab37700e5768706068ee93c225a75e061e52bc5c21ca24093468414e8f",
+      "systems": 32,
+      "damageCells": 1178,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-garut-v3-2e-s8-2006",
+      "svgSha256": "eaa0bcbf56fbfe624fbde91b57346188f9e5b5120a93effad9380dd6b43371d3",
+      "systems": 33,
+      "damageCells": 1180,
+      "mounts": 11,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-haven-v2-2e-sf",
+      "svgSha256": "99227b039e6a348e00793bc2a757d14dbceddc4eeb49d71572cca83f08567c9d",
+      "systems": 17,
+      "damageCells": 168,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-javelin-v1-2e-rp2",
+      "svgSha256": "e7570e21fc4fc6a98da24140049e218be100285d6aebaa72c494b0e6899acbdd",
+      "systems": 17,
+      "damageCells": 202,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-jenas-v3-2e-wcr",
+      "svgSha256": "ba60364a029a84d1d8c8c78d56e771b797f7c2c25944887c40b0aa6f70d93a28",
+      "systems": 15,
+      "damageCells": 151,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-kasta-v3-2e-wcr",
+      "svgSha256": "5908512653b3397ef11d2985810eaaa3e26b4f7065bfb9435239835b679595c4",
+      "systems": 27,
+      "damageCells": 422,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-kasta-v3-2e-wcr-2007",
+      "svgSha256": "4020aa6974cf39c88c5387a1ab2ba28ba40eb013201ddb44fdc3467ac0d70c9f",
+      "systems": 29,
+      "damageCells": 422,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-kendari-upgraded-v2-2e-sf2",
+      "svgSha256": "909197162d24a486e4e3eaa33b023ef522f4ca06d61e3092cbe3a68ff5e7a79f",
+      "systems": 23,
+      "damageCells": 437,
+      "mounts": 6,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-kendari-upgraded-v2-2e-sf2-2196",
+      "svgSha256": "65fda9d146ac0df8fd39d663f033bd7b4f15701e9c1bf537abdbde5fbb98f29b",
+      "systems": 23,
+      "damageCells": 437,
+      "mounts": 6,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-kraken-v2-2e-sf",
+      "svgSha256": "9d7846b3065692cb84f955b6cd14056702ebc6e64696f6ae8a273999896dd391",
+      "systems": 75,
+      "damageCells": 1362,
+      "mounts": 48,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard",
+        "Additional hit charts retained in source record",
+        "Additional hit-location overrides retained in source record",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "centauri-kutai-v2-2e-sf",
+      "svgSha256": "8f409b1b998ae0841d700a5cc2a2290f8a8ce35c134b620e9d649586fa94d2cb",
+      "systems": 24,
+      "damageCells": 346,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-legion-a-v2-2e-wcr",
+      "svgSha256": "4d4429d20833df3ca7120b8c7e6db2cbf54838b5bcccb319b09820aa1d407e20",
+      "systems": 8,
+      "damageCells": 54,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "centauri-legion-b-v2-2e-wcr",
+      "svgSha256": "ea32a1737a3147331de3c11ea8d251389978110616460c0762da5282e2bc1992",
+      "systems": 7,
+      "damageCells": 52,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "centauri-lias-v2-2e-sf",
+      "svgSha256": "c4e9a4b436bca59d7318ee158a011072872b509a98d764235b53093b8eb053dc",
+      "systems": 25,
+      "damageCells": 542,
+      "mounts": 4,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-light-transport-armed-v1-2e-rp2",
+      "svgSha256": "fea46a11c702f3f0f76efca244fccbcc97668f7f53207e591604a7130a286921",
+      "systems": 6,
+      "damageCells": 49,
+      "mounts": 1,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "centauri-light-transport-v1-2e-rp2",
+      "svgSha256": "d3752c85caf1b7f7b1cea394cea0898bcdf7b13811aec3aa7d2019c6fde3d811",
+      "systems": 5,
+      "damageCells": 45,
+      "mounts": 0,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "centauri-lupa-escort-v2-2e-v4",
+      "svgSha256": "22771fc54310dc34ad1e9028be3459452cc062bfca951af13e446aa31b8cac52",
+      "systems": 7,
+      "damageCells": 78,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "centauri-lupa-matter-v2-2e-v4",
+      "svgSha256": "188db1f98a88c6e7ff5d4cdb68252df25071b47892bd27226eaa512138940210",
+      "systems": 7,
+      "damageCells": 79,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "centauri-lupa-particle-v2-2e-v4",
+      "svgSha256": "bdfb4e02de73d602e1a66ffd4ae9f303fbdb5772a5a5cb1ee21b9a8c60994bce",
+      "systems": 7,
+      "damageCells": 78,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "centauri-lupa-plasma-v2-2e-v4",
+      "svgSha256": "06049ee0a1b5144ffb1ceafd1fbe410b29f9a56d505610fbb7f8736e55860f7a",
+      "systems": 7,
+      "damageCells": 77,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "centauri-marcanos-v2-2e-sf",
+      "svgSha256": "35056e7a0bcf3c4831381c873761b9938e507ca15887c01809ce1c6d5fe4edb2",
+      "systems": 43,
+      "damageCells": 768,
+      "mounts": 24,
+      "displayNotes": [
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "centauri-maximus-v2-2e-sf",
+      "svgSha256": "c31b99ad73a9bbfac1751fe8a1fc0406e1417198751a686b41cb719517ff42c8",
+      "systems": 19,
+      "damageCells": 189,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-nalor-v3-2e-wcr",
+      "svgSha256": "76b03719fab5a80421f8e1aeec6728fcf7a4d798ba59c7da3357663eabd8e933",
+      "systems": 26,
+      "damageCells": 417,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-nalor-v3-2e-wcr-1975",
+      "svgSha256": "37abc1ff05cf32a18d9d3cc4a7fd337285b22c892712b9e3efa661b541896ea0",
+      "systems": 28,
+      "damageCells": 413,
+      "mounts": 11,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-navask-v2-2e-wcr",
+      "svgSha256": "8ce15466b8237cfc5e84da4ae6e4eae57a2569a07d8084d382aaaf0c75d58678",
+      "systems": 23,
+      "damageCells": 317,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-navask-v2-2e-wcr-2002",
+      "svgSha256": "5dc9b0036b8821073417bbd6fe6afb06d61e924987b184453987891cd041a3b5",
+      "systems": 25,
+      "damageCells": 313,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-octurion-v2-2e-sf",
+      "svgSha256": "dcc56fb3c61b3ae037209f2c61e36ab50cd666313bd7abbf32eacd19e0fda677",
+      "systems": 44,
+      "damageCells": 803,
+      "mounts": 24,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-optine-upgraded-v1-2e-s5",
+      "svgSha256": "be3a79c03971b8340567400f4ca057dcfbae2d44d704b36c12b068acd77237c5",
+      "systems": 29,
+      "damageCells": 495,
+      "mounts": 11,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-optine-v3-2e-wcr",
+      "svgSha256": "42987683a393bdfe2bc5d03db2e277e8f4972a262200bc65d02e16e8c215c16d",
+      "systems": 33,
+      "damageCells": 517,
+      "mounts": 15,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-optine-v3-2e-wcr-1966",
+      "svgSha256": "ed85f8ac0b37da62195ee6f31e36e66d07e3ed6c43076a96d1896b31c12644c3",
+      "systems": 35,
+      "damageCells": 505,
+      "mounts": 17,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-optine-v3-2e-wcr-2005",
+      "svgSha256": "8b6e73397aff4bda31ea99544846c575fddd21e0755d0094fe8879e474e0c3ea",
+      "systems": 35,
+      "damageCells": 489,
+      "mounts": 17,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-orto-v3-2e-wcr",
+      "svgSha256": "f319b31185d559ac2e20b850da97b3790885f8055780a92327761f4afabebdaf",
+      "systems": 29,
+      "damageCells": 631,
+      "mounts": 6,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-phalanx-v2-2e-sf",
+      "svgSha256": "fe37fc6301764b69973f7c699312354e3bb7c75d3c04c77d3595c4a873838f48",
+      "systems": 8,
+      "damageCells": 70,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "centauri-plasma-kutai-v1-2e-s5",
+      "svgSha256": "69e1717c1e475a2b3bd21d2e586b8af6b6fd3e39781f2680465686f0bc2749b3",
+      "systems": 24,
+      "damageCells": 336,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-plasma-kutai-v1-2e-s5-2206",
+      "svgSha256": "7cccf24c84f996dece31b0a8de4ee986291f3e1847eaa1963bedcc4d9c2a617c",
+      "systems": 24,
+      "damageCells": 336,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-primus-maximus-v2-2e-v4",
+      "svgSha256": "d75eef7dfdd7021fe6aa23596fdaf6a717a96c49bc306aa35b3eb60bc6a3a3df",
+      "systems": 32,
+      "damageCells": 535,
+      "mounts": 12,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-privateer-alzara-v1-2e-rp2",
+      "svgSha256": "76522b078b346ee06ff72db987f50834dbbbad85a74b5978cbeeb88e476a1abc",
+      "systems": 21,
+      "damageCells": 355,
+      "mounts": 6,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-privateer-dux-v1-2e-v6",
+      "svgSha256": "1c275ed4222c2b79bba5cdde1e69778aba8414af14b2826723548b297a62cd15",
+      "systems": 27,
+      "damageCells": 446,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-privateer-lessara-v1-2e-rp2",
+      "svgSha256": "221164a2f94b2b3261b0892eff9a3720eec5f615f7ca10992560d152cd50621d",
+      "systems": 27,
+      "damageCells": 507,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-privateer-mogortha-v1-2e-rp2",
+      "svgSha256": "f4bef8dd0031029ac95252868a5c53d490e74f1f87f83e6aee0544e1de4c02d4",
+      "systems": 16,
+      "damageCells": 194,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-privateer-pillum-v1-2e-v6",
+      "svgSha256": "ed0ca46b1ce7ec5ae932135d6dcc303573a85f480ed3215abfdf3580ad6a2d47",
+      "systems": 29,
+      "damageCells": 412,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-sakar-v3-2e-wcr",
+      "svgSha256": "9994ca07ef2ac2e75a289937330f6dcde05a3c0649c00d6ab2348897b878cc90",
+      "systems": 30,
+      "damageCells": 581,
+      "mounts": 6,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-sakar-v3-2e-wcr-1980",
+      "svgSha256": "01578efa930363c3a8d2c561410d7dfe4dadede70913ec2099d2f0874434475f",
+      "systems": 33,
+      "damageCells": 563,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-strela-v3-2e-wcr",
+      "svgSha256": "5a1a2ff056e63543353626689e996b7347c1f8fe23c15c801dd032a29c901cf4",
+      "systems": 22,
+      "damageCells": 338,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-strela-v3-2e-wcr-2003",
+      "svgSha256": "cbfa4d6108b502083d81f01c8367a16c24c86a51f31a0decd1cabc532143c728",
+      "systems": 24,
+      "damageCells": 334,
+      "mounts": 9,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-strela-v3-2e-wcr-2008",
+      "svgSha256": "fef14789b4f9f285405a0aa6afc7d76fc7a8609431278e487d1bd52113dcb097",
+      "systems": 24,
+      "damageCells": 329,
+      "mounts": 9,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-sulust-v2-2e-sf",
+      "svgSha256": "cacc5094aa2b3b53d8ca6c81f2085b038c178686b6282869861411b10db5e5eb",
+      "systems": 23,
+      "damageCells": 342,
+      "mounts": 9,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-tacit-v3-2e-wcr",
+      "svgSha256": "1d637269008e486169a188751c91d3737dbff0f6bf90f7b273951dc98b081e05",
+      "systems": 20,
+      "damageCells": 293,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-tacit-v3-2e-wcr-1990",
+      "svgSha256": "8ee2b6c69dad23cc5042cf76031c195ca9732a36423f9ff38c6af9d51fa5290d",
+      "systems": 22,
+      "damageCells": 281,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-talvan-upgraded-v1-2e-s5",
+      "svgSha256": "5f5ac07145ef0ddd764151eb7bec9503b605e6e51f4eac2a2aa233eb487877fb",
+      "systems": 25,
+      "damageCells": 485,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-talvan-v2-2e-wcr",
+      "svgSha256": "9af69e1a5185e1083fd0470aaf8e25d226b5c4272f4bc839a2a74a1cf7dc0ade",
+      "systems": 26,
+      "damageCells": 482,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-talvan-v2-2e-wcr-1990",
+      "svgSha256": "76daf4414f4fc811fce70546aa96ddc98c47c5d0da3e635fcfc69336c797411d",
+      "systems": 28,
+      "damageCells": 470,
+      "mounts": 11,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-talvan-v2-2e-wcr-2006",
+      "svgSha256": "d3d114d34ba9b3bde7f6a8660de55e41f65be6355ff539aff5fb510cce1e5217",
+      "systems": 28,
+      "damageCells": 470,
+      "mounts": 11,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-taras-v1-2e-v6",
+      "svgSha256": "ba29bf11ff105baaa2c12d0292c979f8f52ee6e7316415c2d1ebc66c8611018f",
+      "systems": 21,
+      "damageCells": 280,
+      "mounts": 6,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-tatros-v3-2e-wcr",
+      "svgSha256": "74058d0b9eb60c2f1815ce044e6383a89ee612af9b22fa9d6188faf0326bee11",
+      "systems": 16,
+      "damageCells": 154,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-valtor-v3-2e-wcr",
+      "svgSha256": "ec131cd2d865242e84ba02b2168ff967730c485781e5c1108c478680537e9de2",
+      "systems": 33,
+      "damageCells": 517,
+      "mounts": 15,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-valtor-v3-2e-wcr-1966",
+      "svgSha256": "1ac010578f878d4075f28cb8437604c52a33ee74a3e5f171438013568c1b84ae",
+      "systems": 35,
+      "damageCells": 505,
+      "mounts": 17,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-varilon-v1-2e-v6",
+      "svgSha256": "d23cf3811f42abaaa5853871e679d120c2bb77bce5e6caabf1f8588bbcf2f6d4",
+      "systems": 25,
+      "damageCells": 321,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-varilon-v1-2e-v6-2005",
+      "svgSha256": "15d59071537590f9c63ba76edfd696b020e313a2071444e2e7b26e0898e71f0a",
+      "systems": 25,
+      "damageCells": 321,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-vasachi-v2-2e-sf",
+      "svgSha256": "4c6270b2209289d9e75edfe2544debbd8ea6ac3bfc81a2955e1a498c5f9bac87",
+      "systems": 22,
+      "damageCells": 342,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "centauri-virlisi-v3-2e-s8",
+      "svgSha256": "e76aaa04f015ad86e64406aaf9054ec60fb79e60ffe62a5320bdcce5d58d58db",
+      "systems": 27,
+      "damageCells": 658,
+      "mounts": 6,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-worthus-v2-2e-wcr",
+      "svgSha256": "2892ad51167ecbfdec21edb25157075d0b6ff1b1521c6858ab51b94f391703cd",
+      "systems": 51,
+      "damageCells": 786,
+      "mounts": 28,
+      "displayNotes": [
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "civilian-freedom-station",
+      "svgSha256": "0f352728c7f40387a442c11519761f386c1085ca07cea51bf1bf1a0f53a7ce79",
+      "systems": 38,
+      "damageCells": 623,
+      "mounts": 16,
+      "displayNotes": [
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "confederation-constellation-v1-2e-st",
+      "svgSha256": "4b5e615bdc55b2cf6e9f2b1acdc236df1afef5993f75cd767756c8d54f416b0e",
+      "systems": 49,
+      "damageCells": 725,
+      "mounts": 24,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "death-four-horsemen-draft",
+      "svgSha256": "746479f82aa3c1bbbd23eeb9cf6f6de60fc4792524c6aea19fc516c0b277256b",
+      "systems": 39,
+      "damageCells": 570,
+      "mounts": 20,
+      "displayNotes": []
+    },
+    {
+      "hullId": "drazi-dudroma-a-v2-2e-s8",
+      "svgSha256": "89a17b968edb87cd920424aab3d0c110ae797e2265929f110eaaf39346cacf78",
+      "systems": 8,
+      "damageCells": 68,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "drazi-dudroma-b-v2-2e-s8",
+      "svgSha256": "190d6d48cae4b100def6e65478643bea40070bcdce09ea02a49ad9fa7dc2c47c",
+      "systems": 8,
+      "damageCells": 68,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "drazi-dudroma-c-v1-2e-s8",
+      "svgSha256": "30353335f62c35b62400b8a98efe9ed38f875c35f61e3e718a2ef5547657c882",
+      "systems": 7,
+      "damageCells": 68,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "drazi-shodroma-v2-2e-sf",
+      "svgSha256": "e4e54c39fda0a2bdbdb2c13a2ec7b2b9dc00ff9da78c2771d61d7ace5ce26a35",
+      "systems": 7,
+      "damageCells": 82,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "earth-apollo-v2-2e-sf2",
+      "svgSha256": "73b16ceb40b59537b4d7915a32a125a0ef19817f5df75fb2b44d85c4aedc747d",
+      "systems": 38,
+      "damageCells": 599,
+      "mounts": 20,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-artemis-alpha-v1-2e-v3",
+      "svgSha256": "2063fe509b6007d0f0573c3ec6ef1a46447aec3fd8245216838055b28682a145",
+      "systems": 26,
+      "damageCells": 292,
+      "mounts": 12,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-artemis-escort-frigate-v2-2e-sf",
+      "svgSha256": "51a5d5db9d26abfa8b9a555147e2ba99933488c49e1bf288ba66a39b9eb1b660",
+      "systems": 26,
+      "damageCells": 332,
+      "mounts": 12,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-artemis-gunship-v1-2-2e-s10",
+      "svgSha256": "76047860367ce385101a8bf6c06d0ff35b88cc49e4749ac91e3bd61e975516fa",
+      "systems": 26,
+      "damageCells": 344,
+      "mounts": 12,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-artemis-v2-2e-sf",
+      "svgSha256": "fa27462a0d8792987abd77e656a2debbd3fc48a82f11bb1a5ff5ed9c86e3c16c",
+      "systems": 26,
+      "damageCells": 350,
+      "mounts": 12,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-avenger-beta-v2-2e-sf2",
+      "svgSha256": "d3c13d5d6cc3c02b2308921ea8f8dd551758260eabc2bd4dc692b82cda8b68e4",
+      "systems": 42,
+      "damageCells": 532,
+      "mounts": 17,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-avenger-v2-2e-sf",
+      "svgSha256": "c4b9c364f202ec878183e6aa2888be6a81d5cad27b8b4055ca3357ac293c7a42",
+      "systems": 42,
+      "damageCells": 555,
+      "mounts": 17,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-cronos-attack-frigate-v2-2e-sf2",
+      "svgSha256": "f0f7130c6eb137b2c4c374a0a28efc3edea550f202b98b460defd1ace95877d7",
+      "systems": 30,
+      "damageCells": 399,
+      "mounts": 15,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-delphi-v1-2e-s3",
+      "svgSha256": "b4ee082304fcd90963f5365ad133f730bcde50a880b892ef0149e1197f70143f",
+      "systems": 34,
+      "damageCells": 564,
+      "mounts": 17,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hecate-alpha-v1-2e-v3",
+      "svgSha256": "ec4cd6e47542510fef248b491221891e218220b95a9ec082db1f6547ed5b838c",
+      "systems": 32,
+      "damageCells": 516,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hecate-beta-v1-2e-v3",
+      "svgSha256": "57b5bbb032a1768292d8b2eac5f957234b6aeebc351285651f4fdf88106b7f19",
+      "systems": 34,
+      "damageCells": 548,
+      "mounts": 16,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hermes-v2-2e-sf",
+      "svgSha256": "0f06372920ae08aaee1d4b894d03c3a89b750dae32ab07c41c7db9a2176345e4",
+      "systems": 24,
+      "damageCells": 375,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-hyperion-aegis-cruiser-v2-2e-sf",
+      "svgSha256": "953a9ce749f7da71c09d887f262e19cdba4dc84a3f71798ca6ae873aa3afbacd",
+      "systems": 35,
+      "damageCells": 535,
+      "mounts": 15,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hyperion-alpha-v1-2e-dw",
+      "svgSha256": "72b46dbfdf6601c138e50fcfc57e3544d241515e2955220b54b64bc7fc770343",
+      "systems": 32,
+      "damageCells": 519,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hyperion-command-cruiser-v2-2e-sf",
+      "svgSha256": "102922423cbef48a77b3e1aa75e9b262e3666dd00562597f74a5d723a2d3eb19",
+      "systems": 32,
+      "damageCells": 541,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hyperion-missile-cruiser-v2-2e-sf",
+      "svgSha256": "81896e9053756b23acd21262ea36aa2e25c1a14a7359bccd98013ee7de197b6d",
+      "systems": 31,
+      "damageCells": 514,
+      "mounts": 12,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hyperion-patrol-cruiser-v2-2e-v4",
+      "svgSha256": "ccedfa426fda3db513ff5616399c214fb528b2ff2f609b553e91143bce736770",
+      "systems": 34,
+      "damageCells": 553,
+      "mounts": 16,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hyperion-pulse-cruiser-v2-2e-sf",
+      "svgSha256": "a0c12166b71828b5d2168df0dced261460e5538f9c236bf423a467e9d760b6fc",
+      "systems": 34,
+      "damageCells": 539,
+      "mounts": 16,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hyperion-rail-cruiser-v2-2e-sf",
+      "svgSha256": "24c3001fe044e97593c5999cd0201e75c210b2575c3b2860ed9436c5bcfc5ffb",
+      "systems": 32,
+      "damageCells": 544,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-hyperion-v3-2e-sf",
+      "svgSha256": "c4bdd2ec3cce8b22fa97e51437f1d9a8053d8476596e1024d9126489372ee438",
+      "systems": 34,
+      "damageCells": 549,
+      "mounts": 16,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-laertes-police-corvette-v1-2e-v3",
+      "svgSha256": "95691125197633e8452ab25f6d9af4fb32c803610f2ec5ef8c9c188f9c8b094d",
+      "systems": 20,
+      "damageCells": 182,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-nova-alpha-v2-2e-sf2",
+      "svgSha256": "1ea834a5d017fb39ad71cd50133d1536312e0071e95b7b966d544b13633d7162",
+      "systems": 41,
+      "damageCells": 629,
+      "mounts": 22,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-nova-v3-2e-sf",
+      "svgSha256": "ea41498ba84ed6d20d04638cde1c24fc86eddf363715b6e75c9c0f5dcf6f5393",
+      "systems": 41,
+      "damageCells": 711,
+      "mounts": 22,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-olympus-alpha-v1-2e-dw",
+      "svgSha256": "c8fea5157e122288297116be9cb330dc12e629ce5921d66e6a10a88cffab32ca",
+      "systems": 25,
+      "damageCells": 334,
+      "mounts": 9,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-olympus-gunship-v2-2e-sf",
+      "svgSha256": "dc453f40d2ed4a48af31835595c749cd3a026e576217ec5772e4104f2d90169d",
+      "systems": 26,
+      "damageCells": 361,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-olympus-v3-2e-sf",
+      "svgSha256": "76568cd7680834ddf6b4ad42c2517df92500513f41039879ec90f9bbdcd0d121",
+      "systems": 26,
+      "damageCells": 361,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-omega-command-destroyer-v2-2e-sf",
+      "svgSha256": "89ab5df4e7235fd0496424ef2e17f9eff5a0947c42128252af0cf88a13e58699",
+      "systems": 44,
+      "damageCells": 679,
+      "mounts": 24,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-omega-pulse-v2-2e-sf",
+      "svgSha256": "27ce27335562961d0840962d440af8536a7d3d26fa52819b378e0345c2dac46f",
+      "systems": 45,
+      "damageCells": 663,
+      "mounts": 26,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-omega-v3-2e-sf",
+      "svgSha256": "7d397e634b574cd2043cd0cad835acc5000335e13d018e2cd43903840d74ae8e",
+      "systems": 43,
+      "damageCells": 659,
+      "mounts": 24,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-oracle-light-cruiser-v1-2e-v3",
+      "svgSha256": "6e5d61b4434f7930256f19b399753a0edfb23cadab2379c2dffa8076a98c79aa",
+      "systems": 31,
+      "damageCells": 519,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-oracle-v2-2e-sf",
+      "svgSha256": "1329e6ae4fb99ba5d43c30f1874b3070a3d5f3d1bca9092fb7959dd975ff03a5",
+      "systems": 31,
+      "damageCells": 526,
+      "mounts": 13,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-orestes-gamma-v2-2e-sf2",
+      "svgSha256": "dba05d90ae7eb78b10407b1fa5a4618731f3e7727b2e34bbe3abe3230a4005a5",
+      "systems": 28,
+      "damageCells": 513,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-orestes-v2-2e-sf",
+      "svgSha256": "c2fe43a5fa8840ef2e18240d7acc6fe05962f9c78538c50317231b001dadeaaa",
+      "systems": 28,
+      "damageCells": 515,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-orion-v2-2e-sf",
+      "svgSha256": "12349a7dc49679aacbd1980af6dc6f87107f84771f52a9159231792cc9b08872",
+      "systems": 57,
+      "damageCells": 895,
+      "mounts": 32,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard",
+        "Additional hit charts retained in source record",
+        "Additional hit-location overrides retained in source record",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "earth-osat-heavy-alpha-v2-2e-sf",
+      "svgSha256": "fc453b4decb862fd5003b92d1f629afc7892b34ca295eca7f5e0145737a20156",
+      "systems": 16,
+      "damageCells": 232,
+      "mounts": 12,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "earth-osat-heavy-beta-v2-2e-sf",
+      "svgSha256": "6c24a6146e4c800e4de5e51a4a96e1f8a4cefe1b3108186ac7a257ad665b44d3",
+      "systems": 15,
+      "damageCells": 228,
+      "mounts": 11,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "earth-osat-standard-v2-2e-sf",
+      "svgSha256": "caea73a9ab531006f77a1dc04e65b125f622d2961aa6d8af907b9e2f0b2945d0",
+      "systems": 9,
+      "damageCells": 80,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "earth-poseidon-v2-2e-sf",
+      "svgSha256": "8e80ef9b6dac025a6dd85dd809103ccd56d964715ee415ba16aa7e2b25ef3ecf",
+      "systems": 46,
+      "damageCells": 830,
+      "mounts": 18,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-sagittarius-v2-2e-sf",
+      "svgSha256": "1489696abe45aab3e208de20233c8c31151556d5d8c7f83b357dfd00b6a62537",
+      "systems": 29,
+      "damageCells": 455,
+      "mounts": 12,
+      "displayNotes": []
+    },
+    {
+      "hullId": "earth-tethys-laser-boat-v2-2e-sf",
+      "svgSha256": "5f6c7f9e4f9075f3135090f60e5f29f73afa339c23af88656514ddc2abde64be",
+      "systems": 20,
+      "damageCells": 197,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-tethys-missile-boat-v2-2e-sf",
+      "svgSha256": "427a4d4151e0920b8c18be21dc8d197feaf1dd247108fa16a7f07ccf2faff904",
+      "systems": 20,
+      "damageCells": 197,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-tethys-plasma-boat-v1-2e-v3",
+      "svgSha256": "c6167a60143c3ec8ca58d072c010c10acfe31a641ccbb1205140332d8b26d045",
+      "systems": 20,
+      "damageCells": 189,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-tethys-police-leader-v2-2e-sf",
+      "svgSha256": "8ad9c6a5250d306b89a4c32d11346c63eed995749f5d3acaec42189de7d62639",
+      "systems": 20,
+      "damageCells": 202,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-tethys-v2-2e-sf",
+      "svgSha256": "abd8f1f4348560795d19d6e51dfbad3c8b71e7217f78a932e88be38b010bca24",
+      "systems": 20,
+      "damageCells": 197,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "earth-warlock-v1-2e-s3",
+      "svgSha256": "a431e1e611a02d9627edfe8798fdbf7edc143cfe9d30f6d33073122f83f78e82",
+      "systems": 53,
+      "damageCells": 857,
+      "mounts": 32,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-ashinar-v1-2e-babcom",
+      "svgSha256": "f2416dcbead6d8fde0c89a39562d108c43d146355eecaf02fb893e1f1d9ae566",
+      "systems": 27,
+      "damageCells": 440,
+      "mounts": 12,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-ashinar-v1-2e-babcom-2067",
+      "svgSha256": "751a06a80b29e836b34cec9c1a4bb492eb5baa99e1361c97b1a27708b3d240f7",
+      "systems": 27,
+      "damageCells": 440,
+      "mounts": 12,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-ashinta-v2-2e-sf",
+      "svgSha256": "ac8d583dcc431e595867d61774c10b0421442ddc6eabfdc89e9fa6a51d1cf13c",
+      "systems": 28,
+      "damageCells": 474,
+      "mounts": 13,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-black-star-ii-v1-2e-g",
+      "svgSha256": "ee998ef93b0864e0802e3e01023ccca98b8fa14e914351f858d8c325479fc11d",
+      "systems": 20,
+      "damageCells": 255,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-blue-dwarf-v1-4-r1",
+      "svgSha256": "8d7e39380d18c1548d0b6ff9928cae8b24817c1d6a302943882f763843479ab7",
+      "systems": 10,
+      "damageCells": 104,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "minbari-drala-fi-v1-r1",
+      "svgSha256": "12582907ae5f3b816ab2c27fedf40870cddf290cb79c04b03fc3514352f3f747",
+      "systems": 51,
+      "damageCells": 1094,
+      "mounts": 33,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-esharan-v2-2e-sf",
+      "svgSha256": "3d55c9a96b1514ff0c38fb1edb45108b04ac20b2d7166abdb40d73b7c49c7f1d",
+      "systems": 28,
+      "damageCells": 474,
+      "mounts": 13,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-grey-sharlin-v2-2e-sf",
+      "svgSha256": "771c57e1a44db327a150315ab0e09d48ebf842b17387f976345740c017d37c91",
+      "systems": 43,
+      "damageCells": 943,
+      "mounts": 25,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-leshath-v2-2e-sf",
+      "svgSha256": "991d409fca37070a44e0ec112eb93729219ce917b908ee601fa19e01ba489345",
+      "systems": 32,
+      "damageCells": 662,
+      "mounts": 16,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-letann-v2-2e-sf2",
+      "svgSha256": "e55c5a816adff361d27b1f6e9f7098ec9283fc6c7ee47708d490b80ec3fe6ecc",
+      "systems": 23,
+      "damageCells": 440,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-morshin-v2-2e-sf",
+      "svgSha256": "36fc8c7f9a2175debcc2204fb75969fd18b431270eb94c25dd19ea9b1f64ba26",
+      "systems": 24,
+      "damageCells": 406,
+      "mounts": 11,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-neshatan-v2-2e-sf",
+      "svgSha256": "8858b9eef6d48e66dd038db3d1580d6408b092be30c307bb47115068f785359e",
+      "systems": 31,
+      "damageCells": 743,
+      "mounts": 15,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-neshati-v1-r1",
+      "svgSha256": "e67504cb7c9d9eda3030692a7bf99818b8653b18416d8a55ea2a10e5e55aaad5",
+      "systems": 31,
+      "damageCells": 729,
+      "mounts": 15,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-retlata-v2-2e-sf2",
+      "svgSha256": "cf36bfa553afeb9dba0bd79886178effe52bc4318c63c6a41cbb72e0b887aec5",
+      "systems": 29,
+      "damageCells": 518,
+      "mounts": 11,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-rogata-v2-2e-sf",
+      "svgSha256": "3b6fcfed4b278e91a0056930e38fcd88290d8637281b0adc1013df19fcf19ce1",
+      "systems": 28,
+      "damageCells": 436,
+      "mounts": 11,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-rolatha-v1-2e-rp2",
+      "svgSha256": "2743c5f6183ee1564dbe6701c806f56445dde4050fb6280a35ebb1ff351bba39",
+      "systems": 15,
+      "damageCells": 303,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "minbari-rolentha-v2-2e-sf2",
+      "svgSha256": "587e2bb58fa0feb6ee122a94142aae6507e4e4a21f9ca601dddac9c7d189ed52",
+      "systems": 28,
+      "damageCells": 440,
+      "mounts": 13,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-shantavi-v2-2e-sf",
+      "svgSha256": "97e0e7dae29ae4ff7ab50116631f759855876782d5a256c9faddc42306de2a46",
+      "systems": 22,
+      "damageCells": 439,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-sharaal-v2-2e-sf",
+      "svgSha256": "fbe5e463664a138626aa79e8d55bb6caa35c3a98de707ba5da204b3fff13dfbe",
+      "systems": 38,
+      "damageCells": 820,
+      "mounts": 20,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-shargoti-v2-2e-sf",
+      "svgSha256": "ff111d65724a499f0391088bbcf305c27b60e5c4e21fface429ebbda99d2e112",
+      "systems": 51,
+      "damageCells": 1090,
+      "mounts": 33,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-sharlin-v3-2e-sf",
+      "svgSha256": "0512d1835d3323ebee37d71a0e532cd76ec2f8dd1c8c855b6ce261a627bf0f94",
+      "systems": 43,
+      "damageCells": 927,
+      "mounts": 25,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-sharzha-v1-2e-babcom",
+      "svgSha256": "c8af7acc0b9ca82c4269e6190b40dc54a25f4646c5c860498ca32c220e9be9dd",
+      "systems": 43,
+      "damageCells": 936,
+      "mounts": 21,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-shaveen-police-leader-v3-2e-v4",
+      "svgSha256": "2d71d2b61819ab2d0166fee18c12398555178f5f17dbfed78614f8cabe59b72c",
+      "systems": 19,
+      "damageCells": 214,
+      "mounts": 6,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-shaveen-v1-2e-rpp",
+      "svgSha256": "4d14391a1727c84f9e288baaafb45ad9b33ffca4003c0a2fd4e62341ef11fba5",
+      "systems": 19,
+      "damageCells": 212,
+      "mounts": 6,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-sheganna-v2-2e-sf",
+      "svgSha256": "71a15890628c1391fe8a7a36fd3b912a759d606e995b32c595d302081a586dbb",
+      "systems": 10,
+      "damageCells": 106,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "minbari-tigara-v2-2e-sf",
+      "svgSha256": "499f464a241879b8ff5c88233a657cb529dd3d1bb6e2603ab0620499c8c2cdd5",
+      "systems": 33,
+      "damageCells": 645,
+      "mounts": 18,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-tigarin-v4-2e-v4",
+      "svgSha256": "70519fc4fb6e94e3921a9c7c306446f449c3262ee09918884dfad3c7731ea6d6",
+      "systems": 35,
+      "damageCells": 683,
+      "mounts": 20,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-tinashi-v3-2e-sf",
+      "svgSha256": "89c1c1271feb7bab3e567af47e2d2f92dedc69beb4ef0358aa809d8d9d717097",
+      "systems": 26,
+      "damageCells": 464,
+      "mounts": 11,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-tinshara-v1-2e-babcom",
+      "svgSha256": "9f6794ca6955f6e27c4f5c2a3c8f9ed3294d32df86f46e9abb3b7d3e8464472e",
+      "systems": 25,
+      "damageCells": 424,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-tinshara-v1-2e-babcom-2053",
+      "svgSha256": "f953ba1ca389b0005bb04d1ddd5a858c8df774661fbcd29df1764fdfcd1723ab",
+      "systems": 25,
+      "damageCells": 424,
+      "mounts": 10,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-torotha-upgraded-v1-r1",
+      "svgSha256": "849b03f6cd7c100477c0860d156007dfaff75cebe061e2336e961fce587bcc6b",
+      "systems": 18,
+      "damageCells": 274,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-torotha-v2-2e-sf",
+      "svgSha256": "549e49533227de9cce639ec2210a2b215b0c632ab5d5fad11ec522d8b032473b",
+      "systems": 18,
+      "damageCells": 270,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-tradana-v1-2e-s3",
+      "svgSha256": "34629ce5d1327c4e7cbf55821d8f4d1549a7c1bc332d011aae26551c0cbc8a63",
+      "systems": 20,
+      "damageCells": 257,
+      "mounts": 9,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "minbari-trolata-v4-2e-v4",
+      "svgSha256": "05e6724fd812e0adb621330cc4efadf3b86d53c539ac8778c1cead91466f7f62",
+      "systems": 31,
+      "damageCells": 560,
+      "mounts": 16,
+      "displayNotes": []
+    },
+    {
+      "hullId": "minbari-troligan-v2-2e-sf",
+      "svgSha256": "e322427f04641827d0834176d39850aca9b8c1e1fea0fe1f370b1075ef22dcea",
+      "systems": 29,
+      "damageCells": 542,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-arcismus-v2-2e-sf",
+      "svgSha256": "3c5d6f8975a89d1fc7250c262f9a43505de1b7c1dcc84802f65e1ff8089ee648",
+      "systems": 27,
+      "damageCells": 436,
+      "mounts": 7,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-bintak-v2-2e-sf",
+      "svgSha256": "6bbc561e99d91bdc2b2c15f1a4fe03d578cc3cdcd18956f06ce6b64390c773e0",
+      "systems": 40,
+      "damageCells": 906,
+      "mounts": 21,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-dagkar-v2-2e-sf",
+      "svgSha256": "ebcc78c2e76a00b348497db117dda81adf4ff862b105dea5bda1cb41915bfc83",
+      "systems": 24,
+      "damageCells": 260,
+      "mounts": 12,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-dagkur-v1-2e-s9",
+      "svgSha256": "730a13754233e3cbfc2bdf59e5fbfe4a4f0b795a2feb94d83bd7fc1672bf4448",
+      "systems": 20,
+      "damageCells": 238,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-dsharda-pulse-v1-2e-rp2",
+      "svgSha256": "edbd89713b49c6c91c4a7dbdd0ca1f379183640d8f8fbb5ddb25c4ef1619ee9d",
+      "systems": 7,
+      "damageCells": 67,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "narn-dsharda-v1-2e-rp2",
+      "svgSha256": "4d2d668e9f50241e150504372c887ff5179035e40ae8e7edaf8f6b9b04167986",
+      "systems": 7,
+      "damageCells": 63,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "narn-dtarn-attack-v4-2e-v4",
+      "svgSha256": "6a77df076aaffd0dbd4722009ade6af7e3d57bf6e4e533198da93dbea32afec8",
+      "systems": 7,
+      "damageCells": 85,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "narn-dtarn-escort-v4-2e-v4",
+      "svgSha256": "ef6e73edf9b281afb7a7bb9aa2e21d0e9a0fd686a6b244955157b4595b274279",
+      "systems": 7,
+      "damageCells": 85,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "narn-dtarn-plasma-v4-2e-v4",
+      "svgSha256": "275b11734099f1c105705a113b8444c0c44b2517fe05ca390f6e26d93b00a121",
+      "systems": 7,
+      "damageCells": 80,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "narn-dtarn-pulse-v4-2e-v4",
+      "svgSha256": "b1a85444d11910275df775d248bece298a110341a57db9016017ce060afa4595",
+      "systems": 7,
+      "damageCells": 81,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "narn-gkarith-v2-2e-sf",
+      "svgSha256": "ce2f7a277df4bfcf787c7e103d38ef26d37491b1182516cf3e58f51251b670c3",
+      "systems": 28,
+      "damageCells": 518,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-glan-v2-2e-sf",
+      "svgSha256": "4f826a92afba11de4cb58d10383408b32cd9ad42b9b74809f2e2867f510dded6",
+      "systems": 30,
+      "damageCells": 616,
+      "mounts": 12,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-gquan-v3-2e-sf",
+      "svgSha256": "67e549dbfe9d1116f317f33ac6d989052db880064ca8a986d76d74d382fc1e01",
+      "systems": 30,
+      "damageCells": 608,
+      "mounts": 12,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-gquonth-v2-2e-sf",
+      "svgSha256": "9606dba4818976069d619de1510c01adcab0d7d910b9c8b599b8961056f33d08",
+      "systems": 32,
+      "damageCells": 615,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-gsten-v2-2e-sf",
+      "svgSha256": "a74fb02f7a5e22c24e020534c480453027823767239bf07176a803ade643ea78",
+      "systems": 28,
+      "damageCells": 516,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-gstor-v2-2e-sf2",
+      "svgSha256": "b3f9d04677ca155d4729130cec65ca36619edd55b500368238346c4233f2fa98",
+      "systems": 30,
+      "damageCells": 610,
+      "mounts": 12,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-gtal-v2-2e-sf",
+      "svgSha256": "1afda439672b063dbefe338ae0f3dccb1b0523699a4d062e2af100317e7bb997",
+      "systems": 32,
+      "damageCells": 652,
+      "mounts": 14,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-heavy-thentus-v2-2e-sf2",
+      "svgSha256": "44e287796348665a8473c0c1e2beff9cf7ecb2a7bb5ccbe250af93718099c7fd",
+      "systems": 18,
+      "damageCells": 238,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-jadul-v2-2e-sf",
+      "svgSha256": "e5a3bb856ee4a7eda29de897bf69974eb518e3372a3df89fbcbbb0cf08bd5413",
+      "systems": 38,
+      "damageCells": 695,
+      "mounts": 21,
+      "displayNotes": [
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "narn-jastat-v2-2e-sf",
+      "svgSha256": "3ce4540f04b9400f8044ffe816a4c889a7596c0dc2de0187ba80155851cb863e",
+      "systems": 73,
+      "damageCells": 1200,
+      "mounts": 47,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard",
+        "Additional hit charts retained in source record",
+        "Additional hit-location overrides retained in source record",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "narn-katan-v2-2e-v4",
+      "svgSha256": "7951d428f59497df6ef1704c5abf75c2a296d774c1a73ba6bde10b766a9e3a18",
+      "systems": 21,
+      "damageCells": 358,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-katoc-v2-2e-sf",
+      "svgSha256": "3bd46dd8987abadaf1631e2828bf6aeeabc5c938a245f1438850b1f77376758e",
+      "systems": 21,
+      "damageCells": 365,
+      "mounts": 7,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-lkarus-v1-2e-rpp2",
+      "svgSha256": "8d33c6a032f52842d347a5d3a0e95f4ab39ba40e84c2472e1113a1201c128ae6",
+      "systems": 28,
+      "damageCells": 512,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-privateer-lkarus-early-v1-2e-rp2",
+      "svgSha256": "42943e2b01ebc7f894973db1987e7812949a40d573fa6e0056db00382cecdcbb",
+      "systems": 26,
+      "damageCells": 483,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-privateer-lkarus-v1-2e-rp2",
+      "svgSha256": "f389d235173887e0ae1c2e10260d30a5eec9ca7dbe1a5816eee57549f51192dc",
+      "systems": 26,
+      "damageCells": 491,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-privateer-lshon-pulse-v1-2e-rp2",
+      "svgSha256": "6f2c5e4834b15890ce630c4d24c7a016130bae4ba46b964cfdc321c3a077c761",
+      "systems": 7,
+      "damageCells": 63,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "narn-privateer-lshon-v1-2e-rp2",
+      "svgSha256": "0690291b50778471804467cbe9307d2142d05e0f4437c74f1973e363306cd39c",
+      "systems": 7,
+      "damageCells": 58,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "narn-privateer-tlaca-early-v1-2e-rp2",
+      "svgSha256": "1e3f68a693d97822d5b9ce2213d61de89cafd3de36ce26f343d45b79a2fe7880",
+      "systems": 17,
+      "damageCells": 147,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-privateer-tlaca-v1-2e-rp2",
+      "svgSha256": "7080d19d535bf05f0d6dafdd5efaee9ba564e9be3ba6dcf14d2574e0068b7f10",
+      "systems": 17,
+      "damageCells": 151,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-rongoth-v2-2e-sf",
+      "svgSha256": "8482e631648fc5968ef0845446c7498c8646e46a36371b009f1571d411a38d68",
+      "systems": 25,
+      "damageCells": 333,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-rothan-v2-2e-sf",
+      "svgSha256": "437ef579c602f0598889e1f9d3188b870b442a9777cd9f5fd7518824a8fdce65",
+      "systems": 25,
+      "damageCells": 337,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-shokar-v2-2e-sf",
+      "svgSha256": "b95a91bb342cde27fd745569bb079b76a07c475af832caf0c3d76dbc2e14bb9b",
+      "systems": 26,
+      "damageCells": 438,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-shokos-v2-2e-sf",
+      "svgSha256": "16d211643b59fc5aee11010f60404e48fdc6e87bf6bcd5a95d811bdaf3318485",
+      "systems": 17,
+      "damageCells": 183,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-shokov-v2-2e-sf",
+      "svgSha256": "9a1959f08f32e46f6baab333af449af133325d6c9ac174647778ae5497074b1a",
+      "systems": 17,
+      "damageCells": 180,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-tgan-v2-2e-sf",
+      "svgSha256": "00f25c90882de159e23b33cfa566d8b59be86e92cb9b1080065b6f6e36eb676e",
+      "systems": 9,
+      "damageCells": 76,
+      "mounts": 5,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay"
+      ]
+    },
+    {
+      "hullId": "narn-thentus-v2-2e-sf",
+      "svgSha256": "53533bd92e7cd6236cae2339308924e9b6fcb34a4bed227f08572e921432d877",
+      "systems": 18,
+      "damageCells": 238,
+      "mounts": 8,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-tlacran-early-v1-2e-rp2",
+      "svgSha256": "f0c7a0fd5938cce21489b252b1ba418ecb05d0381007a63742c3f06dccf7e43b",
+      "systems": 15,
+      "damageCells": 272,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-tlacran-v1-2e-rp2",
+      "svgSha256": "f2a40a19fdf7783ecc1239701264d2025e4dc717d006c96545b2afd0b8e0d905",
+      "systems": 15,
+      "damageCells": 276,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-tlos-early-v1-2e-rp2",
+      "svgSha256": "e22a268896550057e2fc8393ebfec0bfb786418740e520b40c99eb4585ff2b42",
+      "systems": 30,
+      "damageCells": 713,
+      "mounts": 4,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-tlos-v1-2e-rp2",
+      "svgSha256": "a22f8e1ebfc9163c66a567f822f212f8523341bc2e06baff7f2b007a1c335928",
+      "systems": 30,
+      "damageCells": 721,
+      "mounts": 4,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-tloth-v3-2e-sf",
+      "svgSha256": "6dcee3d750dbd1c1d19b02fe424cea65cf24991e4443ae038b41ccb1e4809bd5",
+      "systems": 29,
+      "damageCells": 647,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-tnarr-v2-2e-sf2",
+      "svgSha256": "8294a222b963fd0dab0dc3d0c13eddebd5f9b35889f45dc7a041348a05fea3b8",
+      "systems": 29,
+      "damageCells": 543,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-tnorr-v2-2e-sf2",
+      "svgSha256": "c93b5c7238ea95f79ec2b7e93f8205e994f3c7d88d47056e2ed9b69b72aeaa4c",
+      "systems": 17,
+      "damageCells": 228,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-trakk-v2-2e-sf",
+      "svgSha256": "531dfad16b6139a143cfdaac2c61fcc4cf11f20af31cdedce339987ce0ce5fb6",
+      "systems": 17,
+      "damageCells": 232,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "narn-trann-v2-2e-sf",
+      "svgSha256": "1e6fb551c775c712f50b5e3cbd41f052bec11e968f7ee1727cddb6481f2552ac",
+      "systems": 29,
+      "damageCells": 546,
+      "mounts": 10,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-vakar-v2-2e-v4",
+      "svgSha256": "de574fd9cf7d3fb3e199266d003cd8acb5a500209409d2424aef16608781cdcf",
+      "systems": 24,
+      "damageCells": 426,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-varloth-v2-2e-sf",
+      "svgSha256": "e3b701e622f722237bb5c6139c0732dc1bfa55d3c8260fb95cca561be54d6bd2",
+      "systems": 24,
+      "damageCells": 467,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "narn-varnic-v2-2e-sf",
+      "svgSha256": "aeef8d4755eeb7f29b28efa3f589baed111cb5eb079a9a2174c5a64bb861b58f",
+      "systems": 24,
+      "damageCells": 423,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "raider-strike-carrier-v3-2e-sf",
+      "svgSha256": "469215ff633980e4baaa4b470503e42ec4f34d9773f8e1d7d4e6c54076caec16",
+      "systems": 31,
+      "damageCells": 489,
+      "mounts": 8,
+      "displayNotes": []
+    },
+    {
+      "hullId": "shadow-battle-cruiser-v1-2e-wa",
+      "svgSha256": "106652b4ee934e7016c6c83472552f537d3fc152cd5a6f429de1f4cdc563f1a2",
+      "systems": 28,
+      "damageCells": 408,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-carrier-v2-2e-sf",
+      "svgSha256": "e68af46d41488a8fcd0743c87807b8ba5726a51a9d1b7c867c381604b1bc604b",
+      "systems": 16,
+      "damageCells": 256,
+      "mounts": 1,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-carrier-v2-2e-sf-primordial",
+      "svgSha256": "e69295c058bf5e7fd0baf239c0eedd8be201483fdb82a0e04b306c423bcfe246",
+      "systems": 16,
+      "damageCells": 256,
+      "mounts": 1,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-cruiser-v2-2e-sf",
+      "svgSha256": "10b289e7a873689b03b02cbfd7a3f1375a638f321cd1336afaecb1322e782298",
+      "systems": 18,
+      "damageCells": 233,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-cruiser-v2-2e-sf-primordial",
+      "svgSha256": "f8c545a82c290fc634f1f2f3bdba8f5d983a2d1f937a126d109484360a6ebb9b",
+      "systems": 18,
+      "damageCells": 233,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-destroyer-v2-2e-sf",
+      "svgSha256": "e2d5a75fee88963040eac624d72b2d1f22c6728480366a1910517a35e922e4bc",
+      "systems": 16,
+      "damageCells": 174,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-dreadnought-v2-2e-sf",
+      "svgSha256": "f1a5d2baa72674c7945a2e9dc49f39c9dcdf5496814eb894ad1ea80871653fe0",
+      "systems": 22,
+      "damageCells": 343,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-dreadnought-v2-2e-sf-primordial",
+      "svgSha256": "5a6771bf479bd33037c6100ded01ba96275c6bdd004885537b8b56c7c6fd5f58",
+      "systems": 22,
+      "damageCells": 343,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-patrol-cruiser-v1-2e-wa",
+      "svgSha256": "7e82fde86ff033cebacf38e3bc5f33e830c99d5c90ffc8bc204f7c159bc4b086",
+      "systems": 14,
+      "damageCells": 180,
+      "mounts": 1,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-patrol-cruiser-v1-2e-wa-primordial",
+      "svgSha256": "75cf8ff2711e31e821a2f9cf7375c596693f922372d5cf1260005284978fe2ae",
+      "systems": 14,
+      "damageCells": 180,
+      "mounts": 1,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-regeneration-outpost-v2-2e-sf",
+      "svgSha256": "45624540ae75bb2d6beece91d816175f37960a3a7d064abab5452d27dfdd57fe",
+      "systems": 23,
+      "damageCells": 425,
+      "mounts": 4,
+      "displayNotes": [
+        "pivotCost needs review",
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay",
+        "Unrecorded field: pivotCost"
+      ]
+    },
+    {
+      "hullId": "shadow-scout-v2-2e-sf",
+      "svgSha256": "5c59e3307d7005f40d73d254c3352937476ddbd0d45c9e1fc8708f01832369b9",
+      "systems": 14,
+      "damageCells": 153,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-strike-destroyer-v4-2e-v4",
+      "svgSha256": "34f9614200301b73e1a26ba25aad08db9090f554fcdd519c11e63285ead58d29",
+      "systems": 14,
+      "damageCells": 156,
+      "mounts": 2,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "tfs-blockade-runner-v1-2e-rpp",
+      "svgSha256": "be17bd2ce31dd3c7bf4a5bee5a53f40ea58314e29e8b16ed28236231d2be86ba",
+      "systems": 17,
+      "damageCells": 286,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, aft"
+      ]
+    },
+    {
+      "hullId": "tfs-system-monitor-v2-2e-sf2",
+      "svgSha256": "9d29b6ff6ce478b8e8992c8cb4bb43b9b07e52b392ffba54bfaaa330fe5af764",
+      "systems": 34,
+      "damageCells": 505,
+      "mounts": 18,
+      "displayNotes": []
+    },
+    {
+      "hullId": "vorlon-battle-destroyer-v2-2e-sf",
+      "svgSha256": "9cd8bd645fbf860b5106c9d6d59b7c0e68539ed49717e0d672882c3567c7beb6",
+      "systems": 25,
+      "damageCells": 497,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "vorlon-destroyer-escort-v2-2e-sf",
+      "svgSha256": "94b56040f83b14c5d259c039fa74a0556fe95494df4faeb3a19f46887437eea9",
+      "systems": 25,
+      "damageCells": 487,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "vorlon-dreadnought-v2-2e-sf",
+      "svgSha256": "9f1c6686eff26b5d871a4d3f2194f4442de7c182e7a81e89d1ca02ee7c286ac1",
+      "systems": 36,
+      "damageCells": 1103,
+      "mounts": 10,
+      "displayNotes": [
+        "Additional hit charts retained in source record"
+      ]
+    },
+    {
+      "hullId": "vorlon-heavy-carrier-v2-2e-sf",
+      "svgSha256": "eb11e476a8916f7bfd5948c2fb6ef730dced213571d7fa01cbcfa80305727bd0",
+      "systems": 29,
+      "damageCells": 791,
+      "mounts": 5,
+      "displayNotes": [
+        "Additional hit charts retained in source record"
+      ]
+    },
+    {
+      "hullId": "vorlon-heavy-cruiser-v2-2e-sf",
+      "svgSha256": "2681a823dbb0518a1d23791bdbe5edeaca8c8f31a578a8acb15f3eb09b396e18",
+      "systems": 29,
+      "damageCells": 781,
+      "mounts": 5,
+      "displayNotes": [
+        "Additional hit charts retained in source record"
+      ]
+    },
+    {
+      "hullId": "vorlon-heavy-destroyer-v1-2e-wa",
+      "svgSha256": "6c8ced6bcf838bb391eab565493a0ed2ccf8c3a459b819a6988e2929dd81aa96",
+      "systems": 25,
+      "damageCells": 524,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "vorlon-light-carrier-v2-2e-sf",
+      "svgSha256": "fc0dc470d44793642a88633f0185afc1d75ddf61c954429767ad7f9aa7e979d1",
+      "systems": 25,
+      "damageCells": 479,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "vorlon-planet-killer-v2-2e-sf",
+      "svgSha256": "7e3730e507eba182c769cff392767b7183607a11fdf00c87179490de1299a3c9",
+      "systems": 29,
+      "damageCells": 1310,
+      "mounts": 1,
+      "displayNotes": []
+    },
+    {
+      "hullId": "vorlon-scout-v2-2e-sf",
+      "svgSha256": "d72ade625e3746fe508de90d52f55403e7bc1e91e1555acf763aa38bf86ba5d6",
+      "systems": 23,
+      "damageCells": 475,
+      "mounts": 1,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    },
+    {
+      "hullId": "vorlon-strike-cruiser-v1-2e-wa",
+      "svgSha256": "f84f2c775926bdd86eec47008e880547acfdb74360ccfb9bbd9f5464173845e9",
+      "systems": 26,
+      "damageCells": 672,
+      "mounts": 5,
+      "displayNotes": [
+        "Additional hit charts retained in source record"
+      ]
+    },
+    {
+      "hullId": "vorlon-transport-v2-2e-sf",
+      "svgSha256": "f480e286ce1fd5fdfa26d70db1f198ad2f5c955cde930b57558e43b1f4b08fd4",
+      "systems": 16,
+      "damageCells": 214,
+      "mounts": 1,
+      "displayNotes": [
+        "Unrecorded hit charts: port, starboard"
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "hullId": "centauri-privateer-cestus-v1-2e-v6",
+      "error": "Non-vector or executable source content"
+    },
+    {
+      "hullId": "civilian-freedom-station-2258",
+      "error": "Non-vector or executable source content"
+    },
+    {
+      "hullId": "vorlon-light-cruiser-v2-2e-sf",
+      "error": "Non-vector or executable source content"
+    }
+  ]
+}

@@ -143,7 +143,7 @@ def generate(plan):
         result["source"]=plan["source"]
     return result
 
-def render(root,result,layout,text_width):
+def render(root,result,layout,text_width,fit_text=False):
     """Replace the printed chart block using the master source typography."""
     lookup={n.get("id"):n for n in root.iter() if n.get("id")}
     frame=layout["frameElements"]
@@ -175,8 +175,12 @@ def render(root,result,layout,text_width):
         span.set("y",span.get("y").split()[0])
         span.text=txt
         node.attrib.update(attrs)
-        if text_width(txt,node.get("font-family"),float(node.get("font-size")))>max_width:
-            raise ValueError("Hit-chart label exceeds the printed column: "+txt)
+        size=float(node.get("font-size"))
+        width=text_width(txt,node.get("font-family"),size)
+        if width>max_width:
+            if not fit_text or size*max_width/width<size*.65:
+                raise ValueError("Hit-chart label exceeds the printed column: "+txt)
+            node.set("font-size",str(round(size*max_width/width,4)))
         group.append(node)
     last_baseline=baseline
     for title,rows,section in display:

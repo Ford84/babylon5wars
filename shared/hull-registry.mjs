@@ -1,3 +1,5 @@
+import {withPreservedSheet} from './scs-sheet-presentations.mjs';
+import {expandCompactHull} from './compact-scs.mjs';
 import {resolveChurioConfiguredHull,parseChurioConfiguredId} from './churio-bonuses.mjs';
 import {fixedInstallationProfile} from './fixed-installation-registry.mjs';
 import {federationConstellationPhaserCards,federationConstellationPhotonCard} from './federation-constellation-weapon-profiles.mjs';
@@ -92,12 +94,12 @@ function attachReviewedSource(h){
  if(!review)return h;
  return {...h,source:{...h.source,...review}};
 }
-export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedSource).map(attachReviewedModel),federationConstellation,CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS]);
+export const HULL_PROFILES=Object.freeze([vorchan,VORCHAR,MOGRATH,MOGRATTI,PRIMUS,SECUNDUS,...applyHistoricalReactorRefits(IMPORTED_SHIPS.map(gateImportedActivation)).map(attachReviewedSource).map(attachReviewedModel),federationConstellation,CIVILIAN_LINER,DEMOS,WHITE_STAR,...WHITE_STAR_VARIANTS,...CHURIO_SHIPS].map(expandCompactHull).map(withPreservedSheet));
 export function createHullRegistry(records,{fallbackId}={}){
  const byId=new Map();
  for(const record of records){
   if(typeof record?.id!=='string'||!record.id||byId.has(record.id))throw new Error('Invalid or duplicate hull ID: '+record?.id);
-  byId.set(record.id,record);
+  byId.set(record.id,expandCompactHull(record));
  }
  if(fallbackId!==undefined&&!byId.has(fallbackId))throw new Error('Unknown fallback hull');
  const profile=id=>byId.get(id)||null;

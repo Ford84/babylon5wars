@@ -1,5 +1,7 @@
 """Format reviewed hull data for the standard SCS header and sensor panel."""
 import json
+import importlib.util
+from functools import lru_cache
 import pathlib
 import subprocess
 import xml.etree.ElementTree as ET
@@ -15,6 +17,13 @@ def ratio(v,name):
     if not isinstance(v,dict) or set(v)!={"numerator","denominator"}:
         raise ValueError("Invalid ship sheet "+name)
     return integer(v["numerator"],name),integer(v["denominator"],name,1)
+
+@lru_cache(maxsize=1)
+def compact_module():
+    spec=importlib.util.spec_from_file_location("compact_scs",pathlib.Path(__file__).with_name("compact_scs.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 def record_from_spec(spec):
     if not isinstance(spec,dict) or set(spec)-{"registryId","record","fieldOverrides","movementBasis"}:
@@ -32,7 +41,7 @@ def record_from_spec(spec):
     record=spec["record"]
     if not isinstance(record,dict) or not isinstance(record.get("id"),str) or not record["id"]:
         raise ValueError("Ship record requires an ID")
-    return record
+    return compact_module().expand_record(record)
 
 def fields(record,options,slots):
     out={};notes=[]

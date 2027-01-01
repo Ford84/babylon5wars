@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "hullId": "raider-battlewagon-v3-2e-sf",
+  "hullModule": "shared/ships/raider/raider-battlewagon-v3-2e-sf.mjs",
+  "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+  "sourceSha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+  "originalScsImage": "/images/raider-battlewagon-v3-2e-sf-v3-schematic.svg",
+  "sourceRecordSha256": "616521ab86fff58cef960ffca6cbfb05d3b3706d6ed50f07485725e69c4d22d4",
+  "template": "standard-ship",
+  "sourceBounds": [
+    60,
+    158,
+    512,
+    622
+  ],
+  "exclude": [
+    [
+      60,
+      158,
+      45,
+      188
+    ],
+    [
+      105,
+      158,
+      100,
+      77
+    ],
+    [
+      60,
+      585,
+      45,
+      195
+    ],
+    [
+      505,
+      158,
+      67,
+      172
+    ],
+    [
+      510,
+      760,
+      62,
+      20
+    ],
+    [
+      448,
+      772,
+      62,
+      8
+    ]
+  ],
+  "transform": {
+    "scale": 0.75,
+    "translate": [
+      60,
+      107.5
+    ]
+  },
+  "cards": [
+    "card-raider-battlewagon-v3-2e-sf-live-1",
+    "card-raider-battlewagon-v3-2e-sf-live-2",
+    "card-raider-battlewagon-v3-2e-sf-live-3",
+    "card-raider-battlewagon-v3-2e-sf-live-4"
+  ],
+  "elementRanges": [
+    [
+      0,
+      1
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      8,
+      13
+    ],
+    [
+      15,
+      18
+    ],
+    [
+      20,
+      25
+    ],
+    [
+      27,
+      31
+    ],
+    [
+      39,
+      601
+    ],
+    [
+      625,
+      760
+    ],
+    [
+      773,
+      1392
+    ],
+    [
+      1396,
+      1398
+    ],
+    [
+      1432,
+      1490
+    ],
+    [
+      1567,
+      1567
+    ],
+    [
+      1569,
+      1573
+    ],
+    [
+      1575,
+      1579
+    ],
+    [
+      1604,
+      1782
+    ],
+    [
+      1798,
+      1799
+    ],
+    [
+      1805,
+      1806
+    ],
+    [
+      1808,
+      1810
+    ],
+    [
+      1812,
+      1812
+    ],
+    [
+      1825,
+      1826
+    ],
+    [
+      1830,
+      1830
+    ],
+    [
+      1834,
+      1835
+    ],
+    [
+      1837,
+      1837
+    ],
+    [
+      1840,
+      1841
+    ],
+    [
+      1846,
+      1847
+    ],
+    [
+      1849,
+      1849
+    ]
+  ],
+  "credit": "TM & \u00a9 2000 WARNER BROS. \u00b7 PERMISSION GRANTED TO PHOTOCOPY FOR PERSONAL USE",
+  "sheet": "/images/raider-battlewagon-v4-schematic.svg"
+}

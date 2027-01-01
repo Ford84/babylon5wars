@@ -102,15 +102,22 @@ def prefix_ids(root,prefix):
                 if k.split("}")[-1]=="href" and v.startswith("#"): v="#"+mapping.get(v[1:],v[1:])
                 n.set(k,v)
 
-def render(root,items,layout,entries,artwork,fragment,text_width,component_library=None):
+def render(root,items,layout,entries,artwork,fragment,text_width,component_library=None,fit_text=False):
     config=layout["componentKeyLayout"]; icons=registry()
     x,y,w,_=layout["regions"]["legend"]["bounds"]
     # Coordinates describe the inside of the original fixed-width frame.
     first=config["firstRow"]; pitch=config["rowPitch"]
     bottom=first+len(items)*pitch+config["bottomPadding"]
+    if bottom>config["maxBottom"] and fit_text:
+        first=config["maxBottom"]-len(items)*pitch-config["bottomPadding"]
+        chart=layout["regions"]["hitCharts"]["bounds"]
+        if first-13 < chart[1]+chart[3]+8:
+            raise ValueError("Component key exceeds available page height")
+        bottom=first+len(items)*pitch+config["bottomPadding"]
     if bottom>config["maxBottom"]: raise ValueError("Component key exceeds available page height")
     for item in items:
-        if text_width(item["label"],"City",config["fontSize"])>config["labelWidth"]:
+        width=text_width(item["label"],"City",config["fontSize"])
+        if width>config["labelWidth"] and (not fit_text or config["fontSize"]*config["labelWidth"]/width < config["fontSize"]*.65):
             raise ValueError("Component key label too wide; supply a shorter label: "+item["label"])
     frames={n.get("id"):n for n in root.iter() if n.get("id")}
     for fid in config["frameElements"]:
@@ -119,7 +126,8 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
         if original!="M101.25 15.75V205.873H15.75V15.75H101.25Z":
             raise ValueError("Unexpected component key frame")
         edge=format(config["sourceY"]-bottom,".6f").rstrip("0").rstrip(".")
-        frame.set("d",f"M101.25 {edge}V205.873H15.75V{edge}H101.25Z")
+        top=format(205.873+config["firstRow"]-first,".6f").rstrip("0").rstrip(".")
+        frame.set("d",f"M101.25 {edge}V{top}H15.75V{edge}H101.25Z")
     group=ET.SubElement(root,S+"g",{"data-generated-component-key":"1"})
     meta=ET.SubElement(group,S+"metadata",{"data-component-key-data":"1"})
     meta.text=json.dumps(items,ensure_ascii=False,separators=(",",":"))
@@ -164,7 +172,10 @@ def render(root,items,layout,entries,artwork,fragment,text_width,component_libra
         row=ET.SubElement(group,S+"g",{"data-key-identity":item["identity"],"data-key-icon":icon})
         art=ET.SubElement(row,S+"g",{"transform":f"translate({dx:.6f} {dy:.6f}) scale({scale:.8f}) translate({-bx:.6f} {-by:.6f})"})
         art.extend(list(image))
+        font=config["fontSize"]
+        width=text_width(item["label"],"City",font)
+        if fit_text and width>config["labelWidth"]: font=round(font*config["labelWidth"]/width,4)
         label=ET.SubElement(row,S+"text",{"x":str(config["labelX"]),"y":str(first+i*pitch+config["baseline"]),
-             "font-family":"City","font-size":str(config["fontSize"]),"fill":"#231f20"})
+             "font-family":"City","font-size":str(font),"fill":"#231f20"})
         label.text=item["label"]
     return bottom
