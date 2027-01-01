@@ -1,6 +1,7 @@
 // Presentation coordinates for source-preserving SCS sheets.
 // Reviewed source records remain in their original coordinate system.
 import approved from './scs-preserved-presentations.json' with {type:'json'};
+import {mapCompactSheetGeometry} from './compact-scs.mjs';
 
 const battlewagon='raider-battlewagon-v3-2e-sf';
 const original='/images/raider-battlewagon-v3-2e-sf-v3-schematic.svg';
@@ -20,9 +21,14 @@ function tracks(value,transform){
 }
 export const preservedSheetPaths=new Set([migrated,...Object.values(approved.sheets).map(p=>p.sheet)]);
 export function applyPreservedPresentation(hull,plan){
- if(!plan||hull?.scsImage!==plan.original||!Array.isArray(hull.scs?.systems))return hull;
- return {...hull,scsImage:plan.sheet,scs:{...hull.scs,
-  systems:hull.scs.systems.map(s=>({...s,damageBoxes:s.damageBoxes.map(c=>({...c,rect:rect(c.rect,plan.transform)}))}))},
+ if(!plan||hull?.scsImage!==plan.original||
+    (plan.dataRevision!==undefined&&hull.dataRevision!==plan.dataRevision)||
+    !hull.scs||!('systems' in hull.scs))return hull;
+ const mapSystem=s=>({...s,damageBoxes:s.damageBoxes.map(c=>({...c,rect:rect(c.rect,plan.transform)}))});
+ const scs=mapCompactSheetGeometry(hull.scs,mapSystem)??{
+  ...hull.scs,systems:hull.scs.systems.map(mapSystem)
+ };
+ return {...hull,scsImage:plan.sheet,scs,
   ...(hull.smallCraftDamageTracks?{smallCraftDamageTracks:tracks(hull.smallCraftDamageTracks,plan.transform)}:{})};
 }
 export function withPreservedSheet(hull){

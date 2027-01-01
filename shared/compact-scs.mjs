@@ -105,6 +105,7 @@ export function expandCompactSystems(items){
 // The compact records belong to the sheet. Keep them out of serialised battle
 // state and expand the drawing only when a consumer actually needs its cells.
 const compactSheets=new WeakMap();
+const mappedCompactSheets=new WeakMap();
 function freezeDescriptor(value){
  if(value&&typeof value==='object'&&!Object.isFrozen(value)){
   Object.values(value).forEach(freezeDescriptor);
@@ -113,15 +114,33 @@ function freezeDescriptor(value){
  return value;
 }
 export function compactSheetExpanded(scs){
+ const mapped=mappedCompactSheets.get(scs);
+ if(mapped)return mapped.systems!==null;
  const entry=compactSheets.get(scs);
  return entry?entry.systems!==null:null;
 }
 
 export function scsSystemDescriptors(scs){
+ const mapped=mappedCompactSheets.get(scs);
+ if(mapped)return scsSystemDescriptors(mapped.source);
  const entry=compactSheets.get(scs);
  if(!entry)return scs?.systems??[];
  if(!entry.descriptors)entry.descriptors=freezeDescriptor(entry.items.map(describeCompactSystem));
  return entry.descriptors;
+}
+
+// Apply presentation geometry only when a drawing consumer requests it.
+// Installation descriptors and battle allocation retain the original records.
+export function mapCompactSheetGeometry(scs,mapSystem){
+ if(!compactSheets.has(scs))return null;
+ const sheet=Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(scs))
+  .filter(([key])=>key!=='systems').map(([key,descriptor])=>[key,descriptor.value]));
+ const entry={source:scs,systems:null};
+ Object.defineProperty(sheet,'systems',{enumerable:true,configurable:false,get(){
+  return entry.systems??=freezeDescriptor(scs.systems.map(mapSystem));
+ }});
+ mappedCompactSheets.set(sheet,entry);
+ return sheet;
 }
 
 export function expandCompactHull(hull){

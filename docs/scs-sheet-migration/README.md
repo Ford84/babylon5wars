@@ -76,3 +76,8 @@ activated automatically.
 
 [Stage 6](stage-6/README.md) shares type definitions, defers compact sheet
 geometry and allocates independent mutable damage tracks for deployed ships.
+
+## Stage 7 presentation release
+
+[Stage 7](stage-7/README.md) releases the presentations that pass the rendered
+grid and source checks, retaining original records and documenting held sheets.

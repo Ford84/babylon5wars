@@ -36,6 +36,10 @@ jobs:
           if git diff --name-only "$BASE" HEAD | grep -Eq '^(scripts/scs-catalogue/|assets/scs-catalogue/|tests/scs-catalogue/|tests/ship-(sheet|placement)-data|docs/scs-)'; then
             python3 -S scripts/scs-catalogue/build-sheet-template.py --check
             python3 -S -m unittest discover -s tests/scs-catalogue
+            if git diff --name-only "$BASE" HEAD | grep -Eq '^(scripts/scs-catalogue/release-sheets.py|shared/scs-(preserved-presentations|sheet-presentations)|shared/compact-scs.mjs|docs/scs-sheet-migration/stage-7/|public/images/scs-migrated/|tests/scs-release.test.mjs)'; then
+              python3 -S scripts/scs-catalogue/release-sheets.py verify
+              node --test tests/scs-release.test.mjs tests/scs-sheet-presentations.test.mjs tests/battle-scs-instance.test.mjs
+            fi
             node --test tests/ship-sheet-data.test.mjs tests/ship-placement-data.test.mjs
             python3 -S scripts/scs-catalogue/compose.py compose assets/scs-catalogue/templates/examples/ship-sheet-data.json "$RUNNER_TEMP/ship-sheet.svg"
             python3 -S scripts/scs-catalogue/compose.py validate-sheet "$RUNNER_TEMP/ship-sheet.svg"
