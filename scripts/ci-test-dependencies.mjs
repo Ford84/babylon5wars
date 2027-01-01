@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('scs-historical-presentations',/^(?:scripts\/scs-catalogue\/clean-historical-presentations\.py|shared\/scs-historical-presentations\.json|docs\/scs-sheet-migration\/stage-8\/.+|public\/images\/scs-migrated\/(?:centauri-daverous-v2-2e-wcr|centauri-marcanos-v2-2e-sf|civilian-freedom-station)\.svg)$/,'scs-historical-presentations'),
  entry('scs-import-encoding',/^(?:shared\/(?:compact-scs-encoding|imported-ship-serialization)\.mjs|scripts\/import-ship\.mjs)$/,'compact-scs-import ship-import ship-import-schema'),
  entry('scs-import-catalogue-links',/^(?:shared\/(?:scs-component-types|scs-type-definitions|compact-scs)\.mjs|assets\/scs-catalogue\/(?:component-type-definitions|shared-components|critical-links|weapon-records|custom-artwork\/card-approvals)\.json)$/,'compact-scs-import'),
  entry('battle-scs-instances',/^(?:shared\/(?:battle-scs-instance|scs-type-definitions)\.mjs|tests\/battle-scs-instance\.test\.mjs)$/,'battle-scs-instance compact-scs compact-scs-cells scs-component-types hull-registry historical-reactor-refits battle-persistence tfs-campaign-condition vorchan-damage'),

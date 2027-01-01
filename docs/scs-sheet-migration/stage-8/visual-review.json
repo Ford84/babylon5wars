@@ -1,0 +1,25 @@
+{
+  "sheets": {
+    "centauri-daverous-v2-2e-wcr": {
+      "decision": "release",
+      "reason": "Rendered header and diagram inspected; printed N/A labels retained and placeholder movement values suppressed.",
+      "svgSha256": "fec7b977dff9bec3a1816e4fcd2d060fd6fd06a5791661d891945ab2892efd4b"
+    },
+    "centauri-marcanos-v2-2e-sf": {
+      "decision": "release",
+      "reason": "Rendered header and diagram inspected; printed N/A labels retained and placeholder movement values suppressed.",
+      "svgSha256": "8fe067efbe1cbc86d0827483202986e2c8e589554996c05f50f4ab157130a3c0"
+    },
+    "civilian-freedom-station": {
+      "decision": "release",
+      "reason": "Rendered header and diagram inspected; printed N/A labels retained and placeholder movement values suppressed.",
+      "svgSha256": "3539fa2eb149a813ed91c32dc097196c3d989948365ffe3b393ff71d910d74e3"
+    },
+    "narn-jadul-v2-2e-sf": {
+      "decision": "hold",
+      "reason": "Original header and icon-recognition fragments remain in the diagram. Indexed source groups need selection review before release.",
+      "svgSha256": "7e0d6496d755cd6f2cf94bfcd96a7836bfe305d2e6fd0cf92c7a0eae9a0fe124"
+    }
+  },
+  "version": 1
+}

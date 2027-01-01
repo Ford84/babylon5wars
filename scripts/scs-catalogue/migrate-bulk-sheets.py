@@ -303,7 +303,7 @@ def display_record(hull):
     return view,notes,overrides
 
 
-def build(plan, hull):
+def build(plan, hull, display_policy=None):
     if hull["id"] != plan["hullId"] or sha(canonical(hull)) != plan["sourceRecordSha256"]:
         raise ValueError("Hull record differs")
     data=local(plan["source"]).read_bytes()
@@ -340,7 +340,7 @@ def build(plan, hull):
                 n.set(k,v)
     composer=module("bulk_composer","compose.py")
     cards=sorted({m["weaponId"] for m in hull.get("weaponMounts",[])})
-    view,notes,overrides=display_record(hull)
+    view,notes,overrides=(display_policy or display_record)(hull)
     shell=composer.compose({"template":"standard-ship","shipData":{"record":view,"fieldOverrides":overrides},"fitText":True,
             "inventoryLayout":{"hitLabels":{"not_recorded":"Not recorded"}},
             "placements":[{"id":"shared-card-"+i,"region":"weaponCards"} for i in cards]})
