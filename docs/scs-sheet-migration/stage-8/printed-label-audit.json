@@ -1,0 +1,101 @@
+{
+  "method": "printed-na-label-and-grid-v1",
+  "sheets": {
+    "centauri-daverous-v2-2e-wcr": {
+      "labels": {
+        "turnCost": "N/A",
+        "turnDelay": "N/A"
+      },
+      "migrated": {
+        "cells": 512,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 512,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "c5312adb8bf6eaf14d1683444f89cf26b5ad9d33d863d25a09361c2740da00e3",
+      "sourceSha256": "68d0cdd3ec8de6e468b01a7504452d6189f522c668f61e75847fc55d25b4b0aa",
+      "svgSha256": "fec7b977dff9bec3a1816e4fcd2d060fd6fd06a5791661d891945ab2892efd4b"
+    },
+    "centauri-marcanos-v2-2e-sf": {
+      "labels": {
+        "turnCost": "N/A",
+        "turnDelay": "N/A"
+      },
+      "migrated": {
+        "cells": 768,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 768,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "fbd0b0a2dec2d0895257a83bd726da76f1ca878476f740868da14af2497fa87b",
+      "sourceSha256": "68f427c7f7b8c6c2e26120bacb0762af28ab0c04659242fa60ad0276228afcf8",
+      "svgSha256": "8fe067efbe1cbc86d0827483202986e2c8e589554996c05f50f4ab157130a3c0"
+    },
+    "centauri-worthus-v2-2e-wcr": {
+      "labels": {
+        "turnCost": "N/A",
+        "turnDelay": "N/A"
+      },
+      "migrated": {
+        "cells": 786,
+        "minimum": 0.35,
+        "poor": 72
+      },
+      "source": {
+        "cells": 786,
+        "minimum": 0.2,
+        "poor": 72
+      },
+      "sourceRecordSha256": "77c4c720ed03a29d9e33c26545f6431faf38455d58831670525b56cc743386da",
+      "sourceSha256": "a875b9244c54c7872c97439477a799a2364413ccc499bdca4c6e5139101a1015",
+      "svgSha256": "537f7521759d449865cd8d03a94661c81d68cb11c6dfb897adbd48da501085dd"
+    },
+    "civilian-freedom-station": {
+      "labels": {
+        "turnCost": "N/A",
+        "turnDelay": "N/A"
+      },
+      "migrated": {
+        "cells": 623,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 623,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "1a741c7707d39ebdf52d012eaba7bc02ae0dc496afe9b210333ecba1dc4530d7",
+      "sourceSha256": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739",
+      "svgSha256": "3539fa2eb149a813ed91c32dc097196c3d989948365ffe3b393ff71d910d74e3"
+    },
+    "narn-jadul-v2-2e-sf": {
+      "labels": {
+        "turnCost": "N/A",
+        "turnDelay": "N/A"
+      },
+      "migrated": {
+        "cells": 695,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 695,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "34d84360eed071c5dfce3fea4ea57b86f00ff2cdd1caa57830cf7eb5768fc3df",
+      "sourceSha256": "a4ae3319ff481dbc5a3cf352f3b403e5b06bf13c8518342c0ad72671a7e044aa",
+      "svgSha256": "7e0d6496d755cd6f2cf94bfcd96a7836bfe305d2e6fd0cf92c7a0eae9a0fe124"
+    }
+  },
+  "version": 1
+}

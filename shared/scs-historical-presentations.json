@@ -1,0 +1,50 @@
+{
+  "sheets": {
+    "centauri-daverous-v2-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-daverous-v2-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "printed-na-label-and-grid-v1",
+      "sheet": "/images/scs-migrated/centauri-daverous-v2-2e-wcr.svg",
+      "sourceRecordSha256": "c5312adb8bf6eaf14d1683444f89cf26b5ad9d33d863d25a09361c2740da00e3",
+      "svgSha256": "fec7b977dff9bec3a1816e4fcd2d060fd6fd06a5791661d891945ab2892efd4b",
+      "transform": {
+        "scale": 0.863750533,
+        "translate": [
+          33.065804757,
+          145.038749484
+        ]
+      }
+    },
+    "centauri-marcanos-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/centauri-marcanos-v2-2e-sf-v1-schematic.svg",
+      "reviewBasis": "printed-na-label-and-grid-v1",
+      "sheet": "/images/scs-migrated/centauri-marcanos-v2-2e-sf.svg",
+      "sourceRecordSha256": "fbd0b0a2dec2d0895257a83bd726da76f1ca878476f740868da14af2497fa87b",
+      "svgSha256": "8fe067efbe1cbc86d0827483202986e2c8e589554996c05f50f4ab157130a3c0",
+      "transform": {
+        "scale": 0.677936832,
+        "translate": [
+          93.525937672,
+          198.106408861
+        ]
+      }
+    },
+    "civilian-freedom-station": {
+      "dataRevision": 1,
+      "original": "/images/civilian-freedom-station-v1-schematic.svg",
+      "reviewBasis": "printed-na-label-and-grid-v1",
+      "sheet": "/images/scs-migrated/civilian-freedom-station.svg",
+      "sourceRecordSha256": "1a741c7707d39ebdf52d012eaba7bc02ae0dc496afe9b210333ecba1dc4530d7",
+      "svgSha256": "3539fa2eb149a813ed91c32dc097196c3d989948365ffe3b393ff71d910d74e3",
+      "transform": {
+        "scale": 0.725375317,
+        "translate": [
+          79.911801782,
+          182.033162545
+        ]
+      }
+    }
+  },
+  "version": 1
+}

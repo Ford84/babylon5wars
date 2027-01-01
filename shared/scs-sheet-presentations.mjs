@@ -1,7 +1,12 @@
 // Presentation coordinates for source-preserving SCS sheets.
 // Reviewed source records remain in their original coordinate system.
 import approved from './scs-preserved-presentations.json' with {type:'json'};
+import historical from './scs-historical-presentations.json' with {type:'json'};
 import {mapCompactSheetGeometry} from './compact-scs.mjs';
+
+if(Object.keys(historical.sheets).some(id=>Object.hasOwn(approved.sheets,id)))
+ throw new Error('Duplicate historical SCS presentation');
+const sheets={...approved.sheets,...historical.sheets};
 
 const battlewagon='raider-battlewagon-v3-2e-sf';
 const original='/images/raider-battlewagon-v3-2e-sf-v3-schematic.svg';
@@ -19,11 +24,11 @@ function tracks(value,transform){
  }
  return value;
 }
-export const preservedSheetPaths=new Set([migrated,...Object.values(approved.sheets).map(p=>p.sheet)]);
+export const preservedSheetPaths=new Set([migrated,...Object.values(sheets).map(p=>p.sheet)]);
 // Released artwork has its own coordinate space. Resolve it at display time
 // so catalogue records, combat rules and source comparisons stay unchanged.
 export function preservedPresentation(hull){
- const plan=approved.sheets[hull?.id];
+ const plan=sheets[hull?.id];
  return plan&&hull.scsImage===plan.original&&hull.dataRevision===plan.dataRevision?plan:null;
 }
 export const presentationRect=(bounds,plan)=>plan?rect(bounds,plan.transform):bounds;
