@@ -20,6 +20,13 @@ ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 XML = "{http://www.w3.org/XML/1998/namespace}"
 
 @lru_cache(maxsize=1)
+def component_types_module():
+    spec=importlib.util.spec_from_file_location("scs_component_types",pathlib.Path(__file__).with_name("component-types.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def templates_module():
     spec=importlib.util.spec_from_file_location("scs_sheet_templates",pathlib.Path(__file__).with_name("sheet-templates.py"))
     module=importlib.util.module_from_spec(spec)
@@ -623,6 +630,8 @@ def compose(plan, base=None, template=None):
     # references before calculating occupied space, without editing the plan.
     placements=[]
     for item in plan.get("placements",[]):
+        if "typeId" in item:
+            item=component_types_module().placement(item)
         e=entries.get(item.get("id"),{})
         if e.get("kind")=="weapon-card" and e.get("id")==e.get("weaponId") and not item.get("fields"):
             item={**item,"id":weapon_card_for(e,entries)["id"]}
@@ -1218,6 +1227,8 @@ def main():
     arc_info.add_argument("id")
     sub.add_parser("audit")
     show=sub.add_parser("show"); show.add_argument("id")
+    type_info=sub.add_parser("type-info",help="Resolve a shared component type")
+    type_info.add_argument("id")
     prev=sub.add_parser("preview"); prev.add_argument("output")
     build=sub.add_parser("compose"); build.add_argument("plan"); build.add_argument("output"); build.add_argument("--base"); build.add_argument("--template")
     hits=sub.add_parser("hit-charts",help="Generate d20 hit-chart ranges from a plan")
@@ -1227,7 +1238,9 @@ def main():
     template_cmd.add_argument("action",choices=["list","show","check"])
     template_cmd.add_argument("id",nargs="?")
     args=p.parse_args()
-    if args.command=="hit-charts":
+    if args.command=="type-info":
+        print(json.dumps(component_types_module().resolve(args.id),indent=2))
+    elif args.command=="hit-charts":
         data=json.loads(pathlib.Path(args.plan).read_text())
         print(json.dumps(hit_charts_module().generate(data.get("hitChartPlan",data)),indent=2))
     elif args.command=="validate-sheet":
