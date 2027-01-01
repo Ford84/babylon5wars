@@ -23,7 +23,16 @@ const out='browser-screens/tfs-blockade-runner';await mkdir(out,{recursive:true}
  const sheet=page.locator('#tfs-production-review svg.live-scs-page');
  await sheet.locator('g.scs-font-artwork').waitFor({state:'attached',timeout:60000});
  assert.equal(await sheet.locator('[data-cell]').count(),487);
- const fonts=await sheet.evaluate(async el=>{await document.fonts.ready;return ['City-Medium','EngraversGothicBT-Regular','BadlocICG','OmniBlack','OCR-A'].map(family=>({family,used:el.querySelectorAll('[font-family="'+family+'"]').length,loaded:[...document.fonts].some(f=>f.family.replace(/["']/g,'')===family&&f.status==='loaded')}))});for(const f of fonts){assert.ok(f.used&&f.loaded,JSON.stringify(f));}await writeFile(out+'/monitor-production-fonts.json',JSON.stringify(fonts,null,2));
+ const fonts=await sheet.evaluate(async el=>{
+  await document.fonts.ready;
+  const roles=[['City-Medium','City'],['EngraversGothicBT-Regular','Engravers Gothic BT'],
+   ['BadlocICG','Badloc ICG'],['OmniBlack','Omni Black'],['OCR-A','OCR-A BT']];
+  return roles.map(names=>({family:names.join(' / '),
+   used:names.reduce((n,f)=>n+el.querySelectorAll('[font-family="'+f+'"]').length,0),
+   loaded:[...document.fonts].some(f=>names.includes(f.family.replace(/["']/g,''))&&f.status==='loaded')}));
+ });
+ for(const f of fonts)assert.ok(f.used&&f.loaded,JSON.stringify(f));
+ await writeFile(out+'/monitor-production-fonts.json',JSON.stringify(fonts,null,2));
  assert.equal(await sheet.locator('[data-shuttle-cell]').count(),18);
  const alignment=await sheet.evaluate((el,cells)=>{
   let maxError=0;
