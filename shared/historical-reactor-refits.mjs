@@ -1,7 +1,8 @@
+import {scsSystemDescriptors} from './compact-scs.mjs';
 // Simulator policy for dated configurations reconstructed from the same SCS.
 // Reactor output is relative to the original demand, not reactor damage boxes.
 function demand(h){
- const systems=h.scs?.systems, mounts=h.weaponMounts, weapons=h.weapons;
+ const systems=scsSystemDescriptors(h.scs), mounts=h.weaponMounts, weapons=h.weapons;
  if(!Array.isArray(systems)||!Array.isArray(mounts)||!Array.isArray(weapons)||systems.filter(s=>s.kind==='reactor').length!==1)return null;
  if(h.class==='base'||h.class==='starbase'||h.dedicatedWeaponPowerByMount||h.vorlon||h.shadow)return null;
  const cards=new Map(weapons.map(w=>[w.id,w]));

@@ -71,3 +71,8 @@ Use the per-sheet counts in the summary to choose the next migration batch.
 source-preserving template candidates. The review archive and exception lists
 record the remaining visual and source-data work. Candidate sheets are not
 activated automatically.
+
+## Stage 6 battle state
+
+[Stage 6](stage-6/README.md) shares type definitions, defers compact sheet
+geometry and allocates independent mutable damage tracks for deployed ships.

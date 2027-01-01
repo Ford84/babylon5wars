@@ -1,5 +1,5 @@
 // Expand compact sheet metadata into the existing SCS system shape.
-import catalogue from '../assets/scs-catalogue/component-type-definitions.json' with {type:'json'};
+import {componentType} from './scs-type-definitions.mjs';
 
 const reserved=new Set(['id','kind','section','armour','boxes','rows','damageBoxes','typeId','grid']);
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -63,23 +63,31 @@ export function compactGridCells(id,grid){
   return ids.map((cellId,i)=>({id:cellId,rect:[...rects[i]],...structuredClone(extras[i]??{})}));
 }
 
-export function expandCompactSystem(item){
+function describeCompactSystem(item){
   if(!object(item)||Object.keys(item).some(k=>!['id','typeId','section','armour','grid','properties'].includes(k)))
     throw new RangeError('Invalid compact system');
   const id=text(item.id,'system ID'),typeId=text(item.typeId,'type ID');
-  if(!Object.hasOwn(catalogue.definitions,typeId))throw new RangeError('Unknown component type: '+typeId);
-  const d=catalogue.definitions[typeId],section=text(item.section,'section'),armour=item.armour;
+  const d=componentType(typeId),section=text(item.section,'section'),armour=item.armour;
   if(!Number.isInteger(armour)||armour<0)throw new RangeError('Invalid armour');
   const props=Object.hasOwn(item,'properties')?item.properties:{};
   if(!object(props)||Object.keys(props).some(k=>reserved.has(k)))throw new RangeError('Invalid system properties');
+  const rows=item.grid?.rows;
+  if(!Array.isArray(rows)||!rows.length||rows.some(n=>!Number.isInteger(n)||n<1)||
+    rows.reduce((a,b)=>a+b,0)>4096)throw new RangeError('Invalid grid rows');
+  if(d.weaponRecordId&&Object.hasOwn(props,'weaponCardId')&&props.weaponCardId!==d.weaponRecordId)
+    throw new RangeError('Weapon card differs from component type');
+  return {...structuredClone(props),id,kind:d.family,section,armour,
+    boxes:rows.reduce((a,b)=>a+b,0),rows:[...rows],
+    ...(d.weaponRecordId?{weaponCardId:d.weaponRecordId}:{})};
+}
+
+export function expandCompactSystem(item){
+  const descriptor=describeCompactSystem(item);
+  const {id,kind,section,armour,boxes,rows}=descriptor;
   const cells=compactGridCells(id,item.grid);
-  const system={...structuredClone(props),id,kind:d.family,section,armour,boxes:cells.length,
-    rows:[...item.grid.rows],damageBoxes:cells};
-  if(d.weaponRecordId){
-    if(Object.hasOwn(system,'weaponCardId')&&system.weaponCardId!==d.weaponRecordId)
-      throw new RangeError('Weapon card differs from component type');
-    system.weaponCardId=d.weaponRecordId;
-  }
+  const system={...structuredClone(item.properties??{}),id,kind,section,armour,boxes,rows,damageBoxes:cells};
+  const weaponId=componentType(item.typeId).weaponRecordId;
+  if(weaponId)system.weaponCardId=weaponId;
   return system;
 }
 
@@ -94,9 +102,45 @@ export function expandCompactSystems(items){
   });
 }
 
+// The compact records belong to the sheet. Keep them out of serialised battle
+// state and expand the drawing only when a consumer actually needs its cells.
+const compactSheets=new WeakMap();
+function freezeDescriptor(value){
+ if(value&&typeof value==='object'&&!Object.isFrozen(value)){
+  Object.values(value).forEach(freezeDescriptor);
+  Object.freeze(value);
+ }
+ return value;
+}
+export function compactSheetExpanded(scs){
+ const entry=compactSheets.get(scs);
+ return entry?entry.systems!==null:null;
+}
+
+export function scsSystemDescriptors(scs){
+ const entry=compactSheets.get(scs);
+ if(!entry)return scs?.systems??[];
+ if(!entry.descriptors)entry.descriptors=freezeDescriptor(entry.items.map(describeCompactSystem));
+ return entry.descriptors;
+}
+
 export function expandCompactHull(hull){
   if(!object(hull?.scs)||!Object.hasOwn(hull.scs,'compactSystems'))return hull;
   if(Object.hasOwn(hull.scs,'systems'))throw new RangeError('Choose systems or compactSystems');
   const {compactSystems,...scs}=hull.scs;
-  return {...hull,scs:{...scs,systems:expandCompactSystems(compactSystems)}};
+  if(!Array.isArray(compactSystems)||!compactSystems.length)throw new RangeError('Compact systems must be a nonempty list');
+  // Snapshot input so later changes to the caller's data cannot change the sheet.
+  const entry={items:structuredClone(compactSystems),systems:null,descriptors:null};
+  const ids=new Set();
+  for(const item of entry.items){
+   const {id}=describeCompactSystem(item);
+   if(ids.has(id))throw new RangeError('Duplicate system or damage ID: '+id);
+   ids.add(id);
+  }
+  const sheet={...scs};
+  Object.defineProperty(sheet,'systems',{enumerable:true,configurable:false,get(){
+   return entry.systems??=freezeDescriptor(expandCompactSystems(entry.items));
+  }});
+  compactSheets.set(sheet,entry);
+  return {...hull,scs:sheet};
 }
