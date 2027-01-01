@@ -37,7 +37,7 @@ def pair(value, name, positive=False):
 
 def grid_cells(ident, grid):
     text(ident, "system ID")
-    if not isinstance(grid, dict) or set(grid)-{"rows", "origin", "size", "gap", "ids", "rects"}:
+    if not isinstance(grid, dict) or set(grid)-{"rows", "origin", "size", "gap", "ids", "rects", "cellProperties"}:
         raise ValueError("Invalid grid")
     rows = grid.get("rows")
     if (not isinstance(rows, list) or not rows or any(type(n) is not int or n < 1 for n in rows)
@@ -49,7 +49,7 @@ def grid_cells(ident, grid):
         raise ValueError("Invalid grid IDs")
     ids = [text(i, "damage ID") for i in ids]
     if "rects" in grid:
-        if set(grid)-{"rows", "ids", "rects"}:
+        if set(grid)-{"rows", "ids", "rects", "cellProperties"}:
             raise ValueError("Explicit rectangles cannot be combined with grid dimensions")
         rects = grid["rects"]
         if not isinstance(rects, list) or len(rects) != count:
@@ -73,7 +73,15 @@ def grid_cells(ident, grid):
             for col in range(n):
                 a, b = left+col*(w+gx), y+row*(h+gy)
                 rects.append([round(v, 6) for v in (a, b, a+w, b+h)])
-    return [{"id": i, "rect": r} for i, r in zip(ids, rects)]
+    extras = grid.get("cellProperties", {})
+    if not isinstance(extras, dict): raise ValueError("Invalid cell properties")
+    for index, props in extras.items():
+        if (not isinstance(index, str) or not index.isascii() or not index.isdigit()
+                or str(int(index)) != index or int(index) >= count
+                or not isinstance(props, dict) or set(props) & {"id", "rect"}):
+            raise ValueError("Invalid cell properties")
+    return [{"id": i, "rect": r, **copy.deepcopy(extras.get(str(n), {}))}
+            for n, (i, r) in enumerate(zip(ids, rects))]
 
 
 def expand_system(item, definitions=None):
@@ -152,6 +160,9 @@ def compact_system(system, definitions=None):
                 last_y = r[1]
             rows[-1] += 1
     grid = {"rows": rows}
+    extras = {str(i): {k:copy.deepcopy(v) for k,v in cell.items() if k not in {"id","rect"}}
+              for i,cell in enumerate(cells) if set(cell)-{"id","rect"}}
+    if extras: grid["cellProperties"] = extras
     if ids != [ident+":"+str(i+1) for i in range(len(ids))]:
         grid["ids"] = ids
     x, y = min(r[0] for r in rects), min(r[1] for r in rects)
@@ -175,7 +186,8 @@ def compact_system(system, definitions=None):
     except ValueError:
         grid["rects"] = rects
     item = {"id": ident, "typeId": type_id, "section": system["section"], "armour": system["armour"], "grid": grid}
-    props = {k:copy.deepcopy(v) for k,v in system.items() if k not in RESERVED}
+    props = {k:copy.deepcopy(v) for k,v in system.items() if k not in RESERVED
+             and not (kind == "weapon" and k == "weaponCardId")}
     if props: item["properties"] = props
     expanded = expand_system(item, definitions)
     if any(expanded.get(k) != v for k,v in system.items() if k not in {"kind", "rows"}):

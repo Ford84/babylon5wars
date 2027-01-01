@@ -1,9 +1,9 @@
 import React,{useEffect,useState,useRef,startTransition} from 'react';
 import {hideScsPositionedWhitespace} from './scs-positioned-text.mjs';
 import {scsFontSubstitution} from './scs-font-substitutions.mjs';
+import {preservedSheetPaths as preservedSheets} from '../shared/scs-sheet-presentations.mjs';
 
 // Only trusted, same-origin generated SCS assets are accepted.
-const preservedSheets=new Set(['/images/raider-battlewagon-v4-schematic.svg']);
 export default function ScsArtwork({source}){
  const [loaded,setLoaded]=useState(null),artworkRef=useRef(null);
  useEffect(()=>{
@@ -74,3 +74,4 @@ export default function ScsArtwork({source}){
  },[source]);
  return loaded?.source===source?<g ref={artworkRef} className="scs-font-artwork" dangerouslySetInnerHTML={{__html:loaded.markup}}/>:<image ref={artworkRef} href={source} x="0" y="0" width="612" height="792"/>;
 }
+

@@ -35,6 +35,9 @@ use `grid.rects` with `rows` and optional `ids`. Each rectangle is
 `[left, top, right, bottom]`. Do not combine explicit rectangles with
 origin, size or gap.
 
+Optional `grid.cellProperties` maps zero-based cell indices to additional
+source fields such as polygon or value. It cannot replace a cell ID or rectangle.
+
 ## Encode and decode
 
 ```sh

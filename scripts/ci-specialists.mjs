@@ -69,6 +69,13 @@ export function specialistPlan(paths,{full=false}={}){
   tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/compact-scs.test.mjs');
   tests.add('tests/scs-sheet-presentations.test.mjs');
  }
+ if(paths.some(p=>p==='scripts/scs-catalogue/migrate-bulk-sheets.py' ||
+  p==='scripts/scs-catalogue/migrate-bulk-systems.py' || p==='scripts/scs-catalogue/promote-bulk-sheets.py' ||
+  p==='shared/scs-preserved-presentations.json' || p==='src/ScsArtwork.jsx' ||
+  p==='tests/scs-catalogue/test_bulk_migration.py' || p==='tests/compact-scs-cells.test.mjs' ||
+  p.startsWith('docs/scs-sheet-migration/stage-5/'))) {
+  tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/compact-scs.test.mjs'); tests.add('tests/compact-scs-cells.test.mjs');
+ }
  if(shipSheetTests)tests.add('tests/ship-sheet-data.test.mjs');
  if(paths.some(p=>/^(?:assets\/scs-catalogue\/custom-artwork(?:\.json|\/)|tests\/scs-catalogue\/test_card_approvals\.py$)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:freedom-refit-weapon-rules|battle-ai-combat)\.mjs|shared\/weapons\/freedom-refit-cards\.mjs|src\/(?:FleetSetup|WeaponActions)\.jsx)$/.test(p)))for(const name of ['blast-cannons','blast-ui-render','freedom-refit-weapon-rules','battle-ai-combat'])tests.add('tests/'+name+'.test.mjs');
@@ -113,3 +120,4 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:shared\/(?:fleet-setup|hangar-bays)\.mjs|shared\/ships\/raider\/raider-strike-carrier[^/]*\.mjs|ship-imports\/raider-strike-carrier[^/]*\/.+|tests\/raider-strike-carrier\.test\.mjs)$/.test(p)))tests.add('tests/raider-strike-carrier.test.mjs');
  return {jobs:[...new Set(jobs)],groups:[...new Set(matched.filter(s=>s.group).map(s=>s.group))],tests:[...tests].sort()};
 }
+

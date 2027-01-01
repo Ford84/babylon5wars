@@ -19,7 +19,7 @@ function pair(v,name,positive=false){
 }
 export function compactGridCells(id,grid){
   text(id,'system ID');
-  if(!object(grid)||Object.keys(grid).some(k=>!['rows','origin','size','gap','ids','rects'].includes(k)))
+  if(!object(grid)||Object.keys(grid).some(k=>!['rows','origin','size','gap','ids','rects','cellProperties'].includes(k)))
     throw new RangeError('Invalid grid');
   const rows=grid.rows;
   if(!Array.isArray(rows)||!rows.length||rows.some(n=>!Number.isInteger(n)||n<1))
@@ -31,7 +31,7 @@ export function compactGridCells(id,grid){
   ids.forEach(i=>text(i,'damage ID'));
   let rects;
   if(Object.hasOwn(grid,'rects')){
-    if(Object.keys(grid).some(k=>!['rows','ids','rects'].includes(k)))
+    if(Object.keys(grid).some(k=>!['rows','ids','rects','cellProperties'].includes(k)))
       throw new RangeError('Explicit rectangles cannot be combined with grid dimensions');
     rects=grid.rects;
     if(!Array.isArray(rects)||rects.length!==count)throw new RangeError('Invalid grid rectangles');
@@ -56,7 +56,11 @@ export function compactGridCells(id,grid){
       }
     });
   }
-  return ids.map((cellId,i)=>({id:cellId,rect:[...rects[i]]}));
+  const extras=Object.hasOwn(grid,'cellProperties')?grid.cellProperties:{};
+  if(!object(extras)||Object.entries(extras).some(([i,p])=>
+    !/^(0|[1-9][0-9]*)$/.test(i)||Number(i)>=count||!object(p)||
+    Object.keys(p).some(k=>k==='id'||k==='rect')))throw new RangeError('Invalid cell properties');
+  return ids.map((cellId,i)=>({id:cellId,rect:[...rects[i]],...structuredClone(extras[i]??{})}));
 }
 
 export function expandCompactSystem(item){

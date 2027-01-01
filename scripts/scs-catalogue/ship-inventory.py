@@ -143,7 +143,7 @@ def prepare(raw,options,entries,weapons,key_module,critical_link,hit_module,key_
         auto={"systems":definitions,"charts":specs,"labels":labels}
     elif charts is not None:
         if not isinstance(charts,dict) or set(charts)!=set(SECTIONS): raise ValueError("Inventory needs five hit charts")
-        tokens={row[2] for rows in charts.values() for row in rows if isinstance(row,list) and len(row)==3}
+        tokens=sorted({row[2] for rows in charts.values() for row in rows if isinstance(row,list) and len(row)==3})
         display={t:labels.get(t,title(t)) for t in tokens}
         auto={"labels":display,"charts":{k:{"rows":v} for k,v in charts.items()},
               "source":"Registered inventory "+inv["id"]+" hitCharts"}

@@ -63,3 +63,11 @@ infer cells from arbitrary paths or modify the SVG.
 
 Inspect the inventory with `gzip -cd docs/scs-sheet-migration/stage-1/components.jsonl.gz`.
 Use the per-sheet counts in the summary to choose the next migration batch.
+
+
+## Stage 5 bulk review
+
+[Stage 5](stage-5/README.md) converts standalone system records and builds
+source-preserving template candidates. The review archive and exception lists
+record the remaining visual and source-data work. Candidate sheets are not
+activated automatically.

@@ -1,0 +1,112 @@
+"""Migrate registered standalone SCS modules without changing expanded records."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+import compact_scs as compact
+
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = ROOT / "docs/scs-sheet-migration/stage-5/manifest.json"
+
+
+def canonical(value):
+    def normalize(v):
+        if isinstance(v, dict): return {k: normalize(n) for k, n in v.items()}
+        if isinstance(v, list): return [normalize(n) for n in v]
+        if type(v) is float and v.is_integer(): return int(v)
+        return v
+    return json.dumps(normalize(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      allow_nan=False).encode()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def git_blob(data):
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+
+def safe_path(path):
+    result = (ROOT / path).resolve()
+    if not result.is_relative_to(ROOT) or not path.startswith("shared/ships/") or not path.endswith("-scs.mjs"):
+        raise ValueError("Invalid SCS module path: " + path)
+    return result
+
+
+def read_modules(paths):
+    code = """import {pathToFileURL} from 'node:url';
+const paths=JSON.parse(await new Promise(r=>{let s='';process.stdin.setEncoding('utf8');process.stdin.on('data',c=>s+=c);process.stdin.on('end',()=>r(s));}));
+let out=[];for(const p of paths)out.push((await import(pathToFileURL(p).href)).default);
+process.stdout.write(JSON.stringify(out));"""
+    result = subprocess.run(["node", "--input-type=module", "-e", code],
+                            input=json.dumps([str(p) for p in paths]), text=True,
+                            capture_output=True, cwd=ROOT, check=True)
+    return json.loads(result.stdout)
+
+
+def render(scs):
+    fields = []
+    for key, value in scs.items():
+        if key == "compactSystems":
+            val = "[\n" + ",\n".join("    " + json.dumps(s, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+                                      for s in value) + "\n  ]"
+        else:
+            val = json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        fields.append("  " + json.dumps(key) + ": " + val)
+    return "// Source-coordinate systems using shared component definitions.\nexport default {\n" + ",\n".join(fields) + "\n};\n"
+
+
+def statistics(scs):
+    systems = scs["compactSystems"]
+    return {"systems": len(systems), "damageCells": sum(sum(s["grid"]["rows"]) for s in systems),
+            "regularGrids": sum("rects" not in s["grid"] for s in systems),
+            "explicitGrids": sum("rects" in s["grid"] for s in systems),
+            "cellsWithProperties": sum(len(s["grid"].get("cellProperties", {})) for s in systems)}
+
+
+def run(action, manifest):
+    entries = manifest["modules"]
+    paths = [safe_path(e["path"]) for e in entries]
+    if len(set(paths)) != len(paths): raise ValueError("Duplicate module path")
+    records = read_modules(paths)
+    for entry, path, scs in zip(entries, paths, records):
+        if action == "build":
+            if git_blob(path.read_bytes()) != entry["sourceGitBlob"]:
+                raise ValueError("Source module changed: " + entry["path"])
+            if "compactSystems" in scs:
+                raise ValueError("Already compact: " + entry["path"])
+            encoded = compact.compact_record({"scs": scs})
+            if compact.expand_record(encoded)["scs"] != scs:
+                raise ValueError("Round trip differs: " + entry["path"])
+            if digest(canonical(scs)) != entry["sourceRecordSha256"]:
+                raise ValueError("Source record differs: " + entry["path"])
+            data = render(encoded["scs"]).encode()
+            if digest(data) != entry["outputSha256"]:
+                raise ValueError("Generated module differs: " + entry["path"])
+        else:
+            if digest(path.read_bytes()) != entry["outputSha256"]:
+                raise ValueError("Module bytes differ: " + entry["path"])
+            if "compactSystems" not in scs:
+                raise ValueError("Module is not compact: " + entry["path"])
+            expanded = compact.expand_record({"scs": scs})["scs"]
+            if digest(canonical(expanded)) != entry["sourceRecordSha256"]:
+                raise ValueError("Expanded record differs: " + entry["path"])
+            if statistics(scs) != entry["counts"]:
+                raise ValueError("Module counts differ: " + entry["path"])
+    if action == "build":
+        # All inputs have been checked before changing any file.
+        for entry, path, scs in zip(entries, paths, records):
+            path.write_text(render(compact.compact_record({"scs": scs})["scs"]))
+    return {"modules": len(entries), **{k: sum(e["counts"][k] for e in entries)
+            for k in ("systems", "damageCells", "regularGrids", "explicitGrids", "cellsWithProperties")}}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("build", "verify"))
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
+    args = parser.parse_args()
+    print(json.dumps(run(args.action, json.loads(args.manifest.read_text())), sort_keys=True))

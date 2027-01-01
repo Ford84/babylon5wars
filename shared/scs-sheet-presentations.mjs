@@ -1,20 +1,30 @@
-// Presentation coordinates for the source-preserving Battlewagon sheet.
+// Presentation coordinates for source-preserving SCS sheets.
 // Reviewed source records remain in their original coordinate system.
+import approved from './scs-preserved-presentations.json' with {type:'json'};
+
 const battlewagon='raider-battlewagon-v3-2e-sf';
 const original='/images/raider-battlewagon-v3-2e-sf-v3-schematic.svg';
 const migrated='/images/raider-battlewagon-v4-schematic.svg';
-const rect=([x,y,X,Y])=>[x*.75+60,y*.75+107.5,X*.75+60,Y*.75+107.5].map(n=>Math.round(n*1e6)/1e6);
-function tracks(value){
- if(Array.isArray(value))return value.map(tracks);
+const pilot={original,sheet:migrated,transform:{scale:.75,translate:[60,107.5]}};
+const round=n=>Math.round(n*1e6)/1e6;
+function rect([x,y,X,Y],{scale,translate:[a,b]}){
+ return [x*scale+a,y*scale+b,X*scale+a,Y*scale+b].map(round);
+}
+function tracks(value,transform){
+ if(Array.isArray(value))return value.map(v=>tracks(v,transform));
  if(value&&typeof value==='object'){
-  if(Array.isArray(value.rect))return {...value,rect:rect(value.rect)};
-  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,tracks(v)]));
+  if(Array.isArray(value.rect))return {...value,rect:rect(value.rect,transform)};
+  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,tracks(v,transform)]));
  }
  return value;
 }
+export const preservedSheetPaths=new Set([migrated,...Object.values(approved.sheets).map(p=>p.sheet)]);
+export function applyPreservedPresentation(hull,plan){
+ if(!plan||hull?.scsImage!==plan.original||!Array.isArray(hull.scs?.systems))return hull;
+ return {...hull,scsImage:plan.sheet,scs:{...hull.scs,
+  systems:hull.scs.systems.map(s=>({...s,damageBoxes:s.damageBoxes.map(c=>({...c,rect:rect(c.rect,plan.transform)}))}))},
+  ...(hull.smallCraftDamageTracks?{smallCraftDamageTracks:tracks(hull.smallCraftDamageTracks,plan.transform)}:{})};
+}
 export function withPreservedSheet(hull){
- if(hull?.id!==battlewagon||hull.scsImage!==original)return hull;
- return {...hull,scsImage:migrated,scs:{...hull.scs,
-  systems:hull.scs.systems.map(s=>({...s,damageBoxes:s.damageBoxes.map(c=>({...c,rect:rect(c.rect)}))}))},
-  ...(hull.smallCraftDamageTracks?{smallCraftDamageTracks:tracks(hull.smallCraftDamageTracks)}:{})};
+ return applyPreservedPresentation(hull,hull?.id===battlewagon?pilot:approved.sheets[hull?.id]);
 }
