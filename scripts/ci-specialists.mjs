@@ -61,6 +61,13 @@ export function specialistPlan(paths,{full=false}={}){
  }
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/catalogue-component-types\.py|tests\/scs-catalogue\/test_component_type_catalogue\.py|docs\/scs-sheet-migration\/component-types\/)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:audit-sheet-migration\.py|export-migration-registry\.mjs)|tests\/scs-catalogue\/test_sheet_migration_audit\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>p==='scripts/scs-catalogue/migrate-preserved-sheet.py' ||
+  p==='tests/scs-catalogue/test_preserved_migration.py' ||
+  p.startsWith('docs/scs-sheet-migration/stage-4/') ||
+  /^shared\/ships\/raider\/raider-battlewagon-v3-2e-sf(?:-scs)?\.mjs$/.test(p) ||
+  p==='public/images/raider-battlewagon-v3-2e-sf-migrated.svg')) {
+  tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/compact-scs.test.mjs');
+ }
  if(shipSheetTests)tests.add('tests/ship-sheet-data.test.mjs');
  if(paths.some(p=>/^(?:assets\/scs-catalogue\/custom-artwork(?:\.json|\/)|tests\/scs-catalogue\/test_card_approvals\.py$)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:freedom-refit-weapon-rules|battle-ai-combat)\.mjs|shared\/weapons\/freedom-refit-cards\.mjs|src\/(?:FleetSetup|WeaponActions)\.jsx)$/.test(p)))for(const name of ['blast-cannons','blast-ui-render','freedom-refit-weapon-rules','battle-ai-combat'])tests.add('tests/'+name+'.test.mjs');

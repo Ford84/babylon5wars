@@ -24,7 +24,7 @@ def text(value, name):
 
 def number(value, name, positive=False, quantized=False):
     if (type(value) not in (int, float) or not math.isfinite(value) or abs(value) > 1000000
-            or (positive and value <= 0) or (quantized and abs(value*1000-round(value*1000)) > 1e-7)):
+            or (positive and value <= 0) or (quantized and abs(value*1000000-round(value*1000000)) > 1e-7)):
         raise ValueError("Invalid " + name)
     return value
 

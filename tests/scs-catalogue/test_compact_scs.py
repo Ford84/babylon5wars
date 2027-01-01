@@ -53,7 +53,7 @@ class CompactTests(unittest.TestCase):
         module = "./shared/ships/raider/raider-battlewagon-v3-2e-sf-scs.mjs"
         raw = subprocess.check_output(["node", "--input-type=module", "-e",
             "import s from '" + module + "'; console.log(JSON.stringify(s))"], cwd=ROOT, text=True)
-        original = {"scs": json.loads(raw)}
+        original = compact.expand_record({"scs": json.loads(raw)})
         encoded = compact.compact_record(original)
         self.assertEqual(compact.expand_record(encoded), original)
         self.assertEqual(len(encoded["scs"]["compactSystems"]), 32)

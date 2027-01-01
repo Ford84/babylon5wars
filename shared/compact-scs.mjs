@@ -9,7 +9,7 @@ function text(v,name){
 }
 function number(v,name,positive=false,quantized=false){
   if(typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e6||
-    (positive&&v<=0)||(quantized&&Math.abs(v*1000-Math.round(v*1000))>1e-7))
+    (positive&&v<=0)||(quantized&&Math.abs(v*1000000-Math.round(v*1000000))>1e-7))
     throw new RangeError('Invalid '+name);
   return v;
 }

@@ -29,7 +29,7 @@ its own ID, section, armour and additional properties. A weapon type such as
 `system-id:1`, `system-id:2` and so on. Set `grid.ids` to preserve other IDs.
 
 Rows are centred within the widest row. Coordinates and sizes use SVG units.
-Regular grid inputs support three decimal places. Size defaults to
+Regular grid inputs support six decimal places. Size defaults to
 `[6.75, 6.75]` and gap defaults to `[0, 0]`. For irregular source geometry,
 use `grid.rects` with `rows` and optional `ids`. Each rectangle is
 `[left, top, right, bottom]`. Do not combine explicit rectangles with
@@ -63,4 +63,4 @@ original reviewed vectors where their geometry is unchanged.
 
 The Battlewagon round-trip test covers all 32 systems. Its 30 regular grids
 use compact dimensions and its two irregular grids retain explicit rectangles.
-This is a codec test. The production Battlewagon sheet is unchanged.
+This is a codec test. Stage 4 migrates the registered Battlewagon. See [the pilot](stage-4/README.md).

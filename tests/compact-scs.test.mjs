@@ -37,6 +37,6 @@ test('hull expansion preserves other sheet fields and weapon references',()=>{
 test('Python encoding expands to the original Battlewagon systems in JavaScript',()=>{
   const encoded=JSON.parse(execFileSync('python3',['-c',
     "import sys,json;sys.path.insert(0,'scripts/scs-catalogue');import compact_scs as c;print(json.dumps(c.compact_record(json.load(sys.stdin))))"],
-    {input:JSON.stringify({scs:battlewagon}),encoding:'utf8'}));
-  assert.deepEqual(expandCompactHull(encoded).scs,battlewagon);
+    {input:JSON.stringify({scs:expandCompactHull({scs:battlewagon}).scs}),encoding:'utf8'}));
+  assert.deepEqual(expandCompactHull(encoded).scs,expandCompactHull({scs:battlewagon}).scs);
 });
