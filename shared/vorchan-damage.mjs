@@ -1,4 +1,5 @@
 import {isRuntimeGeometrySystem} from './custom-geometry-review.mjs';
+import {createBattleDamageTracks} from './battle-scs-instance.mjs';
 import {SIDE_ONLY_HIT_ROUTING,sideOnlyFacing,sideOnlyPiercing} from './hull-hit-routing.mjs';
 import {primordialPilotProtection} from './shadow-primordial.mjs';
 import {applyIonicPowerAndNacelleHit} from './permanent-power-loss.mjs';
@@ -60,7 +61,7 @@ function structureDestroyed(state,systems,section){
 
 export function initialVorchanDamage(libraryId){
  const hull=hullProfile(libraryId),regenerative=regenerativeConfig(hull),warp=initialBattleWarp(hull);
- return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...newSpecialistDamage(hull),...(hull?.ablativeReserves?{ablativeReserves:initialAblativeReserves(hull.ablativeReserves)}:{}),...(regenerative?{regenerativeShields:initialRegenerativeShields(regenerative)}:{}),...(warp?{warpDrive:warp}:{}),tracks:Object.fromEntries(hullSystems(libraryId).filter(s=>isRuntimeGeometrySystem(hull,s)&&int(s.boxes)&&int(s.armour)).map(s=>[s.id,{marked:0}])),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};
+ return {shipId:null,...(libraryId&&libraryId!==LIB.id?{libraryId}:{}),...newSpecialistDamage(hull),...(hull?.ablativeReserves?{ablativeReserves:initialAblativeReserves(hull.ablativeReserves)}:{}),...(regenerative?{regenerativeShields:initialRegenerativeShields(regenerative)}:{}),...(warp?{warpDrive:warp}:{}),tracks:createBattleDamageTracks(hull,hull?undefined:hullSystems(libraryId)),criticalCandidates:[],destroyedSections:[],shipDestroyed:false};
 }
 export function damageSystemCandidates(token,section,libraryId){
  const systems=new Map(hullSystems(libraryId).map(s=>[s.id,s]));

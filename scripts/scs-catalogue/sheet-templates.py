@@ -72,7 +72,7 @@ def text_width(value, family, size):
         raise ValueError("Unsupported glyph in template field")
     return sum(advances[str(ord(c))] for c in value)*size/units
 
-def fill(name, fields, allow_incomplete=False):
+def fill(name, fields, allow_incomplete=False, fit_text=False):
     m=manifest(name)
     root=shell(m)
     if not isinstance(fields,dict): raise ValueError("Template fields must be an object")
@@ -107,9 +107,17 @@ def fill(name, fields, allow_incomplete=False):
         value=str(value)
         if any(ord(c)<32 for c in value): raise ValueError("Expected a single-line value for "+key)
         rendered=slot.get("prefix","")+value
-        if text_width(rendered,node.get("font-family"),float(node.get("font-size"))) > slot["maxWidth"]+1e-6:
-            raise ValueError("Template field exceeds its allotted width: "+key)
-        node.find(S+"tspan").text=rendered
+        size=float(node.get("font-size"))
+        width=text_width(rendered,node.get("font-family"),size)
+        if width > slot["maxWidth"]+1e-6:
+            if not fit_text or size*slot["maxWidth"]/width < size*.38:
+                raise ValueError("Template field exceeds its allotted width: "+key)
+            node.set("font-size",str(round(size*slot["maxWidth"]/width*.995,4)))
+        span=node.find(S+"tspan")
+        span.text=rendered
+        if fit_text and key=="shipName" and rendered:
+            span.set("textLength",str(round(min(width,slot["maxWidth"]*.96),4)))
+            span.set("lengthAdjust","spacingAndGlyphs")
     return root,m
 
 def locate(item, entry, m, occupied):

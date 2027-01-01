@@ -275,7 +275,7 @@ import source272 from "./ships/raider/raider-strike-carrier-v3-2e-sf.mjs";
 import source273 from "./ships/raider/raider-battlewagon-v3-2e-sf.mjs";
 import source274 from "./ships/belt/belt-alliance-heavy-gunboat-v2-2e-sf2.mjs";
 import source275 from "./ships/death/death-four-horsemen-draft.mjs";
-import {shipWeapon} from "./weapon-catalog.mjs";
+import {shipWeaponForHull as shipWeapon} from "./weapon-catalog.mjs";
 import {projectImportedActivation} from "./ship-activation-registry.mjs";
 export const IMPORTED_SHIP_MODULE_PATHS=Object.freeze([
   "./ships/centauri/centauri-centurion-v2-2e-sf.mjs",
