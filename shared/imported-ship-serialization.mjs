@@ -1,4 +1,5 @@
 // Generated imports are indexed by module path, not reserialised as one array.
+import {encodeCompactSCS} from './compact-scs-encoding.mjs';
 const safeId=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const safePath=/^\.\/ships\/[a-z0-9-]+\/[a-z0-9-]+\.mjs$/;
 export function importedShipPath(id){
@@ -16,8 +17,9 @@ export function serializeImportedShipRecord(record){
  if(!record.scs||!Array.isArray(record.weapons))throw new Error('Incomplete imported hull: '+record.id);
  const source=JSON.parse(JSON.stringify({...record,weapons:record.weapons.map(w=>({id:w.id,mounts:w.mounts,...(w.technologyOrigin?{technologyOrigin:w.technologyOrigin}:{})}))}));
  const fields=Object.entries(source).map(([k,v])=>' '+JSON.stringify(k)+': '+(k==='scs'?'scs':JSON.stringify(v))).join(',\n');
- const geometry=Object.entries(source.scs).map(([k,v])=>' '+JSON.stringify(k)+': '+(Array.isArray(v)?'[\n'+v.map(x=>'  '+JSON.stringify(x)).join(',\n')+'\n ]':JSON.stringify(v))).join(',\n');
- return {path,files:[{path,content:'// Source-backed hull record; weapon installations are IDs and counts.\nimport scs from '+JSON.stringify('./'+scsPath.split('/').at(-1))+';\nexport default {\n'+fields+'\n};\n'},{path:scsPath,content:'// Exact source SCS geometry and tracks; no inferred values.\nexport default {\n'+geometry+'\n};\n'}]};
+ const compact=encodeCompactSCS(source.scs);
+ const geometry=Object.entries(compact).map(([k,v])=>' '+JSON.stringify(k)+': '+(Array.isArray(v)?'[\n'+v.map(x=>'  '+JSON.stringify(x)).join(',\n')+'\n ]':JSON.stringify(v))).join(',\n');
+ return {path,files:[{path,content:'// Source-backed hull record; weapon installations are IDs and counts.\nimport scs from '+JSON.stringify('./'+scsPath.split('/').at(-1))+';\nexport default {\n'+fields+'\n};\n'},{path:scsPath,content:'// Exact source SCS geometry and tracks; no inferred values.\nimport {expandCompactHull} from "../../compact-scs.mjs";\nconst scs={\n'+geometry+'\n};\nexport default expandCompactHull({scs}).scs;\n'}]};
 }
 export function planImportedShipModules(paths,records){
  const additions=records.map(serializeImportedShipRecord),next=[...paths,...additions.map(x=>x.path)];

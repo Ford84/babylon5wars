@@ -81,6 +81,8 @@ npm run import:ship -- ./bundle --apply
 
 The first command is read-only; the second registers the hull and SCS modules, shared catalogue references, assets and reviewed availability together. It preserves the transcribed JSON and leaves the original PDF local. Unreviewed ready bundles cannot register; unknown mechanics remain in development. Use `--batch` for a directory of bundles, with the same review required for each ready ship. Use a clean checkout; don't run simultaneous imports. Verify the diff and open one PR.
 
+The importer checks compact SCS encoding on dry runs and writes catalogue type references on registration. The reviewed `ship.json` remains in its original expanded format. Source identifiers, armour, properties and damage-cell coordinates must round-trip exactly through the runtime decoder. Regular grids are stored as grids where possible; irregular cells retain their exact rectangles. An unregistered type or a lossy conversion stops registration with an error. Register and review genuinely new component types before importing them. Each deployed ship receives independent mutable damage tracks.
+
 ## Optional model
 Omit modelUrl/modelFormat/modelConfig when no model is available. A generic tactical token is used; the ship remains selectable and its SCS remains accessible. A later model registration/replacement is separate. If supplying a model, validate the bytes and identity, orientation, scale, and declared reuse relationship; no mandatory fleet-wide graphical test. Do not substitute the Vorchan for an unrelated model-less hull.
 
