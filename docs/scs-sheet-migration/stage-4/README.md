@@ -1,8 +1,8 @@
 # Stage 4 representative migration
 
 The Raider Battlewagon is the first migrated sheet. Its original source is also
-the source of the standard ship template. The registered hull now points to the
-migrated sheet and uses compact system definitions. Its existing availability
+the source of the standard ship template. The game presents the migrated sheet for the
+registered hull, which uses compact system definitions. Its existing availability
 and combat readiness are unchanged.
 
 The sheet uses the standard heading, statistics, movement tables, hit charts,
@@ -10,7 +10,9 @@ sensor panel and component key. The four weapon cards and the ship diagram
 come from the original source. The diagram retains source vector elements and
 their transforms. The source page panels are excluded. A uniform scale and
 translation put the diagram into the template. All system and shuttle damage
-coordinates use the same transform. No new component outlines were drawn.
+coordinates use the same transform in the presentation adapter. The reviewed
+source record retains its original coordinates and fingerprint. No new component
+outlines were drawn.
 
 The source SVG and the previous schematic remain in the repository. The
 manifest pins the source digest and the original complete hull record digest.

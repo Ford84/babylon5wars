@@ -3,7 +3,7 @@ import {hideScsPositionedWhitespace} from './scs-positioned-text.mjs';
 import {scsFontSubstitution} from './scs-font-substitutions.mjs';
 
 // Only trusted, same-origin generated SCS assets are accepted.
-const preservedSheets=new Set(['/images/raider-battlewagon-v3-2e-sf-migrated.svg']);
+const preservedSheets=new Set(['/images/raider-battlewagon-v4-schematic.svg']);
 export default function ScsArtwork({source}){
  const [loaded,setLoaded]=useState(null),artworkRef=useRef(null);
  useEffect(()=>{

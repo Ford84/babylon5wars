@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = ROOT / "docs/scs-sheet-migration/stage-4/battlewagon.json"
-SHEET = ROOT / "public/images/raider-battlewagon-v3-2e-sf-migrated.svg"
+SHEET = ROOT / "public/images/raider-battlewagon-v4-schematic.svg"
 
 
 def load(name, file):
@@ -29,7 +29,7 @@ class PreservedMigrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.plan = json.loads(PLAN.read_text())
-        cls.hull = migration.read_hull(cls.plan["hullModule"])
+        cls.hull = migration.migrated_hull(migration.read_hull(cls.plan["hullModule"]), cls.plan)
 
     def test_registered_sheet_and_source_record(self):
         result = migration.validate(composer.parse_svg(SHEET), self.plan, self.hull, composer)
@@ -50,6 +50,13 @@ console.log(JSON.stringify([s,h.scs]));"""
         self.assertEqual(compact.expand_record({"scs": encoded})["scs"], expanded)
         self.assertEqual(len(encoded["compactSystems"]), 32)
         self.assertEqual(sum("rects" not in s["grid"] for s in encoded["compactSystems"]), 30)
+
+    def test_runtime_presentation_matches_the_build(self):
+        script = """import h from './shared/ships/raider/raider-battlewagon-v3-2e-sf.mjs';
+import {withPreservedSheet} from './shared/scs-sheet-presentations.mjs';
+console.log(JSON.stringify(withPreservedSheet(h)));"""
+        raw = subprocess.check_output(["node", "--input-type=module", "-e", script], cwd=ROOT, text=True)
+        self.assertEqual(migration.canonical(json.loads(raw)), migration.canonical(self.hull))
 
     def test_tampering_and_clipping_are_rejected(self):
         root = composer.parse_svg(SHEET)

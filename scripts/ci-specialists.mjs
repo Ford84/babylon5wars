@@ -65,8 +65,9 @@ export function specialistPlan(paths,{full=false}={}){
   p==='tests/scs-catalogue/test_preserved_migration.py' ||
   p.startsWith('docs/scs-sheet-migration/stage-4/') ||
   /^shared\/ships\/raider\/raider-battlewagon-v3-2e-sf(?:-scs)?\.mjs$/.test(p) ||
-  p==='public/images/raider-battlewagon-v3-2e-sf-migrated.svg')) {
+  p==='public/images/raider-battlewagon-v4-schematic.svg' || p==='shared/scs-sheet-presentations.mjs')) {
   tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/compact-scs.test.mjs');
+  tests.add('tests/scs-sheet-presentations.test.mjs');
  }
  if(shipSheetTests)tests.add('tests/ship-sheet-data.test.mjs');
  if(paths.some(p=>/^(?:assets\/scs-catalogue\/custom-artwork(?:\.json|\/)|tests\/scs-catalogue\/test_card_approvals\.py$)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');

@@ -89,6 +89,14 @@ def all_cells(hull):
     yield from walk(hull.get("smallCraftDamageTracks", {}))
 
 
+def migrated_hull(hull, plan):
+    result = copy.deepcopy(hull)
+    for cell in all_cells(result):
+        cell["rect"] = transform_rect(cell["rect"], plan["transform"])
+    result["scsImage"] = plan["sheet"]
+    return result
+
+
 def source_record(hull, plan):
     result = copy.deepcopy(hull)
     for cell in all_cells(result):
@@ -228,7 +236,7 @@ def main():
     args = p.parse_args()
     plan = json.loads(args.plan.read_text())
     composer = module("composer", "compose.py")
-    hull = read_hull(plan["hullModule"])
+    hull = migrated_hull(read_hull(plan["hullModule"]), plan)
     if args.action == "build":
         composer.write_new(args.svg, build(plan, hull, composer))
     else:
