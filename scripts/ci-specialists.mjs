@@ -120,4 +120,3 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:shared\/(?:fleet-setup|hangar-bays)\.mjs|shared\/ships\/raider\/raider-strike-carrier[^/]*\.mjs|ship-imports\/raider-strike-carrier[^/]*\/.+|tests\/raider-strike-carrier\.test\.mjs)$/.test(p)))tests.add('tests/raider-strike-carrier.test.mjs');
  return {jobs:[...new Set(jobs)],groups:[...new Set(matched.filter(s=>s.group).map(s=>s.group))],tests:[...tests].sort()};
 }
-
