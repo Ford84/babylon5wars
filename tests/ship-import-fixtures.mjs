@@ -2,7 +2,7 @@
 // Real source PDFs are deliberately not distributed in the Git repository.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFile,writeFile,mkdir,access} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,access,copyFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {serializeImportedShipIndex,importedShipPath} from '../shared/imported-ship-serialization.mjs';
@@ -13,6 +13,12 @@ export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export const registryFiles=['shared/imported-ships.mjs','shared/ship-activations.json','shared/ship-acceptance-evidence.json'];
 export async function initialiseImportRepo(root,paths=[]){
  await mkdir(resolve(root,'shared'),{recursive:true});
+ // Generated SCS modules import the same decoder and type catalogue as the
+ // application. Copy their dependencies into the isolated test repository.
+ await mkdir(resolve(root,'assets/scs-catalogue'),{recursive:true});
+ for(const path of ['shared/compact-scs.mjs','shared/scs-type-definitions.mjs',
+  'assets/scs-catalogue/component-type-definitions.json'])
+  await copyFile(new URL('../'+path,import.meta.url),resolve(root,path));
  await writeFile(resolve(root,registryFiles[0]),serializeImportedShipIndex(paths));
  await writeFile(resolve(root,registryFiles[1]),JSON.stringify({version:1,enabled:[]})+'\n');
  await writeFile(resolve(root,registryFiles[2]),JSON.stringify({version:1,records:{}})+'\n');

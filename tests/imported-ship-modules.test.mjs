@@ -9,6 +9,10 @@ import {planImportedShipModules,serializeImportedShipIndex} from '../shared/impo
 import {appendImportedShips} from '../scripts/write-imported-ships.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {BUILTIN_SHIP_CATALOG} from '../shared/ship-catalog.mjs';
+const fixtureSCS=()=>({sections:['aft'],systems:[{
+ id:'engine',kind:'engine',section:'aft',armour:1,verified:true,boxes:1,rows:[1],
+ damageBoxes:[{id:'engine:1',rect:[1,2,3,4]}]
+}]});
 test('generated index preserves source order, unique IDs and weapon installations',async()=>{
  assert.equal(await readFile(new URL('../shared/imported-ships.mjs',import.meta.url),'utf8'),serializeImportedShipIndex(IMPORTED_SHIP_MODULE_PATHS));
  assert.equal(new Set(IMPORTED_SHIP_SOURCES.map(h=>h.id)).size,IMPORTED_SHIP_SOURCES.length);
@@ -23,7 +27,7 @@ test('append creates only new data and geometry modules and preserves historical
   const shared=join(root,'shared');await mkdir(shared);
   const index=join(shared,'imported-ships.mjs'),paths=['./ships/centauri/kendari-ventrus.mjs'];
   await writeFile(index,serializeImportedShipIndex(paths));
-  const fixture={id:'test-new-hull',weapons:[{id:'test',mounts:2,powerRequired:42}],scs:{systems:[{id:'test',damageBoxes:[{rect:[1,2,3,4]}]}]}};
+  const fixture={id:'test-new-hull',weapons:[{id:'test',mounts:2,powerRequired:42}],scs:fixtureSCS()};
   const plan=planImportedShipModules(paths,[fixture]);
   await appendImportedShips(root,[fixture],{paths});
   assert.equal(await readFile(index,'utf8'),plan.index);
@@ -36,7 +40,7 @@ test('append creates only new data and geometry modules and preserves historical
 });
 
 test('explicit weapon technology origin survives imported module serialization and runtime expansion',()=>{
- const fixture={id:'test-origin',weapons:[{id:'light-molecular-slicer-beam',mounts:1,technologyOrigin:'first-one',powerRequired:10}],scs:{systems:[]}};
+ const fixture={id:'test-origin',weapons:[{id:'light-molecular-slicer-beam',mounts:1,technologyOrigin:'first-one',powerRequired:10}],scs:fixtureSCS()};
  const plan=planImportedShipModules([], [fixture]);
  assert.match(plan.files[0].content,/"technologyOrigin":"first-one"/);
  assert.match(plan.index,/shipWeapon\(w.id,w.mounts,w.technologyOrigin\?/);
