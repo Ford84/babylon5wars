@@ -9,6 +9,7 @@ import {sourceReviewFingerprint} from './verify-ship-activation.mjs';
 import {resolve,dirname,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {validateShipRecord} from '../shared/ship-validation.mjs';
+import {encodeCompactSCS} from '../shared/compact-scs-encoding.mjs';
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {canReuseShipModel} from '../shared/ship-assets.mjs';
 import {shipWeapon,WEAPON_CATALOG} from '../shared/weapon-catalog.mjs';
@@ -31,6 +32,9 @@ export function prepareShipData(input,existing=HULL_PROFILES){
  const audit=validateShipRecord(ship);
  if(!audit.valid||audit.warnings.length)throw Error(JSON.stringify(audit));
  for(const s of ship.scs.systems)for(const b of s.damageBoxes)if(b.rect[0]<0||b.rect[1]<0||b.rect[2]>612||b.rect[3]>792)throw Error('Damage rectangle outside SCS: '+s.id);
+ // Check even on a dry run. Keep the reviewed source in expanded form until
+ // registration so source fingerprints and existing validators remain stable.
+ encodeCompactSCS(ship.scs);
  if(!/^\/images\/[a-z0-9-]+-v\d+-schematic\.svg$/.test(ship.scsImage||''))throw Error('Invalid schematic path');
  delete ship.$schema; // Editor metadata is not runtime data.
  delete ship.activationEvidence;
