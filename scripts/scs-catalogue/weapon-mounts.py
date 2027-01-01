@@ -4,6 +4,9 @@ import math
 import xml.etree.ElementTree as ET
 
 S="{http://www.w3.org/2000/svg}"
+NUMBER_FONT="Omni Black"
+NUMBER_FONT_SIZE=11.25
+ARC_SIZE=20
 ALLOWED={"number","arcId","facing","sourceFacing","arcRotation","arcFollowsFacing",
          "arcAnchor","arcSize","numberPosition","fontSize","clearance","numberElements","artwork"}
 
@@ -91,8 +94,8 @@ def layout(spec,box,entries,arc_metadata,text_width):
     follows=spec.get("arcFollowsFacing",False)
     if type(follows) is not bool: raise ValueError("Invalid arcFollowsFacing")
     arc_rotation=number(spec.get("arcRotation",0),"arcRotation")+(delta if follows else 0)
-    size=number(spec.get("arcSize",20),"arcSize",4,80)
-    font=number(spec.get("fontSize",6.75),"fontSize",3,20)
+    size=number(spec.get("arcSize",ARC_SIZE),"arcSize",4,80)
+    font=number(spec.get("fontSize",NUMBER_FONT_SIZE),"fontSize",3,20)
     clearance=number(spec.get("clearance",1.5),"clearance",0,15)
     ids=spec.get("numberElements",[])
     if not isinstance(ids,list) or any(not isinstance(i,str) or not i for i in ids):
@@ -105,7 +108,7 @@ def layout(spec,box,entries,arc_metadata,text_width):
     ax,ay=turn(*anchor)
     arc_box=(ax-size/2,ay-size/2,size,size)
     body=union([art,arc_box])
-    label=str(n);tw=text_width(label,"City",font)
+    label=str(n);tw=text_width(label,NUMBER_FONT,font)
     if "numberPosition" in spec:
         nx,ny=pair(spec["numberPosition"],"numberPosition")
         # Position is the label baseline relative to the unrotated component's top-left.
@@ -145,7 +148,7 @@ def render(spec,base,box,arc,info,prefix_source):
         sector.set("transform",f"rotate({fmt(info['arcRotation'])}) "+sector.get("transform",""))
     size=info["arcSize"]
     ag=ET.SubElement(group,S+"g",{"data-mount-arc":info["arcId"],
-        "transform":f"translate({fmt(ax)} {fmt(ay)}) scale({fmt(size/20)})",
+        "transform":f"translate({fmt(ax)} {fmt(ay)}) scale({fmt(size/ARC_SIZE)})",
         "data-arc-start":fmt((info["bearings"]["start"]+info["arcRotation"])%360),
         "data-arc-end":fmt((info["bearings"]["end"]+info["arcRotation"])%360),
         "data-arc-coverage-degrees":str(info["bearings"]["coverageDegrees"]),
@@ -154,7 +157,7 @@ def render(spec,base,box,arc,info,prefix_source):
     ag.extend(list(arc))
     nx,ny=info["numberPosition"]
     label=ET.SubElement(group,S+"text",{"data-mount-number":str(info["number"]),
-        "x":fmt(nx),"y":fmt(ny),"font-family":"City","font-size":fmt(info["fontSize"]),"fill":"#231f20"})
+        "x":fmt(nx),"y":fmt(ny),"font-family":NUMBER_FONT,"font-size":fmt(info["fontSize"]),"fill":"#231f20"})
     label.text=str(info["number"])
     return root
 

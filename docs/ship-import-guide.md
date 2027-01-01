@@ -36,6 +36,8 @@ Install the pinned Python requirements. Use the actual original revision, review
 
 ### 3a. Mandatory historical SCS typography review
 
+The generated armour marker style uses Engravers Gothic BT at 8.44 units before fitting. Generated weapon mount numbers use Omni Black at 11.25 units. The standard arc symbol is 20 units square, including its seven-hex grid. Preserve source-specific typography and dimensions when migrating an existing sheet. Use the reviewed shared weapon card for placement; generated record cards are reference material only.
+
 For **every** historical SCS configuration, including changes to already registered sheets:
 
 1. Inspect the original PDF's font names, embedding status and positioned text; compare with the actual bundled CSS font faces. An unembedded font can produce substituted outlines even when the PDF viewer looks convincing. Never treat such outlines as the correct face. Source font indices are local to a PDF, not a universal mapping.

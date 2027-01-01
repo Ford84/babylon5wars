@@ -52,6 +52,14 @@ class ArmourTests(unittest.TestCase):
         p["placements"][0]["mount"]={"arcId":"arc-300-060"}
         self.assertTrue(C.validate_template_sheet(C.compose(p))["valid"])
 
+    def test_armour_uses_source_typography(self):
+        root=C.compose(self.plan())
+        labels=[n.find(C.S+"text") for n in root.iter() if n.get("data-armour-id")]
+        self.assertTrue(labels)
+        for label in labels:
+            self.assertEqual(label.get("font-family"),"Engravers Gothic BT")
+            self.assertLessEqual(float(label.get("font-size")),8.44)
+
     def test_marker_shapes_and_two_digit_values(self):
         p=self.plan()
         p["armourPlan"].update(shape="diamond",radius=9)

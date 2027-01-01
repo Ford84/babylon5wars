@@ -100,5 +100,6 @@
     "weapon:confederation-mk-xii-interceptor": "weapon:federation-light-phaser-bank",
     "weapon:confederation-photon-torpedo": "weapon:federation-photon-torpedo"
   },
-  "approvedCardRegister": "custom-artwork/card-approvals.json"
+  "approvedCardRegister": "custom-artwork/card-approvals.json",
+  "sourceCardRegister": "source-card-register.json"
 }

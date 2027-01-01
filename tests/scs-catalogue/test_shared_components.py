@@ -126,6 +126,13 @@ class SharedComponentTests(unittest.TestCase):
         self.assertTrue(any(n.tag == C.S+"use" for n in shared.export(FLAK, "card").iter()))
         self.assertFalse(any(n.get("id") == "telgar2172" for n in shared.export(FLAK, "card").iter()))
 
+    def test_flak_card_uses_source_transcription(self):
+        card = C.weapon_card_for({"id": FLAK, "weaponId": "flak-cannon"}, C.catalogue())
+        self.assertEqual(card["matchBasis"], "source-transcription")
+        svg = C.component_library().shared.export(FLAK, "card")
+        self.assertEqual(svg.get("data-source"), "League-2 Rev. 1, PDF page 85")
+        self.assertTrue(any(n.tag == C.S+"use" for n in svg.iter()))
+
     def test_no_rebuilt_cards_or_missing_keys(self):
         entries = C.catalogue()
         with self.assertRaisesRegex(ValueError, "reviewed original"):

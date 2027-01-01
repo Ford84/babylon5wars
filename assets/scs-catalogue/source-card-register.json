@@ -1,0 +1,18 @@
+{
+  "weapon:flak-cannon": {
+    "file": "source-cards/flak-cannon.svg",
+    "sha256": "bb85f2c793006195c2eac20de9c6d7d390c862987c411ec6e4d55849c96a766e",
+    "status": "source-transcription",
+    "source": "League-2 Rev. 1",
+    "sourcePdfSha256": "f26cbb867abdba510e935b362ca23be70b327798cd32c59f7e48285668430c30",
+    "sourcePdfPage": 85,
+    "viewBox": [
+      0,
+      0,
+      91,
+      69
+    ],
+    "typography": "Original PDF glyph outlines and vector frame",
+    "weaponRecordSha256": "47f5dbae543b9102eb3b2cefae9567f4a79c053356e76c97185c8b9347b63a17"
+  }
+}
