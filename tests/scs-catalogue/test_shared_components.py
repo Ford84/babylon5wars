@@ -128,7 +128,8 @@ class SharedComponentTests(unittest.TestCase):
 
     def test_flak_card_uses_source_transcription(self):
         card = C.weapon_card_for({"id": FLAK, "weaponId": "flak-cannon"}, C.catalogue())
-        self.assertEqual(card["matchBasis"], "source-transcription")
+        self.assertEqual(card["matchBasis"], "reviewed-source")
+        self.assertEqual(card["status"], "source-transcription")
         svg = C.component_library().shared.export(FLAK, "card")
         self.assertEqual(svg.get("data-source"), "League-2 Rev. 1, PDF page 85")
         self.assertTrue(any(n.tag == C.S+"use" for n in svg.iter()))

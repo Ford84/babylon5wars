@@ -262,7 +262,8 @@ class SharedComponents:
                     card = self.approved_cards[key]
                     entry.update(source="assets/scs-catalogue/" + card["file"],
                                  sha256=card["sha256"], viewBox=card["viewBox"],
-                                 status=card["status"], matchBasis=card["status"])
+                                 status=card["status"],
+                                 matchBasis=("reviewed-source" if card["status"] == "source-transcription" else card["status"]))
                 entries[ident] = entry
 
     def audit(self):

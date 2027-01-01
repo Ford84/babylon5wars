@@ -94,11 +94,11 @@ class PlacementTests(unittest.TestCase):
     def test_legacy_and_disabled_layout(self):
         p=self.plan()
         p.pop("placementLayout")
-        for item in p["placements"]: item.update(x=240+70*p["placements"].index(item),y=320)
+        for item in p["placements"]: item.update(x=240,y=320+90*p["placements"].index(item))
         root=C.compose(p)
         self.assertFalse(any(n.get("data-auto-placement") for n in root.iter()))
         p=self.plan();p["placementLayout"]["enabled"]=False
-        for item in p["placements"]: item.update(x=240+70*p["placements"].index(item),y=320)
+        for item in p["placements"]: item.update(x=240,y=320+90*p["placements"].index(item))
         root=C.compose(p)
         self.assertFalse(any(n.get("data-auto-placement") for n in root.iter()))
 
