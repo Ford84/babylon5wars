@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import approved from '../shared/scs-preserved-presentations.json' with {type:'json'};
 import {hullProfile} from '../shared/hull-registry.mjs';
-import {applyPreservedPresentation,withPreservedSheet,preservedSheetPaths} from '../shared/scs-sheet-presentations.mjs';
+import {applyPreservedPresentation,withPreservedSheet,preservedSheetPaths,preservedPresentation,presentationRect} from '../shared/scs-sheet-presentations.mjs';
 import {compactSheetExpanded,expandCompactHull,scsSystemDescriptors} from '../shared/compact-scs.mjs';
 import {createBattleDamageTracks} from '../shared/battle-scs-instance.mjs';
 const read=path=>JSON.parse(readFileSync(path,'utf8'));
@@ -36,7 +36,8 @@ test('every released presentation preserves its registered systems and damage ID
   const source=(await import(pathToFileURL(resolve(byId.get(id).hullModule)).href)).default;
   const hull=hullProfile(id);
   assert.ok(hull,id);
-  assert.equal(hull.scsImage,plan.sheet,id+' was not activated');
+  assert.equal(hull.scsImage,plan.original,id+' source record changed');
+  assert.equal(preservedPresentation(hull),plan,id+' was not activated');
   assert.ok(preservedSheetPaths.has(plan.sheet));
   assert.equal(hull.dataRevision,plan.dataRevision);
   assert.equal(hull.scs.systems.length,source.scs.systems.length);
@@ -48,7 +49,8 @@ test('every released presentation preserves its registered systems and damage ID
    for(let j=0;j<before.damageBoxes.length;j++){
     const cell=before.damageBoxes[j];
     assert.equal(after.damageBoxes[j].id,cell.id,id);
-    assert.deepEqual(after.damageBoxes[j].rect,cell.rect.map((v,k)=>round(v*plan.transform.scale+plan.transform.translate[k%2])),id);
+    assert.deepEqual(after.damageBoxes[j].rect,cell.rect,id);
+    assert.deepEqual(presentationRect(cell.rect,plan),cell.rect.map((v,k)=>round(v*plan.transform.scale+plan.transform.translate[k%2])),id);
    }
   }
  }

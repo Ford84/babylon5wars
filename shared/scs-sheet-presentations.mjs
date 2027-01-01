@@ -20,6 +20,15 @@ function tracks(value,transform){
  return value;
 }
 export const preservedSheetPaths=new Set([migrated,...Object.values(approved.sheets).map(p=>p.sheet)]);
+// Released artwork has its own coordinate space. Resolve it at display time
+// so catalogue records, combat rules and source comparisons stay unchanged.
+export function preservedPresentation(hull){
+ const plan=approved.sheets[hull?.id];
+ return plan&&hull.scsImage===plan.original&&hull.dataRevision===plan.dataRevision?plan:null;
+}
+export const presentationRect=(bounds,plan)=>plan?rect(bounds,plan.transform):bounds;
+export const presentationTransform=plan=>plan?
+ `translate(${plan.transform.translate.join(' ')}) scale(${plan.transform.scale})`:undefined;
 export function applyPreservedPresentation(hull,plan){
  if(!plan||hull?.scsImage!==plan.original||
     (plan.dataRevision!==undefined&&hull.dataRevision!==plan.dataRevision)||
@@ -32,5 +41,5 @@ export function applyPreservedPresentation(hull,plan){
   ...(hull.smallCraftDamageTracks?{smallCraftDamageTracks:tracks(hull.smallCraftDamageTracks,plan.transform)}:{})};
 }
 export function withPreservedSheet(hull){
- return applyPreservedPresentation(hull,hull?.id===battlewagon?pilot:approved.sheets[hull?.id]);
+ return hull?.id===battlewagon?applyPreservedPresentation(hull,pilot):hull;
 }

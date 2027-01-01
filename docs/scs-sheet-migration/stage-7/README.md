@@ -34,8 +34,8 @@ component artwork or establish missing source values.
 The release verifier checks the source SVG and ship record digests, candidate
 archive digests, viewer-safe vector content, deployed assets and registry.
 Runtime tests compare every released system and damage cell against the source.
-The presentation adapter keeps compact geometry lazy and leaves original
-records untouched.
+The viewer applies the presentation transform to its overlay layer. Registered
+geometry and original sheet references remain unchanged for other consumers.
 
 ## Commands
 

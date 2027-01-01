@@ -2,6 +2,7 @@ import hull from '../shared/ships/tirrith/tfs-system-monitor-v2-2e-sf2.mjs';
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {preservedPresentation,presentationRect} from '../shared/scs-sheet-presentations.mjs';
 const out='browser-screens/tfs-blockade-runner';await mkdir(out,{recursive:true});const browser=await chromium.launch({channel:'chrome',headless:true});try{const page=await browser.newPage({viewport:{width:1100,height:1420}});
 // Mount the real production React component via Vite's module server, without activating the hull.
  await page.goto('http://127.0.0.1:5173/');
@@ -29,11 +30,16 @@ const out='browser-screens/tfs-blockade-runner';await mkdir(out,{recursive:true}
   for(const {id,rect,attribute} of cells){
    const node=el.querySelector('['+attribute+'="'+id+'"]');
    if(!node)throw Error('Missing production cell '+id);
-   const b=node.getBBox(),[x,y,X,Y]=rect;
-   maxError=Math.max(maxError,Math.abs(b.x-x),Math.abs(b.y-y),Math.abs(b.width-(X-x)),Math.abs(b.height-(Y-y)));
+   const b=node.getBBox(),matrix=el.getScreenCTM().inverse().multiply(node.getScreenCTM());
+   const corners=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]]
+    .map(([x,y])=>new DOMPoint(x,y).matrixTransform(matrix));
+   const xs=corners.map(p=>p.x),ys=corners.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys);
+   const [X,Y]=[Math.max(...xs),Math.max(...ys)];
+   maxError=Math.max(maxError,Math.abs(x-rect[0]),Math.abs(y-rect[1]),Math.abs(X-rect[2]),Math.abs(Y-rect[3]));
   }
   return {count:cells.length,maxError};
- },[...hull.scs.systems.flatMap(s=>s.damageBoxes.map(b=>({...b,attribute:'data-cell'}))),...hull.smallCraftDamageTracks.ordinaryShuttles.flat().map(b=>({...b,attribute:'data-shuttle-cell'}))]);
+ },[...hull.scs.systems.flatMap(s=>s.damageBoxes.map(b=>({...b,attribute:'data-cell'}))),...hull.smallCraftDamageTracks.ordinaryShuttles.flat().map(b=>({...b,attribute:'data-shuttle-cell'}))]
+  .map(b=>({...b,rect:presentationRect(b.rect,preservedPresentation(hull))})));
  assert.equal(alignment.count,505);
  assert.ok(alignment.maxError<0.01,JSON.stringify(alignment));
  await writeFile(out+'/monitor-production-alignment-report.json',JSON.stringify(alignment,null,2));

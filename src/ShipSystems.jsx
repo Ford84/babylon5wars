@@ -33,6 +33,7 @@ import {RepairEditor} from './RepairActions.jsx';
 import {repairPlan} from './repair-draft.mjs';
 import {selfRepairBudget} from '../shared/self-repair.mjs';
 import ScsArtwork from './ScsArtwork.jsx';
+import {preservedPresentation,presentationTransform} from '../shared/scs-sheet-presentations.mjs';
 import {historicalReactorRefitNote} from '../shared/historical-reactor-refits.mjs';
 import {missileMagazineMarkers} from '../shared/missile-magazine-tracks.mjs';
 import {ComponentHotspots,ComponentInspector} from './ScsComponentControls.jsx';
@@ -47,6 +48,7 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
  const effects=currentNegativeEffects(ship,turn),advanced=ship.public_state?.advancedDefence,own=ship.private_state?.trial,yachts=shuttles.filter(isYacht),flyers=shuttles.filter(x=>isCombatFlyer(x)&&!isBreachingPod(x)&&!isEliteArmedShuttle(x)&&!isYacht(x)),ordinary=shuttles.filter(x=>(!isCombatFlyer(x)||isEliteArmedShuttle(x))&&!isBreachingPod(x)&&!isCargoFlyer(x)),pods=shuttles.filter(isBreachingPod);
  const federationSheet=federationSheetIds.has(libraryId);
  const hull=hullProfile(libraryId),crew=crewFor(hull),officerTrial=own??{condition:{damage}},officers=activeOfficers(hull,officerState(officerTrial,hull)),movement=hull&&enhancementMovementHull(hull,officerTrial),def=crewDefence(hull),upgraded=hull?.weaponMounts.filter(m=>advancedDefensiveTargeting(hull,m.id))??[];
+ const presentation=preservedPresentation(hull);
  const configured=configuredCarrierHull(hull,own?.hangarConversions??ship.public_state?.hangarConversions),craftMarkers=carrierSmallCraftMarkers(hull,ship.id,shuttles);
  const assaultProfile=assaultShuttleProfileForHull(configured);
  const conversions=own?.hangarConversions??ship.public_state?.hangarConversions??{};
@@ -69,7 +71,8 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
    {interactive&&<section className="repair-status"><h3>Interactive Self-Repair</h3><p>Click a damaged system to allocate one repair point. Green outline = planned repair, not yet applied. All boxes remain damaged until the server confirms.</p>{repairOption.systems.length>1&&<label>Repair System<select value={source?.systemId} onChange={e=>setChosenRepair(e.target.value)}>{repairOption.systems.map(s=><option key={s.systemId} value={s.systemId}>{labelSystem(s.systemId,libraryId)}</option>)}</select></label>}<p aria-live="polite">{source?source.available-(plan.sourceUsed[source.systemId]??0):0} Points Available From Selected Repair System · {plan.planned} Total Allocated</p></section>}
    {hull?.id?.startsWith('minbari-')&&!interactive&&<ComponentInspector hull={hull} systemId={selectedSystem} damage={damage} trial={own} turn={turn} preview={preview} controlPhase={controlPhase} onFocusSystem={onFocusSystem}/>}
    <svg viewBox="0 0 612 792" className="live-scs-page" role={interactive||hull?.id?.startsWith('minbari-')?'group':'img'} aria-label={ship.label+" Control Sheet"}>
-    {federationSheet?<FederationSourceSheet damage={damage}/>:hull?.experimentalTest?<g data-experimental-scs="true"><rect width="612" height="792" fill="white"/><text x="12" y="12" fontSize="8" fill="#222">{hull.name} · Experimental Revision {hull.dataRevision}</text>{hull.scs.systems.map(s=><g key={s.id}>{s.damageBoxes.map((b,i)=><rect key={i} x={b.rect[0]} y={b.rect[1]} width={b.rect[2]-b.rect[0]} height={b.rect[3]-b.rect[1]} fill="none" stroke="#222" strokeWidth=".55"/>)}<text x={s.damageBoxes[0]?.rect[0]??12} y={Math.max(6,(s.damageBoxes[0]?.rect[1]??12)-2)} fontSize="5.5" fill="#222">{s.displayName??s.id} · A{s.armour}</text></g>)}</g>:<ScsArtwork source={hullAssets(libraryId)?.scsImage||hull?.scsImage||"/images/vorchan-v3-schematic.svg"}/> }
+    {federationSheet?<FederationSourceSheet damage={damage}/>:hull?.experimentalTest?<g data-experimental-scs="true"><rect width="612" height="792" fill="white"/><text x="12" y="12" fontSize="8" fill="#222">{hull.name} · Experimental Revision {hull.dataRevision}</text>{hull.scs.systems.map(s=><g key={s.id}>{s.damageBoxes.map((b,i)=><rect key={i} x={b.rect[0]} y={b.rect[1]} width={b.rect[2]-b.rect[0]} height={b.rect[3]-b.rect[1]} fill="none" stroke="#222" strokeWidth=".55"/>)}<text x={s.damageBoxes[0]?.rect[0]??12} y={Math.max(6,(s.damageBoxes[0]?.rect[1]??12)-2)} fontSize="5.5" fill="#222">{s.displayName??s.id} · A{s.armour}</text></g>)}</g>:<ScsArtwork source={presentation?.sheet||hullAssets(libraryId)?.scsImage||hull?.scsImage||"/images/vorchan-v3-schematic.svg"}/> }
+    <g data-scs-overlay-space="source" transform={presentationTransform(presentation)}>
     {Object.entries(federationSheet?{}:hull?.scs?.projectionTracks??{}).map(([face,boxes])=>{
      const field=damage?.regenerativeShields,strength=field?.strength?.[face];
      if(!Number.isFinite(strength))return null;
@@ -91,6 +94,7 @@ export default function ShipSystems({ship,onClose,shuttles=[],fighterFlights=[],
     {cargoFlyerTrackMarkers(hull,ship.id,shuttles).map(b=>{const [x,y,r,d]=b.rect;return <g key={'cargo:'+b.id} data-cargo-flyer-slot={b.slot}><title>Cargo Flyer {b.slot}: Destroyed Box</title><rect x={x} y={y} width={r-x} height={d-y} fill="#df1538" opacity=".4"/><path d={`M${x+.6},${y+.6} L${r-.6},${d-.6} M${r-.6},${y+.6} L${x+.6},${d-.6}`} stroke="#ab0724" strokeWidth="1.3"/></g>;})}
     {lifeboatTrackMarkers(hullProfile(libraryId),ship.id,shuttles).map(b=>{const [x,y,r,d]=b.rect;return <g key={b.id}><title>Lifeboat {b.slot}: Destroyed Box</title><rect x={x} y={y} width={r-x} height={d-y} fill="#df1538" opacity=".4"/><path d={`M${x+.6},${y+.6} L${r-.6},${d-.6} M${r-.6},${y+.6} L${x+.6},${d-.6}`} stroke="#ab0724" strokeWidth="1.3"/></g>;})}
     {hull?.id?.startsWith('minbari-')&&!interactive&&<ComponentHotspots hull={hull} selected={selectedSystem} onSelect={setSelectedSystem}/>}
+    </g>
    </svg>
    {own&&magazineTracks(hull).length>0&&<details open><summary>Missile Magazines</summary>{magazineTracks(hull).map(t=><p key={t.mountId}>{labelSystem(t.mountId,libraryId)} · {own.ballisticLaunchers?.[t.mountId]?.stored??'Unknown'}/{t.capacity} Magazine Spaces Occupied{own.ballisticLaunchers?.[t.mountId]&&shipMagazineRackIds(hull)[t.mountId]?' · '+Object.entries(missileCounts(own.ballisticLaunchers[t.mountId],shipMagazineRackIds(hull)[t.mountId])).filter(([,n])=>n>0).map(([code,n])=>n+' '+SHIP_MISSILE_TYPES[code].name).join(', '):''}</p>)}</details>}
    {interactive&&<RepairEditor option={repairOption} libraryId={libraryId} draft={repairDraft} onAdjust={onRepairAdjust} onReset={onRepairReset} send={repairSend} busy={repairBusy} error={repairError}/>}

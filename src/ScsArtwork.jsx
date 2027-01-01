@@ -24,6 +24,17 @@ export default function ScsArtwork({source}){
     if(preservedSheets.has(source)){
      // The migration evidence remains in the file and is not needed in the DOM.
      for(const node of root.querySelectorAll('metadata'))node.remove();
+     if(source.startsWith('/images/scs-migrated/')){
+      // Source artwork can repeat an annotation on overprinted vectors.
+      // Keep the vectors and expose each cell identifier only once.
+      for(const attribute of ['data-cell','data-shuttle-cell']){
+       const seen=new Set();
+       for(const node of root.querySelectorAll('['+attribute+']')){
+        const id=node.getAttribute(attribute);
+        if(seen.has(id))node.removeAttribute(attribute);else seen.add(id);
+       }
+      }
+     }
      for(const image of root.querySelectorAll('image')){
       const href=image.getAttribute('href')??image.getAttributeNS('http://www.w3.org/1999/xlink','href');
       if(href?.startsWith('data:image/'))image.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',href.replace(/\s/g,''));
