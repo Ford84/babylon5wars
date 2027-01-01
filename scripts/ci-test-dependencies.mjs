@@ -3,6 +3,7 @@
 // Keep expensive fleet acceptance and full-browser suites on the existing manual route.
 const entry=(domain,paths,tests)=>Object.freeze({domain,paths,tests:tests.split(' ').filter(Boolean)});
 export const DOMAIN_DEPENDENCIES=Object.freeze([
+ entry('scs-import-fonts',/^(?:scripts\/import-scs\.py|scripts\/scs-requirements\.txt|tests\/(?:scs-import-fonts\.test\.mjs|test_scs_import_fonts\.py)|public\/fonts\/(?:city-medium|City MediumItalic|Badloc ICG|EngraversGothic BT Regular|OmniBlackRegular|OCR-a___)\.ttf)$/,'scs-import-fonts'),
  entry('scs-import-encoding',/^(?:shared\/(?:compact-scs-encoding|imported-ship-serialization)\.mjs|scripts\/import-ship\.mjs)$/,'compact-scs-import ship-import ship-import-schema'),
  entry('scs-import-catalogue-links',/^(?:shared\/(?:scs-component-types|scs-type-definitions|compact-scs)\.mjs|assets\/scs-catalogue\/(?:component-type-definitions|shared-components|critical-links|weapon-records|custom-artwork\/card-approvals)\.json)$/,'compact-scs-import'),
  entry('battle-scs-instances',/^(?:shared\/(?:battle-scs-instance|scs-type-definitions)\.mjs|tests\/battle-scs-instance\.test\.mjs)$/,'battle-scs-instance compact-scs compact-scs-cells scs-component-types hull-registry historical-reactor-refits battle-persistence tfs-campaign-condition vorchan-damage'),
@@ -167,3 +168,4 @@ export function domainTestPlan(paths){
  if(unmappedUI.size)domains.add('unmapped-ui');
  return {domains:[...domains].sort(),tests:[...tests].sort(),unmapped:[...unmapped].sort(),unmappedUI:[...unmappedUI].sort()};
 }
+
