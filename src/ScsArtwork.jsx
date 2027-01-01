@@ -74,3 +74,4 @@ export default function ScsArtwork({source}){
  },[source]);
  return loaded?.source===source?<g ref={artworkRef} className="scs-font-artwork" dangerouslySetInnerHTML={{__html:loaded.markup}}/>:<image ref={artworkRef} href={source} x="0" y="0" width="612" height="792"/>;
 }
+
