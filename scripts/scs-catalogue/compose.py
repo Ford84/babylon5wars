@@ -27,6 +27,13 @@ def component_types_module():
     return module
 
 @lru_cache(maxsize=1)
+def compact_module():
+    spec=importlib.util.spec_from_file_location("compact_scs",pathlib.Path(__file__).with_name("compact_scs.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def templates_module():
     spec=importlib.util.spec_from_file_location("scs_sheet_templates",pathlib.Path(__file__).with_name("sheet-templates.py"))
     module=importlib.util.module_from_spec(spec)
@@ -725,6 +732,14 @@ def compose(plan, base=None, template=None):
         occupied.extend(rect(r) for r in layout.get("reserved",[]))
     present,existing_boxes=existing_weapon_cards(root,base,plan,entries)
     occupied.extend(existing_boxes)
+    if "compactGrids" in plan:
+        if not layout: raise ValueError("Compact grids require a sheet template")
+        grids=plan["compactGrids"]
+        if grids is True:
+            grids=plan.get("shipData",{}).get("record",{}).get("scs",{}).get("compactSystems")
+            if not grids: raise ValueError("compactGrids true requires shipData.record.scs.compactSystems")
+        occupied.extend(compact_module().add_grids(root,grids,layout["regions"],
+            occupied,templates_module().contains,overlaps))
     geometry_defaults=plan.get("componentGeometry",{})
     if not isinstance(geometry_defaults,dict):
         raise ValueError("Expected componentGeometry catalogue ID mapping")
@@ -1111,6 +1126,8 @@ def validate_template_sheet(root):
             if key not in actual_ids or actual_ids[key].attrib!=expected_ids[key].attrib:
                 raise ValueError("Sensor panel grid differs from template")
         sheet_notes=data["notes"]
+    compact_boxes=compact_module().validate_grids(root,m["regions"],occupied,tm.contains,overlaps)
+    occupied.extend(compact_boxes)
     armour=[n for n in root.iter() if n.get("data-generated-armour")]
     version=root.get("data-armour-version")
     if version not in (None,"1") or len(armour)!=(1 if version=="1" else 0):

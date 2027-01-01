@@ -53,6 +53,9 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:review-components\.py|component-review\.html|component-library\.py|component-key\.py|compose\.py)|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_(?:hull_structure|component_review|approved_artwork)\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:component-library|source-artwork)\.py|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_component_library\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/audit-source-artwork\.py|tests\/scs-catalogue\/test_source_artwork_audit\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:compact_scs|compact-sheet|ship-sheet-data|compose)\.py|shared\/(?:compact-scs|hull-registry)\.mjs|tests\/scs-catalogue\/test_compact_scs\.py|tests\/compact-scs\.test\.mjs)$/.test(p))) {
+  tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/compact-scs.test.mjs');
+ }
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:build-component-type-definitions|component-types|compose)\.py|shared\/scs-component-types\.mjs|assets\/scs-catalogue\/component-type-definitions\.json|tests\/scs-catalogue\/test_component_type_definitions\.py|tests\/scs-component-types\.test\.mjs)$/.test(p))) {
   tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/scs-component-types.test.mjs');
  }
