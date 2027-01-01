@@ -1,0 +1,588 @@
+{
+  "version": 1,
+  "installationCount": 7564,
+  "familyCount": 28,
+  "typeCount": 110,
+  "families": {
+    "aegis-sensor-pod": 2,
+    "capacitor": 12,
+    "cargo": 123,
+    "command": 260,
+    "control": 15,
+    "drive": 15,
+    "energy-diffuser": 32,
+    "engine": 245,
+    "hangar": 357,
+    "jammer": 37,
+    "jump-engine": 153,
+    "passengers": 4,
+    "phasing-drive": 12,
+    "pilot": 13,
+    "quarters": 5,
+    "reactor": 322,
+    "regenerative-generator": 2,
+    "regenerative-projector": 8,
+    "regenerator": 1,
+    "reload-rack": 3,
+    "self-repair": 34,
+    "sensor": 289,
+    "shield": 67,
+    "structure": 1012,
+    "thruster": 1645,
+    "tractor": 26,
+    "warp-engine": 9,
+    "weapon": 2861
+  },
+  "types": [
+    {
+      "id": "aegis-sensor-pod",
+      "family": "aegis-sensor-pod",
+      "installations": 2
+    },
+    {
+      "id": "capacitor",
+      "family": "capacitor",
+      "installations": 12
+    },
+    {
+      "id": "cargo",
+      "family": "cargo",
+      "installations": 123
+    },
+    {
+      "id": "command",
+      "family": "command",
+      "installations": 260
+    },
+    {
+      "id": "control",
+      "family": "control",
+      "installations": 15
+    },
+    {
+      "id": "drive",
+      "family": "drive",
+      "installations": 15
+    },
+    {
+      "id": "energy-diffuser",
+      "family": "energy-diffuser",
+      "installations": 32
+    },
+    {
+      "id": "engine",
+      "family": "engine",
+      "installations": 245
+    },
+    {
+      "id": "hangar",
+      "family": "hangar",
+      "installations": 357
+    },
+    {
+      "id": "jammer",
+      "family": "jammer",
+      "installations": 37
+    },
+    {
+      "id": "jump-engine",
+      "family": "jump-engine",
+      "installations": 153
+    },
+    {
+      "id": "passengers",
+      "family": "passengers",
+      "installations": 4
+    },
+    {
+      "id": "phasing-drive",
+      "family": "phasing-drive",
+      "installations": 12
+    },
+    {
+      "id": "pilot",
+      "family": "pilot",
+      "installations": 13
+    },
+    {
+      "id": "quarters",
+      "family": "quarters",
+      "installations": 5
+    },
+    {
+      "id": "reactor",
+      "family": "reactor",
+      "installations": 322
+    },
+    {
+      "id": "regenerative-generator",
+      "family": "regenerative-generator",
+      "installations": 2
+    },
+    {
+      "id": "regenerative-projector",
+      "family": "regenerative-projector",
+      "installations": 8
+    },
+    {
+      "id": "regenerator",
+      "family": "regenerator",
+      "installations": 1
+    },
+    {
+      "id": "reload-rack",
+      "family": "reload-rack",
+      "installations": 3
+    },
+    {
+      "id": "self-repair",
+      "family": "self-repair",
+      "installations": 34
+    },
+    {
+      "id": "sensor",
+      "family": "sensor",
+      "installations": 289
+    },
+    {
+      "id": "shield",
+      "family": "shield",
+      "installations": 67
+    },
+    {
+      "id": "structure",
+      "family": "structure",
+      "installations": 1012
+    },
+    {
+      "id": "thruster",
+      "family": "thruster",
+      "installations": 1645
+    },
+    {
+      "id": "tractor",
+      "family": "tractor",
+      "installations": 26
+    },
+    {
+      "id": "warp-engine",
+      "family": "warp-engine",
+      "installations": 9
+    },
+    {
+      "id": "weapon",
+      "family": "weapon",
+      "installations": 3
+    },
+    {
+      "id": "weapon:antimatter-converter",
+      "family": "weapon",
+      "installations": 10
+    },
+    {
+      "id": "weapon:assault-laser",
+      "family": "weapon",
+      "installations": 38
+    },
+    {
+      "id": "weapon:ballistic-torpedo",
+      "family": "weapon",
+      "installations": 3
+    },
+    {
+      "id": "weapon:battle-laser",
+      "family": "weapon",
+      "installations": 53
+    },
+    {
+      "id": "weapon:burst-beam",
+      "family": "weapon",
+      "installations": 11
+    },
+    {
+      "id": "weapon:class-a-missile-rack",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:class-b-missile-rack",
+      "family": "weapon",
+      "installations": 18
+    },
+    {
+      "id": "weapon:class-l-missile-rack",
+      "family": "weapon",
+      "installations": 16
+    },
+    {
+      "id": "weapon:class-lh-missile-rack",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:class-s-missile-rack",
+      "family": "weapon",
+      "installations": 23
+    },
+    {
+      "id": "weapon:class-so-missile-rack",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:confederation-mk-viii-interceptor",
+      "family": "weapon",
+      "installations": 10
+    },
+    {
+      "id": "weapon:confederation-mk-xii-interceptor",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:confederation-mk-xviii-phaser",
+      "family": "weapon",
+      "installations": 8
+    },
+    {
+      "id": "weapon:confederation-photon-torpedo",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:discharge-cannon",
+      "family": "weapon",
+      "installations": 1
+    },
+    {
+      "id": "weapon:discharge-gun",
+      "family": "weapon",
+      "installations": 11
+    },
+    {
+      "id": "weapon:discharge-pulsar",
+      "family": "weapon",
+      "installations": 1
+    },
+    {
+      "id": "weapon:electro-pulse-gun",
+      "family": "weapon",
+      "installations": 28
+    },
+    {
+      "id": "weapon:energy-mine",
+      "family": "weapon",
+      "installations": 18
+    },
+    {
+      "id": "weapon:federation-light-phaser-bank",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:federation-medium-phaser-bank",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:federation-photon-torpedo",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:flak-cannon",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:fusion-cannon",
+      "family": "weapon",
+      "installations": 300
+    },
+    {
+      "id": "weapon:gravity-net",
+      "family": "weapon",
+      "installations": 10
+    },
+    {
+      "id": "weapon:guardian-array",
+      "family": "weapon",
+      "installations": 25
+    },
+    {
+      "id": "weapon:heavy-array",
+      "family": "weapon",
+      "installations": 10
+    },
+    {
+      "id": "weapon:heavy-blast-cannon",
+      "family": "weapon",
+      "installations": 1
+    },
+    {
+      "id": "weapon:heavy-bolter",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:heavy-interceptor-battery",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:heavy-laser-cannon",
+      "family": "weapon",
+      "installations": 44
+    },
+    {
+      "id": "weapon:heavy-laser-pulse-array",
+      "family": "weapon",
+      "installations": 6
+    },
+    {
+      "id": "weapon:heavy-molecular-slicer-beam",
+      "family": "weapon",
+      "installations": 5
+    },
+    {
+      "id": "weapon:heavy-particle-beam",
+      "family": "weapon",
+      "installations": 1
+    },
+    {
+      "id": "weapon:heavy-particle-cannon",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:heavy-phasing-pulse-cannon",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:heavy-plasma-cannon",
+      "family": "weapon",
+      "installations": 59
+    },
+    {
+      "id": "weapon:heavy-pulse-cannon",
+      "family": "weapon",
+      "installations": 45
+    },
+    {
+      "id": "weapon:imperial-laser",
+      "family": "weapon",
+      "installations": 34
+    },
+    {
+      "id": "weapon:improved-neutron-laser",
+      "family": "weapon",
+      "installations": 14
+    },
+    {
+      "id": "weapon:interceptor-mk-i",
+      "family": "weapon",
+      "installations": 115
+    },
+    {
+      "id": "weapon:interceptor-mk-ii",
+      "family": "weapon",
+      "installations": 53
+    },
+    {
+      "id": "weapon:interceptor-prototype",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:ion-torpedo",
+      "family": "weapon",
+      "installations": 23
+    },
+    {
+      "id": "weapon:laser-pulse-array",
+      "family": "weapon",
+      "installations": 26
+    },
+    {
+      "id": "weapon:light-blast-cannon",
+      "family": "weapon",
+      "installations": 7
+    },
+    {
+      "id": "weapon:light-bolter",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:light-laser-cannon",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:light-molecular-slicer-beam",
+      "family": "weapon",
+      "installations": 3
+    },
+    {
+      "id": "weapon:light-particle-beam",
+      "family": "weapon",
+      "installations": 304
+    },
+    {
+      "id": "weapon:light-plasma-cannon",
+      "family": "weapon",
+      "installations": 16
+    },
+    {
+      "id": "weapon:light-pulse-cannon",
+      "family": "weapon",
+      "installations": 136
+    },
+    {
+      "id": "weapon:lightning-cannon",
+      "family": "weapon",
+      "installations": 26
+    },
+    {
+      "id": "weapon:lightning-gun",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:mag-gun",
+      "family": "weapon",
+      "installations": 9
+    },
+    {
+      "id": "weapon:matter-cannon",
+      "family": "weapon",
+      "installations": 56
+    },
+    {
+      "id": "weapon:medium-blast-cannon",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:medium-bolter",
+      "family": "weapon",
+      "installations": 3
+    },
+    {
+      "id": "weapon:medium-laser-cannon",
+      "family": "weapon",
+      "installations": 49
+    },
+    {
+      "id": "weapon:medium-phasing-pulse-cannon",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:medium-plasma-cannon",
+      "family": "weapon",
+      "installations": 96
+    },
+    {
+      "id": "weapon:medium-pulse-cannon",
+      "family": "weapon",
+      "installations": 75
+    },
+    {
+      "id": "weapon:molecular-disruptor",
+      "family": "weapon",
+      "installations": 20
+    },
+    {
+      "id": "weapon:molecular-pulsar",
+      "family": "weapon",
+      "installations": 32
+    },
+    {
+      "id": "weapon:molecular-slicer-beam",
+      "family": "weapon",
+      "installations": 9
+    },
+    {
+      "id": "weapon:multiphased-cutter",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:neutron-laser",
+      "family": "weapon",
+      "installations": 55
+    },
+    {
+      "id": "weapon:particle-cannon",
+      "family": "weapon",
+      "installations": 34
+    },
+    {
+      "id": "weapon:particle-hammer",
+      "family": "weapon",
+      "installations": 1
+    },
+    {
+      "id": "weapon:particle-projector",
+      "family": "weapon",
+      "installations": 118
+    },
+    {
+      "id": "weapon:planet-cracker-beam",
+      "family": "weapon",
+      "installations": 1
+    },
+    {
+      "id": "weapon:plasma-accelerator",
+      "family": "weapon",
+      "installations": 17
+    },
+    {
+      "id": "weapon:plasma-stream",
+      "family": "weapon",
+      "installations": 2
+    },
+    {
+      "id": "weapon:pulsar-mine",
+      "family": "weapon",
+      "installations": 4
+    },
+    {
+      "id": "weapon:railgun",
+      "family": "weapon",
+      "installations": 32
+    },
+    {
+      "id": "weapon:sentinel-point-defence",
+      "family": "weapon",
+      "installations": 20
+    },
+    {
+      "id": "weapon:shock-cannon",
+      "family": "weapon",
+      "installations": 6
+    },
+    {
+      "id": "weapon:standard-particle-beam",
+      "family": "weapon",
+      "installations": 222
+    },
+    {
+      "id": "weapon:tactical-laser",
+      "family": "weapon",
+      "installations": 83
+    },
+    {
+      "id": "weapon:twin-array",
+      "family": "weapon",
+      "installations": 330
+    },
+    {
+      "id": "weapon:vortex-disruptor",
+      "family": "weapon",
+      "installations": 8
+    }
+  ]
+}

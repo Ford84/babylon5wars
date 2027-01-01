@@ -53,6 +53,7 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:review-components\.py|component-review\.html|component-library\.py|component-key\.py|compose\.py)|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_(?:hull_structure|component_review|approved_artwork)\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:component-library|source-artwork)\.py|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_component_library\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/audit-source-artwork\.py|tests\/scs-catalogue\/test_source_artwork_audit\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/catalogue-component-types\.py|tests\/scs-catalogue\/test_component_type_catalogue\.py|docs\/scs-sheet-migration\/component-types\/)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:audit-sheet-migration\.py|export-migration-registry\.mjs)|tests\/scs-catalogue\/test_sheet_migration_audit\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
  if(shipSheetTests)tests.add('tests/ship-sheet-data.test.mjs');
  if(paths.some(p=>/^(?:assets\/scs-catalogue\/custom-artwork(?:\.json|\/)|tests\/scs-catalogue\/test_card_approvals\.py$)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
