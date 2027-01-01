@@ -46,6 +46,22 @@ jobs:
             python3 -S scripts/scs-catalogue/compose.py compose assets/scs-catalogue/templates/examples/automatic-placement-source.json "$RUNNER_TEMP/placement.svg"
             python3 -S scripts/scs-catalogue/compose.py validate-sheet "$RUNNER_TEMP/placement.svg"
           fi
+      - name: Detect SCS font importer changes
+        id: scs_font_deps
+        if: github.event_name == 'pull_request' && needs.scope.outputs.mode == 'fast'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --name-only "$BASE" HEAD | grep -Eq '^(scripts/(import-scs\.py|scs-requirements\.txt)|tests/(scs-import-fonts\.test\.mjs|test_scs_import_fonts\.py)|public/fonts/(city-medium|City MediumItalic|Badloc ICG|EngraversGothic BT Regular|OmniBlackRegular|OCR-a___)\.ttf)$'; then
+            echo "required=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.scs_font_deps.outputs.required == 'true'
+        with:
+          python-version: '3.12'
+      - name: Install SCS font test dependency
+        if: steps.scs_font_deps.outputs.required == 'true'
+        run: python -m pip install --disable-pip-version-check fonttools==4.63.0
       - name: Focused change and dependency validation
         if: needs.scope.outputs.mode == 'fast'
         env:

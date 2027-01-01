@@ -32,7 +32,7 @@ Use the existing PDF converter and original vector artwork. Prepare static `<shi
 python scripts/import-scs.py ./bundle/source.pdf ./bundle/example-live.svg --schematic ./bundle/example-v1-schematic.svg
 ```
 
-Install the pinned Python requirements. Use the actual original revision, review font mappings, and retain accurate system damage rectangles. The optional --schematic argument exports the original PDF as paths in the same invocation. Inspect the live SVG and its damage alignment; check against the source, not a generated record. Original PDFs and fonts are not added to Git.
+Install the pinned Python requirements. Use the actual original revision, review font mappings, and retain accurate system damage rectangles. The optional --schematic argument outlines the mapped live text using the project font files in the same invocation. This avoids PDF renderer font fallback in the static companion. Install the pinned Python requirements and use --font-dir to select a local copy of the project fonts if needed. The editable SVG requires the project fonts in the viewer. To make a portable schematic from an existing mapped live SVG, run `python scripts/import-scs.py --outline-svg existing-live.svg new-schematic.svg`. Unknown fonts and unsupported text layouts stop the export. Inspect the live SVG and its damage alignment; check against the source, not a generated record. Original PDFs and fonts are not added to Git.
 
 ### 3a. Mandatory historical SCS typography review
 
