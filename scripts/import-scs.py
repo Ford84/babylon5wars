@@ -520,4 +520,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
     convert(args.source, args.destination, args.report,
             json.loads(pathlib.Path(args.font_map).read_text(encoding="utf-8")) if args.font_map else None, args.schematic, args.font_dir)
-
