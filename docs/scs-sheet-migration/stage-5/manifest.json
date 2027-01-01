@@ -4082,5 +4082,37 @@
       },
       "sourceJsSha256": "7dbb3a64995253139b3672aeebe5ccd0a9fd83a7bebc2a1f0978111565b0da06"
     }
+  ],
+  "inlineModules": [
+    {
+      "path": "shared/ships/tirrith/tfs-system-monitor-v2-2e-sf2.mjs",
+      "sourceGitBlob": "8f17d132b56582cad648ed84e2f72b2d9919709a",
+      "sourceRecordSha256": "85c4baa4e4c6d34ba3deb716586c03b1c8971a926cc799de8a17793821ad9fc0",
+      "outputSha256": "fd9841c941feb2032ecaa9564305a12b2b049bec69718006d46c2e89159a689d",
+      "counts": {
+        "systems": 34,
+        "damageCells": 487,
+        "regularGrids": 29,
+        "explicitGrids": 5,
+        "cellsWithProperties": 0
+      },
+      "mapping": false,
+      "sourceJsSha256": "85c4baa4e4c6d34ba3deb716586c03b1c8971a926cc799de8a17793821ad9fc0"
+    },
+    {
+      "path": "shared/ships/tirrith/tfs-blockade-runner-mapping.mjs",
+      "sourceGitBlob": "ba676d044881e17db7521f6a4b648f4d8c086397",
+      "sourceRecordSha256": "a2c06f69ed897a7f15fc98b8fbb7505eed452c1d7b0c661d44078b8a4a63c20d",
+      "outputSha256": "8d349831c5d826cf8eed6f0adf0c64c4dfea2ba8c90248216079633ab188412d",
+      "counts": {
+        "systems": 17,
+        "damageCells": 277,
+        "regularGrids": 16,
+        "explicitGrids": 1,
+        "cellsWithProperties": 0
+      },
+      "mapping": true,
+      "sourceJsSha256": "a2c06f69ed897a7f15fc98b8fbb7505eed452c1d7b0c661d44078b8a4a63c20d"
+    }
   ]
 }

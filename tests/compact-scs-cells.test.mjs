@@ -28,6 +28,11 @@ test('all migrated modules expand to the pinned original JavaScript records',asy
   const hash=createHash('sha256').update(JSON.stringify(stable(expanded))).digest('hex');
   assert.equal(hash,entry.sourceJsSha256,entry.path);
  }
+ for(const entry of manifest.inlineModules){
+  const record=(await import(pathToFileURL(resolve(entry.path)).href)).default;
+  const hash=createHash('sha256').update(JSON.stringify(stable(record))).digest('hex');
+  assert.equal(hash,entry.sourceJsSha256,entry.path);
+ }
 });
 
 import {applyPreservedPresentation,preservedSheetPaths} from '../shared/scs-sheet-presentations.mjs';

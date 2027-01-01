@@ -13,7 +13,7 @@
     },
     {
       "hullId": "centauri-accelerator-primus-v1-2e-s5",
-      "svgSha256": "fd7483dea010dadd294c233ee74165c083fe8a275e771fcbb5d666412279d776",
+      "svgSha256": "71c860fc4789c221002bd915c75222768cd4747f34356329466a579713284fed",
       "systems": 31,
       "damageCells": 541,
       "mounts": 12,
@@ -21,7 +21,7 @@
     },
     {
       "hullId": "centauri-accelerator-primus-v1-2e-s5-2206",
-      "svgSha256": "8f50b5014c8758ab98c9def5bd78c4edbd41d1aecff8924edaac3fe33a46cbda",
+      "svgSha256": "c7f23d6ead1a4c3a4860f4fc5acfb62ec23b2217003f316d8ee33e2f95a58e43",
       "systems": 31,
       "damageCells": 541,
       "mounts": 12,
@@ -116,6 +116,14 @@
       "displayNotes": []
     },
     {
+      "hullId": "centauri-asturias-v1-2e-v6-2012",
+      "svgSha256": "5118376ce68feb5abe0ea4e5ba0419959e81387e5de265e20ee9ed4a5fe7ecf0",
+      "systems": 29,
+      "damageCells": 465,
+      "mounts": 9,
+      "displayNotes": []
+    },
+    {
       "hullId": "centauri-aurillia-v1-2e-v6",
       "svgSha256": "180944c053d51c600c711e8806e36b6145e75caa99b36b1b1cdaa057476cd839",
       "systems": 26,
@@ -129,6 +137,14 @@
       "systems": 26,
       "damageCells": 476,
       "mounts": 9,
+      "displayNotes": []
+    },
+    {
+      "hullId": "centauri-aurillia-v1-2e-v6-2010",
+      "svgSha256": "45dcabd80388841422573183224b958e5be1918703ebda70e7b47f2acf0862ed",
+      "systems": 28,
+      "damageCells": 468,
+      "mounts": 11,
       "displayNotes": []
     },
     {
@@ -265,7 +281,7 @@
     },
     {
       "hullId": "centauri-centurion-v2-2e-sf",
-      "svgSha256": "25dacb368e4f7abde11195c75f178a700dc82c6f8f80e86413a8f4e6948a8409",
+      "svgSha256": "9ffb1e790f069a4a22fc0db4d133ec0e030358800722aa9ed9b215229e51cd26",
       "systems": 26,
       "damageCells": 485,
       "mounts": 9,
@@ -330,7 +346,7 @@
     },
     {
       "hullId": "centauri-decurion-v2-2e-sf",
-      "svgSha256": "94f2a2f7a88d4ab67ce338a52ac958a829b0840c85908ff3e10581dffcbdce01",
+      "svgSha256": "bdc16ce241c8353e13b083206b0c7b4db159732089c405d5d23a38f9a632a404",
       "systems": 26,
       "damageCells": 761,
       "mounts": 7,
@@ -348,7 +364,7 @@
     },
     {
       "hullId": "centauri-emperors-transport-v2-2e-sf",
-      "svgSha256": "bc78793057abfef164b50bb5845253d0ce9288c76996446e58330182bb0d73c2",
+      "svgSha256": "daccdce9c8d4c902e3c51fe43aabf4988783f3b44e0d90ee049a6d079fa009e7",
       "systems": 28,
       "damageCells": 521,
       "mounts": 8,
@@ -737,7 +753,7 @@
     },
     {
       "hullId": "centauri-primus-maximus-v2-2e-v4",
-      "svgSha256": "5a39786e4678587ec1ac93d9b0a2d37bb696f424182ccb2c9d3222df1338c832",
+      "svgSha256": "d75eef7dfdd7021fe6aa23596fdaf6a717a96c49bc306aa35b3eb60bc6a3a3df",
       "systems": 32,
       "damageCells": 535,
       "mounts": 12,
@@ -2247,6 +2263,16 @@
       "displayNotes": []
     },
     {
+      "hullId": "shadow-battle-cruiser-v1-2e-wa",
+      "svgSha256": "106652b4ee934e7016c6c83472552f537d3fc152cd5a6f429de1f4cdc563f1a2",
+      "systems": 28,
+      "damageCells": 408,
+      "mounts": 3,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
       "hullId": "shadow-carrier-v2-2e-sf",
       "svgSha256": "e68af46d41488a8fcd0743c87807b8ba5726a51a9d1b7c867c381604b1bc604b",
       "systems": 16,
@@ -2297,6 +2323,26 @@
       ]
     },
     {
+      "hullId": "shadow-dreadnought-v2-2e-sf",
+      "svgSha256": "f1a5d2baa72674c7945a2e9dc49f39c9dcdf5496814eb894ad1ea80871653fe0",
+      "systems": 22,
+      "damageCells": 343,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-dreadnought-v2-2e-sf-primordial",
+      "svgSha256": "5a6771bf479bd33037c6100ded01ba96275c6bdd004885537b8b56c7c6fd5f58",
+      "systems": 22,
+      "damageCells": 343,
+      "mounts": 4,
+      "displayNotes": [
+        "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
       "hullId": "shadow-patrol-cruiser-v1-2e-wa",
       "svgSha256": "7e82fde86ff033cebacf38e3bc5f33e830c99d5c90ffc8bc204f7c159bc4b086",
       "systems": 14,
@@ -2314,6 +2360,20 @@
       "mounts": 1,
       "displayNotes": [
         "Unrecorded hit charts: forward, port, starboard, aft"
+      ]
+    },
+    {
+      "hullId": "shadow-regeneration-outpost-v2-2e-sf",
+      "svgSha256": "45624540ae75bb2d6beece91d816175f37960a3a7d064abab5452d27dfdd57fe",
+      "systems": 23,
+      "damageCells": 425,
+      "mounts": 4,
+      "displayNotes": [
+        "pivotCost needs review",
+        "Unrecorded hit charts: forward, port, starboard, aft",
+        "Unrecorded field: turnCost",
+        "Unrecorded field: turnDelay",
+        "Unrecorded field: pivotCost"
       ]
     },
     {
@@ -2470,6 +2530,10 @@
     },
     {
       "hullId": "civilian-freedom-station-2258",
+      "error": "Non-vector or executable source content"
+    },
+    {
+      "hullId": "vorlon-light-cruiser-v2-2e-sf",
       "error": "Non-vector or executable source content"
     }
   ]

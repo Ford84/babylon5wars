@@ -130,6 +130,37 @@ def indexed_components():
     return result
 
 
+def prune_unused_definitions(root):
+    """Discard unused bitmap masks without changing any referenced artwork."""
+    if not any(n.tag in (S+"image",S+"feImage") for n in root.iter()): return
+    definitions=[n for n in root.iter(S+"defs")]
+    owners={}
+    for defs in definitions:
+        for child in defs:
+            for n in child.iter():
+                if n.get("id"): owners[n.get("id")]=child
+    def references(n):
+        for key,value in n.attrib.items():
+            yield from re.findall(r"url\(#([^)]*)\)",value)
+            if key.split("}")[-1]=="href" and value.startswith("#"): yield value[1:]
+    def visible(n):
+        if n.tag==S+"defs": return
+        yield n
+        for c in n: yield from visible(c)
+    pending=[ref for n in visible(root) for ref in references(n)]
+    used=set()
+    while pending:
+        ref=pending.pop()
+        owner=owners.get(ref)
+        if owner is None or owner in used: continue
+        used.add(owner)
+        pending.extend(ref for n in owner.iter() for ref in references(n))
+    for defs in definitions:
+        for child in list(defs):
+            if child not in used and any(n.tag in (S+"image",S+"feImage") for n in child.iter()):
+                defs.remove(child)
+
+
 def check_vectors(root):
     ids=[n.get("id") for n in root.iter() if n.get("id")]
     if len(ids)!=len(set(ids)): raise ValueError("Duplicate SVG IDs")
@@ -186,13 +217,21 @@ def plan_one(seed, hull):
     y=min([b[1] for b in bounds]+[r[1] for r in rects])
     X=max([b[0]+b[2] for b in bounds]+[r[2] for r in rects])
     Y=max([b[1]+b[3] for b in bounds]+[r[3] for r in rects])
-    if X-x>612 or Y-y>792: raise ValueError("Source vector bounds exceed page")
+    clipped=False
+    if X-x>612 or Y-y>792 or x<0 or y<0 or X>612 or Y>792:
+        # The original SVG is displayed within its page viewport. Objects can
+        # extend outside that viewport, but no tracked cell may be clipped.
+        page=list(map(float,root.get("viewBox","").split()))
+        if page not in ([0,0,612,792],[144,100,612,792]) or any(r[0]<0 or r[1]<0 or r[2]>612 or r[3]>792 for r in rects):
+            raise ValueError("Source vector bounds exceed page")
+        x,y,X,Y=max(0,x),max(0,y),min(612,X),min(792,Y)
+        clipped=True
     scale=min(391/(X-x),541/(Y-y),1)
     tx=107+(391-(X-x)*scale)/2-x*scale
     ty=237+(541-(Y-y)*scale)/2-y*scale
     return {k:v for k,v in seed.items() if k!="indexedElements"} | {
         "sourceRecordSha256":sha(canonical(hull)), "leafCount":len(leaves),
-        "selectedRanges":ranges(selected), "transform":{"scale":round(scale,9),
+        "selectedRanges":ranges(selected), **({"clipToSourcePage":True} if clipped else {}), "transform":{"scale":round(scale,9),
         "translate":[round(tx,9),round(ty,9)]}, "status":"visual-review-required"}
 
 
@@ -270,6 +309,7 @@ def build(plan, hull):
     data=local(plan["source"]).read_bytes()
     if sha(data)!=plan["sourceSha256"]: raise ValueError("Source digest differs")
     root,leaves=source_tree(data)
+    if plan.get("clipToSourcePage"): root.set("overflow","hidden")
     if len(leaves)!=plan["leafCount"]: raise ValueError("Source leaf count differs")
     indices=[i for a,b in plan["selectedRanges"] for i in range(a,b+1)]
     if not indices or indices!=sorted(set(indices)) or indices[-1]>=len(leaves) or indices[0]<0:
@@ -285,6 +325,7 @@ def build(plan, hull):
                 prune(child)
                 if len(child)==0: n.remove(child)
     prune(root)
+    prune_unused_definitions(root)
     wanted=indexed_components().get((hull["id"],plan["source"]),set())
     if not wanted: raise ValueError("No indexed component selections")
     present={n.get("id") for n in root.iter() if n.get("id")}

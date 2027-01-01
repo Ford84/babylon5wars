@@ -59,6 +59,17 @@ def render(scs):
     return "// Source-coordinate systems using shared component definitions.\nexport default {\n" + ",\n".join(fields) + "\n};\n"
 
 
+def render_inline(record, mapping=False):
+    scs=render(record["scs"]).split("export default ",1)[1].rstrip().removesuffix(";")
+    fields=[json.dumps(k)+":"+json.dumps(v,ensure_ascii=False,separators=(",",":"))
+            for k,v in record.items() if k!="scs"]
+    wrapper=("export default {...record,scs:expandCompactHull({scs:record.scs}).scs};\n"
+             if mapping else "export default expandCompactHull(record);\n")
+    return ("// Source-coordinate systems using shared component definitions.\n"
+            'import {expandCompactHull} from "../../compact-scs.mjs";\n'
+            "const scs="+scs+";\nconst record={"+",".join(fields)+',"scs":scs};\n'+wrapper)
+
+
 def statistics(scs):
     systems = scs["compactSystems"]
     return {"systems": len(systems), "damageCells": sum(sum(s["grid"]["rows"]) for s in systems),
@@ -96,11 +107,32 @@ def run(action, manifest):
                 raise ValueError("Expanded record differs: " + entry["path"])
             if statistics(scs) != entry["counts"]:
                 raise ValueError("Module counts differ: " + entry["path"])
+    inline=manifest.get("inlineModules",[])
+    inline_paths=[(ROOT/e["path"]).resolve() for e in inline]
+    if any(not p.is_relative_to(ROOT/"shared/ships") for p in inline_paths):
+        raise ValueError("Invalid inline module path")
+    inline_records=read_modules(inline_paths) if inline else []
+    for entry,path,record in zip(inline,inline_paths,inline_records):
+        if action=="build":
+            if git_blob(path.read_bytes())!=entry["sourceGitBlob"]:
+                raise ValueError("Source module changed: "+entry["path"])
+            encoded=compact.compact_record(record)
+            if compact.expand_record(encoded)!=record: raise ValueError("Inline round trip differs")
+            if digest(canonical(record))!=entry["sourceRecordSha256"]: raise ValueError("Inline source differs")
+            if digest(render_inline(encoded,entry["mapping"]).encode())!=entry["outputSha256"]:
+                raise ValueError("Inline output differs")
+        else:
+            if digest(path.read_bytes())!=entry["outputSha256"]: raise ValueError("Inline module bytes differ")
+            if digest(canonical(record))!=entry["sourceRecordSha256"]: raise ValueError("Inline record differs")
+            raw=json.loads(path.read_text().split("const scs=",1)[1].split(";\nconst record=",1)[0])
+            if statistics(raw)!=entry["counts"]: raise ValueError("Inline counts differ")
     if action == "build":
         # All inputs have been checked before changing any file.
         for entry, path, scs in zip(entries, paths, records):
             path.write_text(render(compact.compact_record({"scs": scs})["scs"]))
-    return {"modules": len(entries), **{k: sum(e["counts"][k] for e in entries)
+        for entry,path,record in zip(inline,inline_paths,inline_records):
+            path.write_text(render_inline(compact.compact_record(record),entry["mapping"]))
+    return {"modules": len(entries), "inlineModules":len(inline), **{k: sum(e["counts"][k] for e in entries)
             for k in ("systems", "damageCells", "regularGrids", "explicitGrids", "cellsWithProperties")}}
 
 

@@ -1,6 +1,6 @@
 # Stage 5 bulk migration
 
-The batch converts standalone registered SCS modules to compact shared type
+The batch converts standalone and inline registered SCS modules to compact shared type
 references and builds standard-template review sheets from the original SVG
 vectors. The Stage 4 Battlewagon remains the live pilot. The other generated
 sheets are review candidates. They have not been activated in the game.
@@ -10,19 +10,18 @@ sheets are review candidates. They have not been activated in the game.
 | Result | Hulls |
 | --- | ---: |
 | Standalone SCS modules converted | 272 |
-| Standard-template review sheets built | 265 |
-| Source vector checks rejected | 2 |
-| Source vector bounds need manual selection | 7 |
+| Inline or shared mapping records converted | 2 |
+| Standard-template review sheets built | 271 |
+| Source vector checks rejected | 3 |
 | Legacy hulls without a standalone module | 18 |
 | Stage 4 pilot | 1 |
 
-Two of the review-sheet hulls have inline or shared mapping records and were
-included in the batch preview. The 272 converted modules preserve 7,036 systems
+The two inline or shared mapping records are included in the batch preview. The 272 converted modules preserve 7,036 systems
 and 113,670 damage cells. The original JavaScript records were compared with
 their expansions. Explicit rectangles retain irregular source geometry.
 Per-cell properties remain attached to the original damage IDs.
 
-Of the 265 previews, 116 have no display-data notes. The remaining 149 carry
+Of the 271 previews, 118 have no display-data notes. The remaining 153 carry
 notes for missing or additional source fields and charts. Missing charts are
 labelled “Not recorded” in the preview. The source records remain unchanged.
 All previews need visual review of the diagram selection and typography.
@@ -30,7 +29,7 @@ The original SVGs remain available throughout.
 
 ## Files
 
-- `manifest.json` pins original and converted standalone SCS records.
+- `manifest.json` pins original and converted SCS records.
 - `sheet-seeds.json` lists the hull modules and source SVGs.
 - `sheet-plans.json` pins source digests, source element ranges, transforms and
   source-record digests. Its exceptions identify selection failures.
@@ -45,8 +44,9 @@ It preserves the source object transforms. These checks do not establish
 that all source panels were removed or that the drawing agrees with the
 registered cells. Inspect the rendered sheet before promotion.
 
-The two rejected sheets contain raster content. The seven selection failures
-exceed the source page bounds. Resolve these from the source artwork.
+The three rejected sheets contain raster content in their selected artwork.
+Resolve these from the source artwork. Objects extending past the original
+page are clipped to its viewport only when all tracked cells remain inside.
 The legacy records require an explicit mapping to their current definitions.
 No missing combat data is inferred.
 
