@@ -41,7 +41,7 @@ export async function checkBatch2DamageAlignment(page,id,dir,{candidate=false,fa
  assert.equal(ordinary.length,h.damageDiagram.smallCraftBoxes??0);
  if(repaired||reviewedBase||batch3){
   const sheet=page.locator('svg.live-scs-page').first();
-  const markerSelector=':scope > g > rect[fill="#df1538"]';
+  const markerSelector=':scope > g > rect[fill="#df1538"], :scope > g[data-scs-overlay-space] > g > rect[fill="#df1538"]';
   const readMarkers=()=>sheet.evaluate((svg,selector)=>[...svg.querySelectorAll(selector)].map(r=>{
    const x=Number(r.getAttribute('x')),y=Number(r.getAttribute('y'));
    return [x,y,x+Number(r.getAttribute('width')),y+Number(r.getAttribute('height'))];
