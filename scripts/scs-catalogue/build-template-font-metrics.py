@@ -5,7 +5,7 @@ import json
 import pathlib
 
 ROOT=pathlib.Path(__file__).resolve().parents[2]
-FONTS={"City":"city-medium.ttf","Badloc ICG":"Badloc ICG.ttf","OCR-A BT":"OCR-a___.ttf"}
+FONTS={"City":"city-medium.ttf","Badloc ICG":"Badloc ICG.ttf","OCR-A BT":"OCR-a___.ttf","Omni Black":"OmniBlackRegular.ttf","Engravers Gothic BT":"EngraversGothic BT Regular.ttf"}
 OUTPUT=ROOT/"assets/scs-catalogue/template-font-metrics.json"
 
 def build():

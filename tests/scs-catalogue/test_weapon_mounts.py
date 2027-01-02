@@ -64,6 +64,16 @@ class MountTests(unittest.TestCase):
         root=C.compose(self.plan([{"id":A,"region":"shipDiagram"}]))
         self.assertFalse(any(n.get("data-mount-assembly") for n in root.iter()))
 
+    def test_mount_source_typography_and_arc_size(self):
+        p=self.plan([{"id":A,"region":"shipDiagram","mount":{"arcId":ARC}}])
+        root=C.compose(p)
+        label=next(n for n in root.iter() if n.get("data-mount-number"))
+        arc=next(n for n in root.iter() if n.get("data-mount-arc"))
+        self.assertEqual(label.get("font-family"),"Omni Black")
+        self.assertEqual(float(label.get("font-size")),11.25)
+        self.assertIn("scale(1)",arc.get("transform"))
+        self.assertTrue(any(n.get("data-arc-layer")=="grid" for n in arc.iter()))
+
     def test_arc_rotation_does_not_resize_grid_or_coverage(self):
         wm=C.weapon_mounts_module()
         box=[0,0,10,20]

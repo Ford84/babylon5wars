@@ -99,8 +99,11 @@ class SharedComponents:
         weapons = json.loads((cat / "weapon-records.json").read_text())
         custom = json.loads((cat / "custom-artwork.json").read_text())
         self.approved_cards = {}
-        register = custom.get("approvedCardRegister")
-        if register:
+        registers = ((custom.get("approvedCardRegister"), "user-approved-custom"),
+                     (custom.get("sourceCardRegister"), "source-transcription"))
+        for register, status in registers:
+            if not register:
+                continue
             register_path = (cat / register).resolve()
             if not register_path.is_relative_to(cat.resolve()):
                 raise ValueError("Invalid approved card register")
@@ -108,11 +111,16 @@ class SharedComponents:
                 wid = key.removeprefix("weapon:")
                 path = (cat / card["file"]).resolve()
                 if (not key.startswith("weapon:") or wid not in weapons or
-                    card.get("status") != "user-approved-custom" or
+                    key in self.approved_cards or card.get("status") != status or
                     card.get("weaponRecordSha256") != shared_digest(weapons[wid]) or
                     not path.is_relative_to(cat.resolve()) or
                     hashlib.sha256(path.read_bytes()).hexdigest() != card["sha256"]):
                     raise ValueError("Approved custom card needs review: " + key)
+                if status == "source-transcription" and (
+                    not card.get("source") or not isinstance(card.get("sourcePdfPage"), int) or
+                    card["sourcePdfPage"] < 1 or
+                    not re.fullmatch(r"[0-9a-f]{64}", card.get("sourcePdfSha256", ""))):
+                    raise ValueError("Missing source card provenance: " + key)
                 svg = ET.parse(path).getroot()
                 require_vectors(svg)
                 box = list(map(float, svg.get("viewBox", "").split()))
@@ -254,7 +262,8 @@ class SharedComponents:
                     card = self.approved_cards[key]
                     entry.update(source="assets/scs-catalogue/" + card["file"],
                                  sha256=card["sha256"], viewBox=card["viewBox"],
-                                 status="user-approved-custom", matchBasis="user-approved-custom")
+                                 status=card["status"],
+                                 matchBasis=("reviewed-source" if card["status"] == "source-transcription" else card["status"]))
                 entries[ident] = entry
 
     def audit(self):
