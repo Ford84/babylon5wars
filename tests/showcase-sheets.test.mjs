@@ -6,16 +6,28 @@ import {SHOWCASE_MODELS,FIGHTER_MODELS,PREPARED_SHIP_MODELS,preparedModelSuperse
 import {HULL_PROFILES} from '../shared/hull-registry.mjs';
 import {FIGHTER_CATALOG} from '../shared/fighter-catalog.mjs';
 import {showcaseSheet} from '../shared/showcase-sheets.mjs';
+import {scsArtworkUrl} from '../shared/scs-sheet-presentations.mjs';
 import {COMBAT_FLYER,FLYER_CANNON_ARCS} from '../shared/combat-flyers.mjs';
 test('every model viewer entry resolves its own source or explicitly labelled reference',()=>{
  for(const model of SHOWCASE_MODELS){
   const sheet=showcaseSheet(model);
   if(model.sheetPending){assert.equal(model.faction,'Shadows',model.id);assert.equal(sheet,null);continue;}
   assert.ok(sheet?.button,model.id);
-  if(sheet.url){assert.ok(existsSync(new URL('../public'+sheet.url,import.meta.url)),model.id);assert.ok(existsSync(new URL('../public'+sheet.url.replace(/-v\d+-schematic\.svg$/,'-live.svg'),import.meta.url)),model.id);}
+  if(sheet.url){
+   assert.ok(existsSync(new URL('../public'+sheet.url,import.meta.url)),model.id);
+   const artwork=scsArtworkUrl(sheet.url);
+   assert.ok(artwork,model.id);
+   assert.ok(existsSync(new URL('../public'+artwork,import.meta.url)),model.id);
+  }
   else assert.ok(['fighter-reference','craft-reference'].includes(sheet.kind),model.id);
  }
  assert.equal(showcaseSheet({id:'unknown'}),null);
+});
+test('artwork resolution supports preserved sheets and legacy live sheets',()=>{
+ assert.equal(scsArtworkUrl('/images/raider-battlewagon-v4-schematic.svg'),'/images/raider-battlewagon-v4-schematic.svg');
+ assert.equal(scsArtworkUrl('/images/vorchan-v3-schematic.svg'),'/images/vorchan-live.svg');
+ assert.equal(scsArtworkUrl('/images/civilian-freedom-station-2258-schematic.svg'),'/images/civilian-freedom-station-2258-live.svg');
+ assert.equal(scsArtworkUrl('/images/unregistered.svg'),null);
 });
 test('legacy aliases, custom refits and every variant use their specific schematic',()=>{
  assert.equal(showcaseSheet({id:'attack-cruiser-rc2',label:'Vorchan'}).url,'/images/vorchan-v3-schematic.svg');
