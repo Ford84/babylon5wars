@@ -413,6 +413,17 @@ def weapon_card_for(entry, entries):
     if not wid or wid not in weapon_records():
         raise ValueError("No mechanical weapon record for "+entry["id"])
     card=entries.get("shared-card-"+wid)
+    if not card:
+        # Custom cards must explicitly link to the exact mechanical record.
+        record=weapon_records()[wid]
+        custom_id=record.get("artwork",{}).get("cardId")
+        candidate=entries.get(custom_id,{})
+        digest=hashlib.sha256(json.dumps(record,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+        if (candidate.get("kind")=="weapon-card" and candidate.get("weaponId")==wid
+                and candidate.get("matchBasis")=="custom-derived"
+                and candidate.get("weaponRecordSha256")==digest):
+            card=candidate
+            return card
     if not card or card.get("sharedPart")!="card" or card.get("weaponId")!=wid:
         raise ValueError("No reviewed original weapon card with icon for "+wid)
     return card

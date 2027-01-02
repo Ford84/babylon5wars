@@ -71,14 +71,16 @@ def main():
         rows.append(row)
     for e in curated:
         _,_,w,h=e["viewBox"]
-        rows.append({"id":e["id"],"kind":e["kind"],"label":e.get("label",e["id"]),
+        row={"id":e["id"],"kind":e["kind"],"label":e.get("label",e["id"]),
                      "status":e.get("status","curated-source"),"weaponId":e.get("weaponId"),
                      "image":e["file"],"crop":[0,0,w,h],"size":[w,h],
-                     "source":e.get("source",e["file"])})
+                     "source":e.get("source",e["file"])}
+        if e.get("iconId"): row["iconId"]=e["iconId"]
+        rows.append(row)
     for ident, icon in custom["icons"].items():
         _,_,w,h=icon["viewBox"]
         rows.append({"id":ident,"kind":"weapon-icon","label":ident.replace("-"," ").title(),
-                     "status":"custom-reviewed","image":icon["file"],"crop":[0,0,w,h],
+                     "status":icon.get("status","custom-reviewed"),"image":icon["file"],"crop":[0,0,w,h],
                      "size":[w,h],"source":icon["file"]})
     for e in arcs:
         _,_,w,h=e["viewBox"]
