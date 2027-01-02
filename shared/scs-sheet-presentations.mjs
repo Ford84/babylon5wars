@@ -1,3 +1,4 @@
+import {CONFEDERATION_SHEET} from './confederation-constellation-presentation.mjs';
 // Presentation coordinates for source-preserving SCS sheets.
 // Reviewed source records remain in their original coordinate system.
 import approved from './scs-preserved-presentations.json' with {type:'json'};
@@ -19,7 +20,7 @@ function tracks(value,transform){
  }
  return value;
 }
-export const preservedSheetPaths=new Set([migrated,...Object.values(approved.sheets).map(p=>p.sheet)]);
+export const preservedSheetPaths=new Set([migrated,CONFEDERATION_SHEET,...Object.values(approved.sheets).map(p=>p.sheet)]);
 // Released artwork has its own coordinate space. Resolve it at display time
 // so catalogue records, combat rules and source comparisons stay unchanged.
 export function preservedPresentation(hull){

@@ -1,0 +1,604 @@
+{
+  "hullId": "confederation-constellation-v1-2e-st",
+  "title": "Constellation Class Patrol Cruiser",
+  "faction": "Confederation",
+  "serviceYear": 2247,
+  "points": 1175,
+  "ramming": 222,
+  "jumpDelay": 24,
+  "warpDelay": 5,
+  "defence": {
+    "forward": [
+      12,
+      8,
+      4
+    ],
+    "aft": [
+      12,
+      8,
+      4
+    ],
+    "port": [
+      19,
+      15,
+      11
+    ],
+    "starboard": [
+      19,
+      15,
+      11
+    ]
+  },
+  "initiative": 7,
+  "extraPower": 0,
+  "engineEfficiency": [
+    4,
+    1
+  ],
+  "acceleration": 2,
+  "deceleration": 2,
+  "pivot": [
+    2,
+    2
+  ],
+  "roll": [
+    2,
+    2
+  ],
+  "turnCost": [
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3
+  ],
+  "turnDelay": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    6,
+    6
+  ],
+  "special": [
+    "Gravitic Drive",
+    "Impulse Drive",
+    "Warp Drive",
+    "Regenerative Shields",
+    "EM/Gravitic Shields",
+    "Interceptor Web 4"
+  ],
+  "hitCharts": {
+    "forward": [
+      [
+        1,
+        1,
+        "hybrid"
+      ],
+      [
+        2,
+        2,
+        "projector"
+      ],
+      [
+        3,
+        3,
+        "hangar"
+      ],
+      [
+        4,
+        5,
+        "photon"
+      ],
+      [
+        6,
+        7,
+        "phaser"
+      ],
+      [
+        8,
+        8,
+        "interceptor"
+      ],
+      [
+        9,
+        9,
+        "heavy_interceptor"
+      ],
+      [
+        10,
+        18,
+        "forward_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "aft": [
+      [
+        1,
+        2,
+        "aft_thrusters"
+      ],
+      [
+        3,
+        3,
+        "hybrid"
+      ],
+      [
+        4,
+        4,
+        "projector"
+      ],
+      [
+        5,
+        5,
+        "photon"
+      ],
+      [
+        6,
+        6,
+        "phaser"
+      ],
+      [
+        7,
+        7,
+        "interceptor"
+      ],
+      [
+        8,
+        8,
+        "heavy_interceptor"
+      ],
+      [
+        9,
+        12,
+        "warp_nacelles"
+      ],
+      [
+        13,
+        18,
+        "aft_structure"
+      ],
+      [
+        19,
+        20,
+        "primary"
+      ]
+    ],
+    "primary": [
+      [
+        1,
+        8,
+        "primary_structure"
+      ],
+      [
+        9,
+        9,
+        "tractor"
+      ],
+      [
+        10,
+        11,
+        "shield_generator"
+      ],
+      [
+        12,
+        13,
+        "sensors"
+      ],
+      [
+        14,
+        15,
+        "jump_drive"
+      ],
+      [
+        16,
+        17,
+        "engine"
+      ],
+      [
+        18,
+        19,
+        "reactor"
+      ],
+      [
+        20,
+        20,
+        "command"
+      ]
+    ]
+  },
+  "weaponMounts": [
+    {
+      "id": "phaser_0",
+      "number": 1,
+      "weaponId": "confederation-mk-xviii-phaser",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 315,
+        "end": 45,
+        "coverageDegrees": 90,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "phaser_1",
+      "number": 2,
+      "weaponId": "confederation-mk-xviii-phaser",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 315,
+        "end": 45,
+        "coverageDegrees": 90,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "phaser_2",
+      "number": 3,
+      "weaponId": "confederation-mk-xviii-phaser",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 315,
+        "end": 45,
+        "coverageDegrees": 90,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "phaser_3",
+      "number": 4,
+      "weaponId": "confederation-mk-xviii-phaser",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 315,
+        "end": 45,
+        "coverageDegrees": 90,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "phaser_4",
+      "number": 5,
+      "weaponId": "confederation-mk-xviii-phaser",
+      "section": "aft",
+      "arc": {
+        "verified": true,
+        "start": 135,
+        "end": 225,
+        "coverageDegrees": 90,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "phaser_5",
+      "number": 6,
+      "weaponId": "confederation-mk-xviii-phaser",
+      "section": "aft",
+      "arc": {
+        "verified": true,
+        "start": 135,
+        "end": 225,
+        "coverageDegrees": 90,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "phaser_6",
+      "number": 7,
+      "weaponId": "confederation-mk-xviii-phaser",
+      "section": "aft",
+      "arc": {
+        "verified": true,
+        "start": 135,
+        "end": 225,
+        "coverageDegrees": 90,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "phaser_7",
+      "number": 8,
+      "weaponId": "confederation-mk-xviii-phaser",
+      "section": "aft",
+      "arc": {
+        "verified": true,
+        "start": 135,
+        "end": 225,
+        "coverageDegrees": 90,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_0",
+      "number": 9,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_1",
+      "number": 10,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_2",
+      "number": 11,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_3",
+      "number": 12,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_4",
+      "number": 13,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "aft",
+      "arc": {
+        "verified": true,
+        "start": 90,
+        "end": 270,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_5",
+      "number": 14,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "aft",
+      "arc": {
+        "verified": true,
+        "start": 90,
+        "end": 270,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_6",
+      "number": 15,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_7",
+      "number": 16,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_8",
+      "number": 17,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "interceptor_9",
+      "number": 18,
+      "weaponId": "confederation-mk-viii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "heavy_interceptor_0",
+      "number": 19,
+      "weaponId": "confederation-mk-xii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 0,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "heavy_interceptor_1",
+      "number": 20,
+      "weaponId": "confederation-mk-xii-interceptor",
+      "section": "aft",
+      "arc": {
+        "verified": true,
+        "start": 0,
+        "end": 180,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "heavy_interceptor_2",
+      "number": 21,
+      "weaponId": "confederation-mk-xii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 180,
+        "coverageDegrees": 360,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "heavy_interceptor_3",
+      "number": 22,
+      "weaponId": "confederation-mk-xii-interceptor",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 180,
+        "end": 180,
+        "coverageDegrees": 360,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "photon_forward",
+      "number": 23,
+      "weaponId": "confederation-photon-torpedo",
+      "section": "forward",
+      "arc": {
+        "verified": true,
+        "start": 270,
+        "end": 90,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    },
+    {
+      "id": "photon_aft",
+      "number": 24,
+      "weaponId": "confederation-photon-torpedo",
+      "section": "aft",
+      "arc": {
+        "verified": true,
+        "start": 90,
+        "end": 270,
+        "coverageDegrees": 180,
+        "orientation": "ship-relative"
+      }
+    }
+  ],
+  "systemLabels": {
+    "forward_structure": "Forward Structure",
+    "primary_structure": "Primary Structure",
+    "aft_structure": "Aft Structure",
+    "engine": "Engine",
+    "reactor": "Reactor",
+    "sensors": "Sensors",
+    "command": "Command",
+    "hangar": "Hangar",
+    "tractor": "Tractor",
+    "jump_aft_centre": "Jump Aft Centre",
+    "regen_generator": "Regen Generator",
+    "warp_1": "Warp 1",
+    "warp_2": "Warp 2",
+    "warp_3": "Warp 3",
+    "warp_4": "Warp 4",
+    "aft_thrust_1": "Aft Thrust 1",
+    "aft_thrust_2": "Aft Thrust 2",
+    "regen_0": "Regen 0",
+    "regen_1": "Regen 1",
+    "regen_2": "Regen 2",
+    "regen_3": "Regen 3",
+    "hybrid_0": "Hybrid 0",
+    "hybrid_1": "Hybrid 1",
+    "hybrid_2": "Hybrid 2",
+    "hybrid_3": "Hybrid 3",
+    "phaser_0": "Phaser 0",
+    "phaser_1": "Phaser 1",
+    "phaser_2": "Phaser 2",
+    "phaser_3": "Phaser 3",
+    "phaser_4": "Phaser 4",
+    "phaser_5": "Phaser 5",
+    "phaser_6": "Phaser 6",
+    "phaser_7": "Phaser 7",
+    "interceptor_0": "Interceptor 0",
+    "interceptor_1": "Interceptor 1",
+    "interceptor_2": "Interceptor 2",
+    "interceptor_3": "Interceptor 3",
+    "interceptor_4": "Interceptor 4",
+    "interceptor_5": "Interceptor 5",
+    "interceptor_6": "Interceptor 6",
+    "interceptor_7": "Interceptor 7",
+    "interceptor_8": "Interceptor 8",
+    "interceptor_9": "Interceptor 9",
+    "heavy_interceptor_0": "Heavy Interceptor 0",
+    "heavy_interceptor_1": "Heavy Interceptor 1",
+    "heavy_interceptor_2": "Heavy Interceptor 2",
+    "heavy_interceptor_3": "Heavy Interceptor 3",
+    "photon_forward": "Photon Forward",
+    "photon_aft": "Photon Aft"
+  },
+  "fonts": {
+    "title": "Badloc ICG",
+    "statistics": "City Medium",
+    "ratings": "Engravers Gothic BT",
+    "mountNumbers": "Omni Black",
+    "movement": "OCR-A BT"
+  },
+  "reviewNotes": [
+    "Hit charts retained from existing hull, not independently source verified",
+    "Warp delay retained from existing hull",
+    "Defence alternatives retained without new interpretation"
+  ]
+}

@@ -1,15 +1,5 @@
 import {reviewedDraziOsatSource} from '../shared/drazi-osat-profile.mjs';
-import {isDeepStrictEqual} from 'node:util';
-import {constellationTestHull} from '../shared/confederation-constellation-test.mjs';
-// Limit the new import capabilities to the reviewed layout and its exact drive,
-// shield and weapon installations. An unrelated hull cannot opt in by name.
-function reviewedConstellation(h){
- if(h?.id!=='confederation-constellation-v1-2e-st'||h.faction!=='Confederation'||h.source?.sha256!=='b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be')return false;
- const source=constellationTestHull();
- const mounts=source.weaponMounts.map(({firingArcVerified,individualGuns,...m})=>m);
- return h.hangar?.shuttles===0&&h.hangar?.fighters===0&&h.hangarRate===6&&
-  isDeepStrictEqual(h.weaponMounts,mounts)&&['scs','hitCharts','hitLocationOverrides','impulseDrive','warpDrive','graviticDrive','regenerativeShields','confederationRules'].every(k=>isDeepStrictEqual(h[k],source[k]));
-}
+import {matchesRegisteredConfederationConstellation as reviewedConstellation} from './confederation-constellation-review.mjs';
 import {unresolvedVariantDeployment} from '../shared/variant-deployment.mjs';
 import {reviewedShadowOutpostProfile} from '../shared/shadow-outpost-source.mjs';
 import {validCompositeArc} from '../shared/hex-lane-arcs.mjs';

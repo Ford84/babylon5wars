@@ -1,0 +1,54 @@
+name: Constellation visual acceptance
+on:
+  push:
+    branches: ['development/confederation-constellation-source-variant']
+  pull_request:
+    paths:
+      - 'docs/historical-scs/constellation/**'
+      - 'src/ShipSystems.jsx'
+      - 'src/ScsArtwork.jsx'
+      - 'src/ConfederationConstellationControls.mjs'
+      - 'shared/confederation-constellation-presentation.mjs'
+      - 'shared/scs-sheet-presentations.mjs'
+      - 'public/images/confederation-constellation*'
+      - 'scripts/scs-catalogue/**'
+      - 'scripts/confederation-constellation-review.mjs'
+      - 'scripts/ship-capability-report.mjs'
+      - 'shared/confederation-constellation-test.mjs'
+      - 'shared/ships/confederation/**'
+      - 'scripts/constellation-migration-visual.mjs'
+      - 'tests/fixtures/confederation-migration*'
+      - 'tests/confederation-constellation*'
+      - 'tests/test_confederation*'
+      - '.github/workflows/constellation-visual.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y inkscape fontconfig
+      - run: python -m pip install lxml
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python3 scripts/scs-catalogue/migrate-confederation-constellation.py verify-index
+      - run: python3 scripts/scs-catalogue/migrate-confederation-constellation.py verify
+      - run: python3 -m unittest discover -s tests -p 'test_confederation*.py'
+      - run: node --test tests/confederation-constellation-presentation.test.mjs tests/confederation-constellation-source-variant.test.mjs tests/confederation-constellation-variant-compatibility.test.mjs tests/scs-constellation-reference.test.mjs tests/scs-vector-catalogue.test.mjs
+      - run: node --test tests/confederation-constellation-runtime.test.mjs tests/confederation-constellation-registration.test.mjs tests/confederation-constellation-propulsion.test.mjs tests/confederation-constellation-shields.test.mjs tests/confederation-constellation-weapons.test.mjs tests/confederation-constellation-battle.test.mjs
+      - run: npm run build
+      - run: node scripts/constellation-migration-visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: constellation-visual-evidence
+          path: visual-evidence/

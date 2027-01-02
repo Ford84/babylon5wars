@@ -1,0 +1,529 @@
+{
+  "schemaVersion": 1,
+  "source": "docs/historical-scs/constellation/original-schematic.svg",
+  "sourceBlob": "e7a09fcfd42f761f46e91b8e7ad58637cf65b713",
+  "viewBox": [
+    0,
+    0,
+    612,
+    792
+  ],
+  "sourceComponentCount": 36,
+  "sourceDamageCellCount": 402,
+  "preserve": [
+    "hull.constellation",
+    "shield-facing.forward",
+    "shield-facing.starboard",
+    "shield-facing.aft",
+    "shield-facing.port"
+  ],
+  "components": [
+    {
+      "id": "forward_structure",
+      "boxes": 60,
+      "armour": 2,
+      "sourceVector": "structure.forward",
+      "sourceCells": 40,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "primary_structure",
+      "boxes": 96,
+      "armour": 3,
+      "sourceVector": "structure.primary",
+      "sourceCells": 36,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "aft_structure",
+      "boxes": 60,
+      "armour": 2,
+      "sourceVector": "structure.aft",
+      "sourceCells": 30,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "engine",
+      "boxes": 16,
+      "armour": 2,
+      "sourceVector": "engine",
+      "sourceCells": 12,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "reactor",
+      "boxes": 15,
+      "armour": 4,
+      "sourceVector": "reactor",
+      "sourceCells": 15,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "sensors",
+      "boxes": 6,
+      "armour": 3,
+      "sourceVector": "sensor",
+      "sourceCells": 12,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "command",
+      "boxes": 4,
+      "armour": 4,
+      "sourceVector": "command",
+      "sourceCells": 16,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "hangar",
+      "boxes": 6,
+      "armour": 3,
+      "sourceVector": "hangar",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "tractor",
+      "boxes": 4,
+      "armour": 3,
+      "sourceVector": "tractor",
+      "sourceCells": 4,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "jump_aft_centre",
+      "boxes": 28,
+      "armour": 5,
+      "sourceVector": null,
+      "sourceCells": null,
+      "operation": "external-original-vector-required",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "regen_generator",
+      "boxes": 24,
+      "armour": 4,
+      "sourceVector": "shield-generator",
+      "sourceCells": 12,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "warp_1",
+      "boxes": 45,
+      "armour": 2,
+      "sourceVector": "warp-engine.1",
+      "sourceCells": 26,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "warp_2",
+      "boxes": 45,
+      "armour": 2,
+      "sourceVector": "warp-engine.2",
+      "sourceCells": 26,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "warp_3",
+      "boxes": 45,
+      "armour": 2,
+      "sourceVector": "warp-engine.3",
+      "sourceCells": 26,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "warp_4",
+      "boxes": 45,
+      "armour": 2,
+      "sourceVector": "warp-engine.4",
+      "sourceCells": 26,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "aft_thrust_1",
+      "boxes": 20,
+      "armour": 2,
+      "sourceVector": "thruster.1",
+      "sourceCells": 9,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "aft_thrust_2",
+      "boxes": 20,
+      "armour": 2,
+      "sourceVector": "thruster.3",
+      "sourceCells": 9,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "regen_0",
+      "boxes": 7,
+      "armour": 3,
+      "sourceVector": "deflector.2",
+      "sourceCells": 6,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "regen_1",
+      "boxes": 7,
+      "armour": 3,
+      "sourceVector": "deflector.4",
+      "sourceCells": 6,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "regen_2",
+      "boxes": 7,
+      "armour": 3,
+      "sourceVector": "deflector.3",
+      "sourceCells": 6,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "regen_3",
+      "boxes": 7,
+      "armour": 3,
+      "sourceVector": "deflector.1",
+      "sourceCells": 6,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "hybrid_0",
+      "boxes": 12,
+      "armour": 2,
+      "sourceVector": "deflector.2",
+      "sourceCells": 6,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "hybrid_1",
+      "boxes": 12,
+      "armour": 2,
+      "sourceVector": "deflector.4",
+      "sourceCells": 6,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "hybrid_2",
+      "boxes": 12,
+      "armour": 2,
+      "sourceVector": "deflector.3",
+      "sourceCells": 6,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "hybrid_3",
+      "boxes": 12,
+      "armour": 2,
+      "sourceVector": "deflector.1",
+      "sourceCells": 6,
+      "operation": "extend-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "phaser_0",
+      "boxes": 6,
+      "armour": 2,
+      "sourceVector": "medium-phaser.1",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "phaser_1",
+      "boxes": 6,
+      "armour": 2,
+      "sourceVector": "medium-phaser.2",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "phaser_2",
+      "boxes": 6,
+      "armour": 2,
+      "sourceVector": "medium-phaser.3",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "phaser_3",
+      "boxes": 6,
+      "armour": 2,
+      "sourceVector": "medium-phaser.4",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "phaser_4",
+      "boxes": 6,
+      "armour": 2,
+      "sourceVector": "medium-phaser.1",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "phaser_5",
+      "boxes": 6,
+      "armour": 2,
+      "sourceVector": "medium-phaser.2",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "phaser_6",
+      "boxes": 6,
+      "armour": 2,
+      "sourceVector": "medium-phaser.3",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "phaser_7",
+      "boxes": 6,
+      "armour": 2,
+      "sourceVector": "medium-phaser.4",
+      "sourceCells": 6,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "interceptor_0",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.1",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_1",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.2",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_2",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.1",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_3",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.2",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_4",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.1",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_5",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.2",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_6",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.1",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_7",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.2",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_8",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.1",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "interceptor_9",
+      "boxes": 3,
+      "armour": 2,
+      "sourceVector": "light-phaser.2",
+      "sourceCells": 4,
+      "operation": "shorten-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "heavy_interceptor_0",
+      "boxes": 4,
+      "armour": 2,
+      "sourceVector": "light-phaser.1",
+      "sourceCells": 4,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "heavy_interceptor_1",
+      "boxes": 4,
+      "armour": 2,
+      "sourceVector": "light-phaser.2",
+      "sourceCells": 4,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "heavy_interceptor_2",
+      "boxes": 4,
+      "armour": 2,
+      "sourceVector": "light-phaser.1",
+      "sourceCells": 4,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "heavy_interceptor_3",
+      "boxes": 4,
+      "armour": 2,
+      "sourceVector": "light-phaser.2",
+      "sourceCells": 4,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "candidate only; verify symbol before reuse"
+    },
+    {
+      "id": "photon_forward",
+      "boxes": 8,
+      "armour": 2,
+      "sourceVector": "photon-torpedo.1",
+      "sourceCells": 8,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    },
+    {
+      "id": "photon_aft",
+      "boxes": 8,
+      "armour": 2,
+      "sourceVector": "medium-phaser.5",
+      "sourceCells": 8,
+      "operation": "retain-track",
+      "placement": "pending",
+      "artworkReview": "pending visual review"
+    }
+  ],
+  "fonts": {
+    "title": "Badloc ICG",
+    "specifications": "City Medium",
+    "italic": "City Medium Italic",
+    "ratings": "Engravers Gothic BT",
+    "mountNumbers": "Omni Black",
+    "manoeuvre": "OCR-A BT"
+  },
+  "constraints": [
+    "Do not mutate parent SVG",
+    "Retain original cell dimensions and stroke widths",
+    "Clone vector groups with unique IDs; regenerate damage-cell IDs",
+    "Reposition components rather than scale damage cells",
+    "Replace static source glyphs only where values change",
+    "Use original arc artwork; 90 degree cardinal regenerative arcs",
+    "No live renderer switch until visual and damage acceptance"
+  ]
+}
