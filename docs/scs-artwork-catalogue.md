@@ -79,11 +79,15 @@ built from the weapon modules by `build-index.py`.
 ```
 
 The default area for a 612 × 792 sheet is `x=505.5, y=76.8, width=91,
-height=700`, with a 4-unit gap. Override it with a `weaponCardArea` object
+height=700`, with shared borders. Override it with a `weaponCardArea` object
 containing `x`, `y`, `width`, `height` and optional `gap`. A sheet may
 instead declare a root-coordinate marker such as
-`<g data-weapon-card-area="505.5 76.8 91 700" data-weapon-card-gap="4"/>`.
-The composer checks occupied rectangles and reports insufficient space.
+`<g data-weapon-card-area="505.5 76.8 91 700" data-weapon-card-gap="0"/>`.
+With a zero gap, adjacent cards align their source border centre lines so the
+shared edge retains its original stroke width. Cards without a detectable
+rectangular frame use their full bounds. A positive gap retains separate
+boxes with the requested spacing. The composer checks occupied rectangles
+and reports insufficient space.
 
 The composer reserves space for tagged cards and indexed source sheets. On
 an edited base, use `occupied` for other protected artwork. An existing card
