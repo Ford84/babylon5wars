@@ -34,6 +34,13 @@ def compact_module():
     return module
 
 @lru_cache(maxsize=1)
+def card_frames_module():
+    spec=importlib.util.spec_from_file_location("scs_card_frames",pathlib.Path(__file__).with_name("weapon-card-frames.py"))
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+@lru_cache(maxsize=1)
 def templates_module():
     spec=importlib.util.spec_from_file_location("scs_sheet_templates",pathlib.Path(__file__).with_name("sheet-templates.py"))
     module=importlib.util.module_from_spec(spec)
@@ -434,19 +441,36 @@ def card_area(plan,root):
             values=list(map(float,markers[0].get("data-weapon-card-area").replace(","," ").split()))
             if len(values)!=4:raise ValueError("Invalid weapon card area marker")
             area=dict(zip(("x","y","width","height"),values))
-            area["gap"]=float(markers[0].get("data-weapon-card-gap","4"))
+            area["gap"]=float(markers[0].get("data-weapon-card-gap","0"))
         elif list(map(float,root.get("viewBox","").replace(","," ").split()))==[0,0,612,792]:
-            area={"x":505.5,"y":76.8,"width":91,"height":700,"gap":4}
+            area={"x":505.5,"y":76.8,"width":91,"height":700,"gap":0}
         else:
             raise ValueError("Specify weaponCardArea for this sheet")
     box=rect([area[k] for k in ("x","y","width","height")])
-    gap=finite(area.get("gap",4))
+    gap=finite(area.get("gap",0))
     if gap<0:raise ValueError("Weapon card gap cannot be negative")
     return box,gap
 
+@lru_cache(maxsize=None)
+def card_frame(card_id):
+    entry=catalogue().get(card_id)
+    if not entry or entry.get("kind")!="weapon-card":return None
+    if entry.get("sharedPart"):
+        svg=component_library().shared.export(entry["sharedComponentId"],"card")
+    else:
+        svg=fragment(entry)
+    return card_frames_module().find_frame(svg,entry["viewBox"])
+
+def shared_card_border(a,af,b,bf):
+    """Allow only a coincident horizontal border between stacked cards."""
+    if not af or not bf:return False
+    if a[0]>=b[0]+b[2] or b[0]>=a[0]+a[2]:return False
+    if a[1]>b[1]:a,af,b,bf=b,bf,a,af
+    return abs(a[1]+af["bottom"]-(b[1]+bf["top"]))<1e-6
+
 def existing_weapon_cards(root,base,plan,entries):
     """Identify tagged cards and exact indexed source sheets."""
-    present={};boxes=[]
+    present={};boxes=[];frames={}
     for item in plan.get("existingWeaponCards",[]):
         if not isinstance(item,dict) or item.get("weaponId") not in weapon_records():
             raise ValueError("existingWeaponCards requires a registered weaponId and box")
@@ -454,7 +478,9 @@ def existing_weapon_cards(root,base,plan,entries):
         card_id=item.get("cardId") or weapon_card_for({"id":wid,"weaponId":wid},entries)["id"]
         if entries.get(card_id,{}).get("weaponId")!=wid:
             raise ValueError("Invalid existing weapon card ID: "+card_id)
-        present[wid]=card_id;boxes.append(rect(item["box"]))
+        present[wid]=card_id
+        box=rect(item["box"]);boxes.append(box)
+        if card_id in entries:frames[box]=card_frame(card_id)
     for n in root.iter():
         if n.get("data-catalogue-kind")!="weapon-card":
             key=n.get("data-catalogue-id")
@@ -465,34 +491,49 @@ def existing_weapon_cards(root,base,plan,entries):
             card_id=card.get("id") or weapon_card_for({"id":wid,"weaponId":wid},entries)["id"]
             present[wid]=card_id
         if n.get("data-catalogue-box"):
-            boxes.append(rect(list(map(float,n.get("data-catalogue-box").split()))))
+            box=rect(list(map(float,n.get("data-catalogue-box").split())))
+            boxes.append(box)
+            if card:frames[box]=card_frame(card["id"])
         elif card and n in list(root):
             # Older composer output uses a translated catalogue fragment.
             m=re.fullmatch(r"translate\(([-+0-9.eE]+)[ ,]+([-+0-9.eE]+)\)",n.get("transform",""))
             if m:
                 vx,vy,w,h=rect(card["viewBox"])
-                boxes.append((float(m[1])+vx,float(m[2])+vy,w,h))
+                box=(float(m[1])+vx,float(m[2])+vy,w,h)
+                boxes.append(box);frames[box]=card_frame(card["id"])
     if base is not None:
         digest=hashlib.sha256(pathlib.Path(base).read_bytes()).hexdigest()
         sources={p for p,h in source_index()["sources"].items() if h==digest}
         for card in source_index()["entries"]:
             if card["kind"]=="weapon-card" and card["source"] in sources:
-                boxes.append(rect(card["viewBox"]))
+                box=rect(card["viewBox"]);boxes.append(box)
+                frames[box]=card_frame(card["id"])
                 if card.get("weaponId"):present[card["weaponId"]]=card["id"]
-    return present,boxes
+    return present,boxes,frames
 
-def next_card_position(card,area,gap,occupied):
+def next_card_position(card,area,gap,occupied,frames):
     ax,ay,aw,ah=area
     _,_,w,h=rect(card["viewBox"])
     if w>aw:raise ValueError("Weapon card exceeds area width: "+card["id"])
+    frame=card_frame(card["id"])
     y=ay
-    while y+h<=ay+ah:
+    while y+h<=ay+ah+1e-8:
         box=(ax,y,w,h)
         blockers=[r for r in occupied if
             ax<r[0]+r[2] and r[0]<ax+w and
-            y-gap<r[1]+r[3]-1e-8 and r[1]<y+h+gap-1e-8]
+            y-gap<r[1]+r[3]-1e-8 and r[1]<y+h+gap-1e-8 and
+            not (gap==0 and shared_card_border(box,frame,r,frames.get(r)))]
         if not blockers:return {"id":card["id"],"x":ax,"y":y}
-        y=max(r[1]+r[3]+gap for r in blockers)
+        positions=[]
+        for r in blockers:
+            previous=frames.get(r)
+            if gap==0 and frame and previous:
+                positions.append(r[1]+previous["bottom"]-frame["top"])
+            else:positions.append(r[1]+r[3]+gap)
+        next_y=max(positions)
+        # A card above the current slot cannot move the slot backwards.
+        if next_y<=y+1e-8:next_y=max(r[1]+r[3]+gap for r in blockers)
+        y=next_y
     raise ValueError("No room for weapon card: "+card["id"])
 
 def arc_metadata(entry):
@@ -731,7 +772,7 @@ def compose(plan, base=None, template=None):
     if layout:
         occupied.extend(rect(r["bounds"]) for r in layout["regions"].values() if r.get("protected"))
         occupied.extend(rect(r) for r in layout.get("reserved",[]))
-    present,existing_boxes=existing_weapon_cards(root,base,plan,entries)
+    present,existing_boxes,card_frames=existing_weapon_cards(root,base,plan,entries)
     occupied.extend(existing_boxes)
     if "compactGrids" in plan:
         if not layout: raise ValueError("Compact grids require a sheet template")
@@ -801,12 +842,14 @@ def compose(plan, base=None, template=None):
                 raise ValueError("Weapon card outside template card area: "+entry["id"])
             if entry["kind"]!="weapon-card" and overlaps(box,cards):
                 raise ValueError("Only weapon cards may occupy the card area: "+entry["id"])
-        if any(overlaps(box,r) for r in occupied):
+        frame=card_frame(entry["id"]) if entry["kind"]=="weapon-card" else None
+        if any(overlaps(box,r) and not shared_card_border(box,frame,r,card_frames.get(r)) for r in occupied):
             raise ValueError("Placement overlaps a reserved area: "+entry["id"])
         place(root,entry,item,index,used_ids,
               bindings.get(entry.get("weaponId")) if entry.get("systemKind")=="weapon" else None,
               geometry=geometry,assembly=assembly,mount_spec=mount_spec)
         occupied.append(box)
+        if frame:card_frames[box]=frame
     structure_cells=set()
     for i,item in enumerate(plan.get("placements",[])):
         if item.get("id") not in entries:
@@ -863,7 +906,7 @@ def compose(plan, base=None, template=None):
             if ax<X or ay<Y or ax+aw>X+W or ay+ah>Y+H:
                 raise ValueError("Weapon card area outside sheet")
             for j,(wid,card) in enumerate(missing):
-                item=next_card_position(card,area,gap,occupied)
+                item=next_card_position(card,area,gap,occupied,card_frames)
                 insert(item,len(plan.get("placements",[]))+j)
                 present[wid]=card["id"]
     if placement_config is not None and placement_records:
@@ -1025,6 +1068,7 @@ def validate_template_sheet(root):
     occupied.extend(rect(r) for r in m.get("reserved",[]))
     card_area_box=rect(m["regions"]["weaponCards"]["bounds"])
     cards={}
+    card_frames={}
     mount_numbers=set()
     structure_cells=set()
     for n in root.iter():
@@ -1082,7 +1126,9 @@ def validate_template_sheet(root):
             if n.get("transform")!=f"translate({box[0]:.15g} {box[1]:.15g})":
                 raise ValueError("Generated mount assembly position differs")
         box=rect(list(map(float,n.get("data-catalogue-box","").split())))
-        if not tm.contains(viewport,box) or any(overlaps(box,r) for r in occupied):
+        frame=card_frame(entry["id"]) if entry["kind"]=="weapon-card" else None
+        if not tm.contains(viewport,box) or any(overlaps(box,r) and not
+                shared_card_border(box,frame,r,card_frames.get(r)) for r in occupied):
             raise ValueError("Overlapping or out-of-page placement: "+n.get("data-catalogue-id"))
         if n.get("data-catalogue-kind")=="weapon-card":
             if not tm.contains(card_area_box,box): raise ValueError("Card outside card area")
@@ -1092,6 +1138,7 @@ def validate_template_sheet(root):
         elif overlaps(box,card_area_box):
             raise ValueError("Component in weapon card area")
         occupied.append(box)
+        if frame:card_frames[box]=frame
     for n in root.iter():
         wid=n.get("data-weapon-id")
         if n.get("data-catalogue-kind")=="ship-component" and wid and wid not in cards:

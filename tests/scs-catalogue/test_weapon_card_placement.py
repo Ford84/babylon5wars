@@ -35,20 +35,28 @@ class WeaponCardPlacementTests(unittest.TestCase):
             self.assertEqual(cat.catalogue()[g.get("data-weapon-card-id")]["weaponId"],record["id"])
         boxes=[list(map(float,g.get("data-catalogue-box").split())) for g in cards]
         self.assertEqual(boxes[0][:2],[505.5,76.8])
-        self.assertAlmostEqual(boxes[1][1],boxes[0][1]+boxes[0][3]+4,places=5)
+        first=cat.card_frame("shared-card-medium-pulse-cannon")
+        second=cat.card_frame("shared-card-medium-laser-cannon")
+        self.assertAlmostEqual(boxes[0][1]+first["bottom"],boxes[1][1]+second["top"],places=5)
+        self.assertAlmostEqual(first["stroke"],second["stroke"])
+
 
     def test_existing_and_explicit_cards_are_not_duplicated(self):
         with tempfile.TemporaryDirectory() as d:
             base=pathlib.Path(d)/"base.svg"
             base.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792">'
                 '<g data-catalogue-kind="weapon-card" data-weapon-id="medium-pulse-cannon" '
-                'data-catalogue-box="505.5 76.8 91 59.7"/></svg>')
+                'data-catalogue-id="shared-card-medium-pulse-cannon" '
+                'data-catalogue-box="505.5 76.8 90.44 73.04"/></svg>')
             root=cat.compose({"placements":[{"id":PULSE,"x":10,"y":10},
                 {"id":LASER,"x":80,"y":10}]},base)
             cards=[g for g in root if g.get("data-catalogue-kind")=="weapon-card"]
             self.assertEqual([g.get("data-weapon-id") for g in cards],
                              ["medium-pulse-cannon","medium-laser-cannon"])
-            self.assertAlmostEqual(float(cards[1].get("data-catalogue-box").split()[1]),140.5)
+            first=cat.card_frame("shared-card-medium-pulse-cannon")
+            second=cat.card_frame("shared-card-medium-laser-cannon")
+            self.assertAlmostEqual(float(cards[1].get("data-catalogue-box").split()[1])+second["top"],
+                                   76.8+first["bottom"],places=5)
         root=cat.compose({"placements":[{"id":PULSE,"x":10,"y":10},
             {"id":"medium-pulse-cannon","x":505.5,"y":76.8}]})
         self.assertEqual(sum(g.get("data-catalogue-kind")=="weapon-card" for g in root),1)
@@ -64,6 +72,33 @@ class WeaponCardPlacementTests(unittest.TestCase):
         mounts=[g for g in root if g.get("data-catalogue-kind")=="ship-component"]
         self.assertEqual([g.get("data-weapon-card-id") for g in mounts],[card,card])
         self.assertEqual(sum(g.get("data-catalogue-kind")=="weapon-card" for g in root),1)
+
+    def test_frame_detection_and_only_shared_edges_overlap(self):
+        frames=cat.card_frames_module()
+        svg=ET.fromstring('<svg xmlns="http://www.w3.org/2000/svg"><g transform="translate(2 3) scale(1 2)">'
+            '<path d="M1 1 H89 V30 H1 Z" fill="none" stroke="black" stroke-width=".75"/></g></svg>')
+        frame=frames.find_frame(svg,[0,0,91,65])
+        self.assertAlmostEqual(frame["top"],5)
+        self.assertAlmostEqual(frame["bottom"],63)
+        self.assertAlmostEqual(frame["stroke"],1.5)
+        a=(0,0,91,65);b=(0,58,91,65)
+        self.assertTrue(cat.shared_card_border(a,frame,b,frame))
+        self.assertFalse(cat.shared_card_border(a,frame,(0,55,91,65),frame))
+        self.assertIsNone(frames.find_frame(ET.Element(cat.S+"svg"),[0,0,91,65]))
+
+    def test_standard_sheet_shared_edges_roundtrip(self):
+        self.fragment.stop()
+        plan=json.loads((cat.CAT/"templates/examples/standard-ship-plan.json").read_text())
+        plan["placements"]=[{"id":PULSE,"region":"shipDiagram"},{"id":LASER,"region":"shipDiagram"}]
+        root=cat.compose(plan)
+        self.assertTrue(cat.validate_template_sheet(root)["valid"])
+        cards=[g for g in root if g.get("data-catalogue-kind")=="weapon-card"]
+        self.assertEqual(len(cards),2)
+        boxes=[list(map(float,g.get("data-catalogue-box").split())) for g in cards]
+        frames=[cat.card_frame(g.get("data-catalogue-id")) for g in cards]
+        self.assertLess(boxes[1][1],boxes[0][1]+boxes[0][3])
+        self.assertAlmostEqual(boxes[0][1]+frames[0]["bottom"],
+                               boxes[1][1]+frames[1]["top"],places=5)
 
     def test_custom_area_and_overflow(self):
         area={"x":400,"y":100,"width":91,"height":140,"gap":3}
