@@ -6,6 +6,7 @@ Requires lxml.
 """
 import argparse
 import hashlib
+import re
 from pathlib import Path
 from lxml import etree as ET
 
@@ -49,6 +50,22 @@ def run(source, output):
     if hashlib.sha256(raw.rstrip()).hexdigest() != SOURCE_SHA256:
         raise ValueError("Review bounds before using a different source")
     root = ET.fromstring(raw)
+    # Centre the single-cell final row under the preceding interceptor row.
+    # Both the white fill and the separate outline use the same path data.
+    for i in range(10):
+        cells = root.xpath('//*[@data-variant-cell=$id]', id=f"interceptor_{i}:3")
+        if len(cells) != 1:
+            raise ValueError(f"Unexpected interceptor cell: {i}")
+        cell = cells[0]
+        original = cell.get("d")
+        centred = re.sub(r"([MH])([-\d.]+)",
+                         lambda m: m[1] + f"{float(m[2]) - 3.375:.4f}", original)
+        matching = root.xpath('//*[@data-source-cell=$id and @data-layer="cells"]',
+                              id=f"interceptor_{i}:3")
+        if len(matching) != 2:
+            raise ValueError(f"Unexpected interceptor cell outlines: {i}")
+        for n in matching:
+            n.set("d", centred)
     for name, (bounds, padding) in OUTLINES.items():
         expand(root, name, bounds, padding)
     for i in range(1, 5):

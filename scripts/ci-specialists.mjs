@@ -3,6 +3,8 @@
 // the dedicated GPU compression pipeline when its own implementation changes.
 const entry=(id,paths,tests='',group=null)=>Object.freeze({id,paths,tests:tests.split(' ').filter(Boolean),group});
 export const SPECIALISTS=Object.freeze([
+ entry('heavy-gunboat-artwork',/^(?:scripts\/(?:heavy-gunboat-artwork-browser\.mjs|outline-heavy-gunboat-artwork\.py)|tests\/fixtures\/heavy-gunboat-artwork\.(?:html|jsx)|ship-imports-pending\/belt-alliance-heavy-gunboat-v2-2e-sf2\/.*\.svg|docs\/historical-scs\/typography\/belt-alliance-heavy-gunboat-v2-2e-sf2\.json)$/,'','heavy-gunboat-artwork'),
+ entry('tfs-models',/^(?:scripts\/tfs-model-visual-browser\.mjs|tests\/fixtures\/tfs-model-visual\.(?:html|jsx))$/,"","tfs-models"),
  entry('federation-constellation-visual',/^(?:scripts\/federation-constellation-browser\.mjs|shared\/federation-constellation-(?:damage-overlay|shield-overlay)\.mjs|public\/images\/federation-constellation-v4-schematic\.svg)$/,'federation-constellation-propulsion','ship-scs'),
  entry('tactical-campaign-integration',/^(?:shared\/campaign-[^/]+\.mjs|worker\/(?:campaign-[^/]+|game-view-routes)\.mjs|src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css)|migrations\/\d+_(?:tactical_campaigns|campaign_battle_links|campaign_snapshot_pages)\.sql|tests\/campaign-(?:stage11|specialist)[^/]*\.test\.mjs)$/,'campaign-stage11 campaign-stage11-worker campaign-stage11-playthrough campaign-stage11-storage campaign-specialist-fighters campaign-specialist-engine','interface'),
  entry('tactical-campaign-interface',/^(?:src\/(?:Campaign[^/]+\.jsx|campaign-ui\.mjs|campaign\.css|main\.jsx|OptionalModuleBoundary\.jsx)|shared\/(?:module-features|campaign-[^/]+)\.mjs|worker\/campaign-[^/]+\.mjs|scripts\/campaign-browser-smoke\.mjs|tests\/campaign-stage10\.test\.mjs)$/,'campaign-stage10','interface'),
@@ -41,12 +43,44 @@ export const WORKFLOW_JOBS=Object.freeze({
  'gpu-compression':'gpu-compression'
 });
 export function specialistPlan(paths,{full=false}={}){
+ const shipSheetTests=paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:ship-sheet-data\.(?:mjs|py)|ship-inventory\.py|compose\.py)|tests\/ship-sheet-data\.test\.mjs|tests\/scs-catalogue\/test_ship_inventory\.py|shared\/hull-registry\.mjs)$/.test(p));
  // Unit test edits are selected by the domain runner, not by browser/job fan-out.
  // Browser fixtures, scripts, workflows and actual runtime code remain triggers.
  paths=paths.filter(p=>!/^tests\/[^/]+\.test\.mjs$/.test(p));
  const matched=SPECIALISTS.filter(s=>paths.some(p=>s.paths.test(p)));
  const jobs=full?[...FULL_SPECIALIST_JOBS,...matched.filter(s=>!s.group).map(s=>s.id)]:matched.filter(s=>!s.group).map(s=>s.id);
  const tests=new Set(matched.flatMap(s=>s.tests.map(n=>'tests/'+n+'.test.mjs')));
+ if(paths.some(p=>/^(?:shared\/(?:compact-scs-encoding|imported-ship-serialization)\.mjs|scripts\/import-ship\.mjs)$/.test(p)))tests.add('tests/compact-scs-import.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:scs-component-types|scs-type-definitions|compact-scs)\.mjs|assets\/scs-catalogue\/(?:component-type-definitions|shared-components|critical-links|weapon-records|custom-artwork\/card-approvals)\.json)$/.test(p)))tests.add('tests/compact-scs-import.test.mjs');
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:review-components\.py|component-review\.html|component-library\.py|component-key\.py|compose\.py)|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_(?:hull_structure|component_review|approved_artwork)\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:component-library|source-artwork)\.py|assets\/scs-catalogue\/component-artwork-reviews\.json|tests\/scs-catalogue\/test_component_library\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/audit-source-artwork\.py|tests\/scs-catalogue\/test_source_artwork_audit\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:compact_scs|compact-sheet|ship-sheet-data|compose)\.py|shared\/(?:compact-scs|hull-registry)\.mjs|tests\/scs-catalogue\/test_compact_scs\.py|tests\/compact-scs\.test\.mjs)$/.test(p))) {
+  tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/compact-scs.test.mjs');
+ }
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:build-component-type-definitions|component-types|compose)\.py|shared\/scs-component-types\.mjs|assets\/scs-catalogue\/component-type-definitions\.json|tests\/scs-catalogue\/test_component_type_definitions\.py|tests\/scs-component-types\.test\.mjs)$/.test(p))) {
+  tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/scs-component-types.test.mjs');
+ }
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/catalogue-component-types\.py|tests\/scs-catalogue\/test_component_type_catalogue\.py|docs\/scs-sheet-migration\/component-types\/)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>/^(?:scripts\/scs-catalogue\/(?:audit-sheet-migration\.py|export-migration-registry\.mjs)|tests\/scs-catalogue\/test_sheet_migration_audit\.py)$/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>p==='scripts/scs-catalogue/migrate-preserved-sheet.py' ||
+  p==='tests/scs-catalogue/test_preserved_migration.py' ||
+  p.startsWith('docs/scs-sheet-migration/stage-4/') ||
+  /^shared\/ships\/raider\/raider-battlewagon-v3-2e-sf(?:-scs)?\.mjs$/.test(p) ||
+  p==='public/images/raider-battlewagon-v4-schematic.svg' || p==='shared/scs-sheet-presentations.mjs')) {
+  tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/compact-scs.test.mjs');
+  tests.add('tests/scs-sheet-presentations.test.mjs');
+ }
+ if(paths.some(p=>p==='scripts/scs-catalogue/migrate-bulk-sheets.py' ||
+  p==='scripts/scs-catalogue/migrate-bulk-systems.py' || p==='scripts/scs-catalogue/promote-bulk-sheets.py' ||
+  p==='shared/scs-preserved-presentations.json' || p==='src/ScsArtwork.jsx' ||
+  p==='tests/scs-catalogue/test_bulk_migration.py' || p==='tests/compact-scs-cells.test.mjs' ||
+  p.startsWith('docs/scs-sheet-migration/stage-5/'))) {
+  tests.add('tests/scs-catalogue.test.mjs'); tests.add('tests/compact-scs.test.mjs'); tests.add('tests/compact-scs-cells.test.mjs');
+ }
+ if(shipSheetTests)tests.add('tests/ship-sheet-data.test.mjs');
+ if(paths.some(p=>/^(?:assets\/scs-catalogue\/custom-artwork(?:\.json|\/)|tests\/scs-catalogue\/test_card_approvals\.py$)/.test(p)))tests.add('tests/scs-catalogue.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:freedom-refit-weapon-rules|battle-ai-combat)\.mjs|shared\/weapons\/freedom-refit-cards\.mjs|src\/(?:FleetSetup|WeaponActions)\.jsx)$/.test(p)))for(const name of ['blast-cannons','blast-ui-render','freedom-refit-weapon-rules','battle-ai-combat'])tests.add('tests/'+name+'.test.mjs');
  if(paths.some(p=>p.startsWith('shared/ships/confederation/')||p.includes('confederation-constellation')||p.includes('confederation-weapon-profiles'))){
   for(const suite of ['registration','battle','scs','weapons','propulsion','shields','source'])tests.add('tests/confederation-constellation-'+suite+'.test.mjs');
  }
@@ -63,7 +97,6 @@ export function specialistPlan(paths,{full=false}={}){
  if(paths.some(p=>/^(?:research\/confederation\/constellation-test-profile\.json|shared\/confederation-weapon-profiles\.mjs|tests\/confederation-constellation-source\.test\.mjs)$/.test(p)))tests.add('tests/confederation-constellation-source.test.mjs');
  if(paths.some(p=>/^(?:research\/confederation\/.+|tests\/confederation-baseline\.test\.mjs)$/.test(p)))tests.add('tests/confederation-baseline.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:federation-constellation-propulsion|warp-drive|battle-warp|impulse-drive|staged-movement|movement-rules)\.mjs|tests\/federation-constellation-propulsion\.test\.mjs)$/.test(p)))tests.add('tests/federation-constellation-propulsion.test.mjs');
- if(paths.some(p=>/^(?:docs\/historical-scs\/constellation\/confederation-[^/]+|tests\/confederation-constellation-source-variant\.test\.mjs)$/.test(p)))tests.add('tests/confederation-constellation-source-variant.test.mjs');
  if(paths.some(p=>/^(?:shared\/warp-drive\.mjs|tests\/warp-drive\.test\.mjs)$/.test(p)))tests.add('tests/warp-drive.test.mjs');
  if(paths.some(p=>/^(?:shared\/(?:fighter-shield-configuration|fighter-prebattle-options|fighter-weapons|fighter-support|vorlon-fighter-petals|fighter-catalog|battle-command-power)\.mjs|src\/PowerActions\.jsx)$/.test(p))) {
   for(const n of ['confederation-fighter-shields','fighter-support','fighter-combat','vorlon-fighter-petals'])tests.add('tests/'+n+'.test.mjs');
@@ -86,5 +119,6 @@ export function specialistPlan(paths,{full=false}={}){
  // Ordinary Worker edits retain API/version checks, not a historical benchmark.
  if(paths.some(p=>/^worker\/.+\.mjs$/.test(p)))for(const n of ['worker-smoke','automated-api','worker-ship-data-version'])tests.add('tests/'+n+'.test.mjs');
  if(paths.some(p=>/^(?:ship-imports-prepared\/centauri-(?:seltat|leevan|soladon)[^/]*\/[^/]+|docs\/centauri-phase9h-source\.json|shared\/(?:minefield-scenario|operations-initialisation|battle-minefield|carrier-operations|breaching-pod-rules|variant-deployment|mass-driver-combat)\.mjs|tests\/centauri-stage4b5-acceptance\.test\.mjs)$/.test(p)))tests.add('tests/centauri-stage4b5-acceptance.test.mjs');
+ if(paths.some(p=>/^(?:shared\/(?:fleet-setup|hangar-bays)\.mjs|shared\/ships\/raider\/raider-strike-carrier[^/]*\.mjs|ship-imports\/raider-strike-carrier[^/]*\/.+|tests\/raider-strike-carrier\.test\.mjs)$/.test(p)))tests.add('tests/raider-strike-carrier.test.mjs');
  return {jobs:[...new Set(jobs)],groups:[...new Set(matched.filter(s=>s.group).map(s=>s.group))],tests:[...tests].sort()};
 }

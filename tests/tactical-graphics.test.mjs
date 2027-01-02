@@ -41,3 +41,20 @@ test('only the tactical preference chooses the planet asset tier, ignoring old p
  assert.equal(GRAPHICS_PROFILES[resolveGraphics('auto',{platform:'MacIntel',maxTouchPoints:5})].planet,'standard');
  assert.equal(GRAPHICS_PROFILES[resolveGraphics('auto',{})].planet,'ultra');
 });
+
+import {tacticalContextGuard} from '../src/tactical-graphics.mjs';
+test('context loss stops draws and notifies fallback once',()=>{
+ const reasons=[];let prevented=0,lost=false;
+ const guard=tacticalContextGuard(reason=>reasons.push(reason)),context={isContextLost:()=>lost};
+ const event={preventDefault:()=>prevented++,statusMessage:'GPU reset'};
+ assert.equal(guard.canRender(context),true);
+ lost=true;assert.equal(guard.canRender(context),false);
+ guard.lose(event);guard.lose(event);
+ lost=false;assert.equal(guard.canRender(context),false);
+ assert.deepEqual(reasons,['GPU reset']);assert.equal(prevented,2);
+});
+test('intentional renderer retirement never triggers battle fallback',()=>{
+ const guard=tacticalContextGuard(()=>assert.fail('retired renderer notified fallback'));
+ guard.retire();guard.lose({preventDefault(){}});
+ assert.equal(guard.canRender({isContextLost:()=>false}),false);
+});

@@ -1,10 +1,11 @@
+import {isAssetConsolidation} from './asset-consolidation-scope.mjs';
 // Classify the actual change, not merely the presence of importer code.
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {git,classifyPaths} from './acceptance-revision.mjs';
 import {domainTestPlan} from './ci-test-dependencies.mjs';
 import {specialistPlan} from './ci-specialists.mjs';
-export const GROUPS=Object.freeze(['ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','planet-cracker','ai','api','gpu-runtime','fleet-comparison','animated-planets','battle-fullscreen','hyperspace-terrain']);
+export const GROUPS=Object.freeze(['heavy-gunboat-artwork','tfs-models','ship-scs','ship-centauri','ship-minbari','small-craft','interface','tactical','performance','planet-cracker','ai','api','gpu-runtime','fleet-comparison','animated-planets','battle-fullscreen','hyperspace-terrain']);
 export const FOCUSED_TESTS=Object.freeze(['acceptance-revision','ci-plan','ship-activation-registry','ship-capability-report','imported-ship-modules','ship-catalog','fleet-setup','fighter-catalog','worker-smoke','minbari-existing-batch'].map(x=>'tests/'+x+'.test.mjs'));
 // Native macOS acceptance retired; retain empty plan field for compatibility.
 export const DESKTOP_SCOPES=Object.freeze([]);
@@ -50,6 +51,7 @@ export function planRevision(base,event,options={}){
  if(event!=='pull_request'||!(/^[a-f0-9]{40}$/.test(base??'')))return planPaths([],{forceFull:true});
  try{
   const paths=git(['diff','--no-renames','--name-only','-z',base,'HEAD'],options).split('\0').filter(Boolean);
+  if(isAssetConsolidation(base,paths))return {mode:'fast',route:'asset-consolidation',groups:[],desktopScopes:[],specialists:{jobs:[],groups:[],tests:[]},converter:false,designer:false,reason:'Verified byte-identical asset aliases and font redirect'};
   let scriptOnlyPackage=false;
   if(paths.includes('package.json')){
    const read=ref=>JSON.parse(git(['show',ref+':package.json'],options));

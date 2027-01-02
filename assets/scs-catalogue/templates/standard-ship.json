@@ -1,0 +1,480 @@
+{
+  "id": "standard-ship",
+  "version": 1,
+  "page": [
+    0,
+    0,
+    612,
+    792
+  ],
+  "source": {
+    "path": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+    "sha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f"
+  },
+  "shell": "standard-ship.svg",
+  "shellSha256": "4e85da87604333b3a5a884aa44ab2c13307bc1261fddff6939ff31bd2019d9f9",
+  "staticElements": [
+    "scscan3",
+    "scscan4",
+    "scscan34",
+    "scscan35",
+    "scscan36",
+    "scscan37",
+    "scscan38",
+    "scscan39",
+    "scscan762",
+    "scscan763",
+    "scscan764",
+    "scscan5",
+    "scscan6",
+    "scscan7",
+    "scscan8",
+    "scscan15",
+    "scscan20",
+    "scscan25",
+    "scscan1394",
+    "scscan1395",
+    "scscan1396",
+    "scscan1397",
+    "scscan1398",
+    "scscan1399",
+    "scscan1400",
+    "scscan1401",
+    "scscan1402",
+    "scscan1403",
+    "scscan1404",
+    "scscan1405",
+    "scscan1406",
+    "scscan1407",
+    "scscan1408",
+    "scscan1409",
+    "scscan1410",
+    "scscan1411",
+    "scscan1412",
+    "scscan1413",
+    "scscan1414",
+    "scscan1415",
+    "scscan1416",
+    "scscan1417",
+    "scscan1418",
+    "scscan1419",
+    "scscan1420",
+    "scscan1421",
+    "scscan1422",
+    "scscan1423",
+    "scscan1424",
+    "scscan1425",
+    "scscan1426",
+    "scscan1427",
+    "scscan1428",
+    "scscan1429",
+    "scscan1430",
+    "scscan1431",
+    "scscan1432",
+    "scscan604",
+    "scscan610",
+    "scscan768",
+    "scscan616",
+    "scscan1490",
+    "scscan1491",
+    "scscan1580"
+  ],
+  "regions": {
+    "header": {
+      "bounds": [
+        213,
+        24,
+        285,
+        133
+      ],
+      "protected": true
+    },
+    "hitCharts": {
+      "bounds": [
+        17,
+        147,
+        87,
+        197
+      ],
+      "protected": true
+    },
+    "sensors": {
+      "bounds": [
+        105,
+        146,
+        96,
+        88
+      ],
+      "protected": true
+    },
+    "shipDiagram": {
+      "bounds": [
+        105,
+        235,
+        395,
+        545
+      ],
+      "gap": 4
+    },
+    "upperDiagram": {
+      "bounds": [
+        203,
+        160,
+        297,
+        75
+      ],
+      "gap": 4
+    },
+    "weaponCards": {
+      "bounds": [
+        505.5,
+        78.5,
+        91,
+        700
+      ],
+      "gap": 3
+    },
+    "legend": {
+      "bounds": [
+        15.375,
+        586.75,
+        86.25,
+        191.125
+      ],
+      "protected": true
+    }
+  },
+  "slots": {
+    "shipName": {
+      "element": "scscan603",
+      "prefix": "",
+      "maxWidth": 276,
+      "required": true
+    },
+    "shipClass": {
+      "element": "scscan611",
+      "prefix": "Class: ",
+      "maxWidth": 80,
+      "required": true
+    },
+    "inService": {
+      "element": "scscan612",
+      "prefix": "In Service: ",
+      "maxWidth": 80,
+      "required": true
+    },
+    "pointValue": {
+      "element": "scscan613",
+      "prefix": "Point Value: ",
+      "maxWidth": 80,
+      "required": true
+    },
+    "rammingFactor": {
+      "element": "scscan614",
+      "prefix": "Ramming Factor: ",
+      "maxWidth": 80,
+      "required": true
+    },
+    "jumpDelay": {
+      "element": "scscan615",
+      "prefix": "Jump Delay: ",
+      "maxWidth": 80,
+      "required": true
+    },
+    "turnCost": {
+      "element": "scscan605",
+      "prefix": "Turn Cost: ",
+      "maxWidth": 98,
+      "required": true
+    },
+    "turnDelay": {
+      "element": "scscan606",
+      "prefix": "Turn Delay: ",
+      "maxWidth": 98,
+      "required": true
+    },
+    "accelDecel": {
+      "element": "scscan607",
+      "prefix": "Accel/Decel Cost: ",
+      "maxWidth": 98,
+      "required": true
+    },
+    "pivotCost": {
+      "element": "scscan608",
+      "prefix": "Pivot Cost: ",
+      "maxWidth": 98,
+      "required": true
+    },
+    "rollCost": {
+      "element": "scscan609",
+      "prefix": "Roll Cost: ",
+      "maxWidth": 98,
+      "required": true
+    },
+    "forwardAftDefense": {
+      "element": "scscan769",
+      "prefix": "Fwd/Aft Defense: ",
+      "maxWidth": 90,
+      "required": true
+    },
+    "starboardPortDefense": {
+      "element": "scscan770",
+      "prefix": "Stb/Port Defense: ",
+      "maxWidth": 90,
+      "required": true
+    },
+    "engineEfficiency": {
+      "element": "scscan771",
+      "prefix": "Engine Efficiency: ",
+      "maxWidth": 90,
+      "required": true
+    },
+    "extraPower": {
+      "element": "scscan772",
+      "prefix": "Extra Power: ",
+      "maxWidth": 90,
+      "required": true
+    },
+    "initiativeBonus": {
+      "element": "scscan773",
+      "prefix": "Initiative Bonus: ",
+      "maxWidth": 90,
+      "required": true
+    },
+    "speedTable": {
+      "element": "scscan765",
+      "prefix": "",
+      "maxWidth": 280,
+      "table": {
+        "label": "Speed",
+        "columns": 12,
+        "cellWidth": 18.875
+      }
+    },
+    "turnCostTable": {
+      "element": "scscan766",
+      "prefix": "",
+      "maxWidth": 280,
+      "table": {
+        "label": "Turn Cost",
+        "columns": 12,
+        "cellWidth": 18.875
+      }
+    },
+    "turnDelayTable": {
+      "element": "scscan767",
+      "prefix": "",
+      "maxWidth": 280,
+      "table": {
+        "label": "Turn Delay",
+        "columns": 12,
+        "cellWidth": 18.875
+      }
+    },
+    "versionLabel": {
+      "element": "scscan1603",
+      "prefix": "",
+      "maxWidth": 105
+    },
+    "forwardHits1": {
+      "element": "scscan9",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "forwardHits2": {
+      "element": "scscan10",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "forwardHits3": {
+      "element": "scscan11",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "forwardHits4": {
+      "element": "scscan12",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "forwardHits5": {
+      "element": "scscan13",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "forwardHits6": {
+      "element": "scscan14",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "sideHits1": {
+      "element": "scscan16",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "sideHits2": {
+      "element": "scscan17",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "sideHits3": {
+      "element": "scscan18",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "sideHits4": {
+      "element": "scscan19",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "aftHits1": {
+      "element": "scscan21",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "aftHits2": {
+      "element": "scscan22",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "aftHits3": {
+      "element": "scscan23",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "aftHits4": {
+      "element": "scscan24",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "primaryHits1": {
+      "element": "scscan26",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "primaryHits2": {
+      "element": "scscan27",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "primaryHits3": {
+      "element": "scscan28",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "primaryHits4": {
+      "element": "scscan29",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "primaryHits5": {
+      "element": "scscan30",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "primaryHits6": {
+      "element": "scscan31",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "primaryHits7": {
+      "element": "scscan32",
+      "prefix": "",
+      "maxWidth": 81
+    },
+    "primaryHits8": {
+      "element": "scscan33",
+      "prefix": "",
+      "maxWidth": 81
+    }
+  },
+  "reserved": [
+    [
+      505.5,
+      65.5,
+      91,
+      13
+    ]
+  ],
+  "hitChartLayout": {
+    "frameElements": [
+      "scscan5",
+      "scscan6"
+    ],
+    "frameBottomSourceY": 450,
+    "rowPrototype": "scscan9",
+    "headingPrototype": "scscan15",
+    "hiddenElements": [
+      "scscan7",
+      "scscan8",
+      "scscan15",
+      "scscan20",
+      "scscan25",
+      "scscan9",
+      "scscan10",
+      "scscan11",
+      "scscan12",
+      "scscan13",
+      "scscan14",
+      "scscan16",
+      "scscan17",
+      "scscan18",
+      "scscan19",
+      "scscan21",
+      "scscan22",
+      "scscan23",
+      "scscan24",
+      "scscan26",
+      "scscan27",
+      "scscan28",
+      "scscan29",
+      "scscan30",
+      "scscan31",
+      "scscan32",
+      "scscan33"
+    ],
+    "firstHeadingBaseline": 155.6875,
+    "firstRowBaseline": 162.4375,
+    "rowPitch": 6.75,
+    "headingGap": 12,
+    "originalBottom": 343.375,
+    "bottomPadding": 2.8125,
+    "maxBottom": 582,
+    "textWidth": 81,
+    "headingPrototypeBaseline": 208.1875
+  },
+  "componentKeyLayout": {
+    "frameElements": [
+      "scscan1490",
+      "scscan1491"
+    ],
+    "sourceY": 793,
+    "firstRow": 600,
+    "rowPitch": 14,
+    "bottomPadding": 3,
+    "maxBottom": 780,
+    "iconBox": [
+      19.5,
+      1,
+      17.5,
+      12
+    ],
+    "labelX": 40.5,
+    "baseline": 9,
+    "fontSize": 6.75,
+    "labelWidth": 57.5
+  },
+  "sensorPanelLayout": {
+    "strengthX": 191,
+    "strengthBaseline": 158.5,
+    "strengthFont": 6,
+    "strengthWidth": 15,
+    "defensiveX": 180.1,
+    "defensiveBaseline": 169.9,
+    "targetX": 159.54,
+    "offensiveX": 184.85,
+    "firstBaseline": 179.55,
+    "rowPitch": 9.4922,
+    "fontSize": 7.5,
+    "cellWidth": 23
+  }
+}

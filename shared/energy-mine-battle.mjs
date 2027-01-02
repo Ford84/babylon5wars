@@ -56,7 +56,7 @@ export function advanceEnergyMineAttack(s,playerId,command,die,units){
  const p=s.energyMinePending;
  if(!p||p.actorId!==playerId||command.type!=='energy-mine-action'||command.id!==p.id||command.stage!==p.stage)fail('This Energy Mine prompt has changed');
  const index=s.ballisticSalvos.findIndex(x=>x.id===p.id&&x.proximity),m=s.ballisticSalvos[index];if(!m)fail('Missing Energy Mine');
- if(p.stage==='result'){m.resolved=true;s.energyMinePending=null;s.energyMineTier=null;return resolveEnergyMineTier(s,units);}
+ if(p.stage==='result'){m.resolved=true;record(s,'ballistic_salvo_disposition',{salvoId:m.id,sourceId:m.sourceId,disposition:'area_effect_resolved',count:m.count});s.energyMinePending=null;s.energyMineTier=null;return resolveEnergyMineTier(s,units);}
  if(['hit','scatter','distance'].includes(p.stage)){
   const mine=advanceEnergyMine(m,scopedDice(die,{actorId:m.ownerId,unitId:m.sourceId,attackId:m.id,label:'Energy Mine '+p.stage}),ENERGY_SCATTER_DIRECTIONS);
   s.ballisticSalvos[index]=mine;record(s,'energy_mine_roll',{mine:energyMinePublicView(mine)});

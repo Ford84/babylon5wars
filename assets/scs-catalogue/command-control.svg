@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="294.075 347.425 48.3 37.5" width="48.3" height="37.5"><g><g data-component="command" id="g446">
+    <path data-source-vector="718" d="M327.500 361.944C327.500 358.385 324.390 355.500 320.553 355.500L301.447 355.500C297.610 355.500 294.500 358.385 294.500 361.944L294.500 378.056C294.500 381.615 297.610 384.500 301.447 384.500L320.553 384.500C324.390 384.500 327.500 381.615 327.500 378.056L327.500 361.944Z" stroke="#231f20" stroke-width="0.85" fill="#909195" id="path442" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g445">
+      <rect data-damage-box-id="command:1" x="304.25" y="363.25" width="6.75" height="6.75" id="rect442" />
+      <rect data-damage-box-id="command:2" x="311.0" y="363.25" width="6.75" height="6.75" id="rect443" />
+      <rect data-damage-box-id="command:3" x="304.25" y="370.0" width="6.75" height="6.75" id="rect444" />
+      <rect data-damage-box-id="command:4" x="311.0" y="370.0" width="6.75" height="6.75" id="rect445" />
+    </g>
+    <circle cx="335.5" cy="370" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle445" />
+    <text transform="translate(332.932 372.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text445" data-field="text445">4</text>
+    <text transform="translate(303.416 352.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text446" data-field="text446">C &amp; C</text>
+  </g>
+  </g></svg>

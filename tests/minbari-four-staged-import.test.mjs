@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {assertSerializedShipFile} from './helpers/assert-serialized-ship-file.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,copyFile,mkdir,mkdtemp,rm,stat} from 'node:fs/promises';
 import {resolve,basename,dirname} from 'node:path';
@@ -31,7 +32,7 @@ test('five official Minbari archives match reviewed runtime geometry; synthetic 
    originalBytes.set(id,bytes);
    // Official data and exact registered geometry remain independently checked.
    const historical=prepareShip(raw,existing),historicalGeometry=serializeImportedShipRecord(historical).files.find(f=>f.path.endsWith('-scs.mjs'));
-   assert.equal(historicalGeometry.content,await readFile(new URL('shared/'+historicalGeometry.path,root),'utf8'));
+   await assertSerializedShipFile(historicalGeometry,historical,root);
    await writeFile(resolve(folder,'ship.json'),bytes);
    for(const url of [raw.scsImage,raw.scsImage.replace(/-v\d+-schematic\.svg$/,'-live.svg')])await copyFile(new URL('public'+url,root),resolve(folder,basename(url)));
    const model=resolve(repositoryRoot,'public'+raw.modelUrl);await mkdir(dirname(model),{recursive:true});await copyFile(new URL('public'+raw.modelUrl,root),model);originalModels.set(id,{path:model,hash:sha(await readFile(model)),ino:(await stat(model)).ino});

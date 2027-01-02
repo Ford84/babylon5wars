@@ -1,3 +1,6 @@
+import {finishTirrithPatrolTurn} from './tirrith-patrols.mjs';
+import {deployTirrithCarrier} from './tirrith-patrol-deployment.mjs';
+import {neutralFixedGateTargets,commitFixedGateDamage,neutralGateChoice,finishFixedGateTurn} from './fixed-gate-targets.mjs';
 import {surrenderPrompt} from './ship-surrender.mjs';
 import {survivingIndependentOwners} from './campaign-fighters.mjs';
 import {advanceCampaignReadiness} from './campaign-readiness.mjs';
@@ -89,6 +92,7 @@ import {effectiveCCEWReserve} from './elint.mjs';
 
 import {activeShuttles,activeFighterFlights,shuttleCombatUnit,hangarOptions,closePoint,settleJumpClosure} from './vorchan-operations.mjs';
 
+import {applyRailLoss,leastOccupiedRail} from './carrier-bay-operations.mjs';
 import {beginCriticals} from './guided-criticals.mjs';
 import {launchPhaseRequired} from './ballistic-battle.mjs';
 import {hasDarkMatterZones} from './dark-matter-battle.mjs';
@@ -160,7 +164,7 @@ function checkVictory(s,die=rollDie){
  if(survivingOwners.length<2){s.status='finished';s.winner=survivingOwners[0]??null;record(s,'battle_finished',{winner:s.winner});return true;}return false;
 }
 function startMovement(s,die=rollDie){prepareReinforcementFormation(s,die);if(s.shadowTelepaths){refreshShadowTelepathy(s);startShadowPsiMovement(s);}refreshShadowFighterControl(s);return initialiseMovementPhase(s,{next,checkVictory:s=>checkVictory(s,die),die});}
-function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot(units,s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
+function attackShips(s){const units=s.ships.map(x=>{const t=projectTrial(trial(x),s.turn);const targets=s.closeCombatEW?.[x.id]?.targets||{};const aegis=activeAegisTargets(x,s.turn,s.closeCombatEW?.[x.id]?.aegis?.assignments);t.ewAllocation={...t.ewAllocation,closeCombatTargets:targets,...(Object.keys(aegis).length?{aegisTargets:aegis}:{})};return {...x,private_state:{trial:t},sameHexPrevious:s.approaches[x.id]||{}};}).concat(s.operations?[...activeShuttles(s).map(x=>({...shuttleCombatUnit(x),sameHexPrevious:s.approaches?.[x.id]||{}})),...activeFighterFlights(s).map(f=>({...f,sameHexPrevious:s.approaches?.[f.id]||{}}))]:[]);return shieldProjectionSnapshot([...units,...neutralFixedGateTargets(s)],s.turn,{terrain:s.scenario?.terrainType??s.mapEnvironment});}
 function endTurn(s,die){
  if(!settleDewShipTier(s,die))return;
  reconcileShadowBombs(s);
@@ -182,7 +186,7 @@ function endTurn(s,die){
  if(s.operations&&s.flyerDropoutResolvedTurn!==s.turn){for(const f of activeCombatFlyers(s)){if(armedShuttleProfile(f)!==COMBAT_FLYER||f.lastDamagedTurn!==s.turn||shuttleBoxes(f)-f.damage>=10)continue;const roll=scopedDice(die,{actorId:f.owner_id,unitId:f.id,label:'Combat Flyer Drop-Out',presentation:dropoutExplanation(shuttleBoxes(f)-f.damage)})(10),n=flyerDropout({...f,kind:'combat-flyer'},{turn:s.turn,roll,phase:'dropout'});Object.assign(f,n,{kind:'shuttle'});record(s,'combat_flyer_dropout',{craftId:f.id,roll,remaining:shuttleBoxes(f)-f.damage,droppedOut:f.status==='dropped-out'});}s.flyerDropoutResolvedTurn=s.turn;}
  if(s.operations)resolveSmallCraftMineFire(s,die);
  if(s.operations&&s.fighterOrders&&s.fighterShipResolvedTurn!==s.turn){
-  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),ships=attackShips(s).filter(x=>s.ships.some(u=>u.id===x.id)&&live(x,s.turn));
+  const flights=activeFighterFlights(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),flyers=activeCombatFlyers(s).map(x=>({...x,sameHexPrevious:s.approaches?.[x.id]||{}})),ships=attackShips(s).filter(x=>x.neutralInstallation||s.ships.some(u=>u.id===x.id)&&live(x,s.turn));
   const flyerOrders=Object.values(s.flyerOrders??{}).flat().filter(o=>flyers.some(f=>f.id===o.attackerId)&&ships.some(x=>x.id===o.targetId));
   const orders=Object.values(s.fighterOrders).flat().filter(o=>ships.some(x=>x.id===o.targetId)&&flights.some(x=>x.id===o.attackerId)).filter(o=>{const f=flights.find(x=>x.id===o.attackerId);if(!o.weaponId?.startsWith('snap-')&&!shadowPolarityFlight(f))return true;return currentFighterWeaponReadiness(currentFighterFlightData(f.flightType),f,s.turn).some(w=>w.id===(o.weaponId??'primary')&&w.ready);});
   const aspects=s.fighterAspects??=[];
@@ -261,17 +265,20 @@ function endTurn(s,die){
   if(apparent.results.length)record(s,'css_apparent_defence_criticals',{shipId:ship.id,results:apparent.results});
  }
  if(chameleonDisguised(t.chameleon)){const burst=finishCSSBurstCriticals(t.chameleon,s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check'}));t.chameleon=burst.css;if(burst.results.length)record(s,'css_apparent_burst_criticals',{shipId:ship.id,results:burst.results});}
- const before=trial(ship).condition.damage,resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check',...(chameleonDisguised(trial(ship).chameleon)?{privateTo:ship.owner_id}:{})}));ship.private_state.trial=resolved.trial;for(const event of applyDeferredStructureArmourLoss(before).events)record(s,'structure_armour_reduced',{shipId:ship.id,...event});record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
+ const before=trial(ship).condition.damage,resolved=finishShipTurn(trial(ship),s.turn,scopedDice(die,{actorId:ship.owner_id,unitId:ship.id,label:'End Of Turn Check',...(chameleonDisguised(trial(ship).chameleon)?{privateTo:ship.owner_id}:{})}),ids=>leastOccupiedRail(s,ship,ids));ship.private_state.trial=resolved.trial;
+ for(const result of resolved.results)applyRailLoss(s,ship,result);
+ for(const event of applyDeferredStructureArmourLoss(before).events)record(s,'structure_armour_reduced',{shipId:ship.id,...event});record(s,'critical_checks',{shipId:ship.id,results:resolved.results});}
  postTurn(s,die);
 }
 function resolveFighterShipDamage(s,choices,die=null){
  const previousAttack=s.fighterShipTier.attackIndex,previousGroup=s.fighterShipTier.groupIndex;
- const r=advanceFighterShipTier(s.fighterShipTier,Object.fromEntries(s.ships.map(x=>[x.id,trial(x).condition.damage])),choices,die);
+ const r=advanceFighterShipTier(s.fighterShipTier,Object.fromEntries([...s.ships.map(x=>[x.id,trial(x).condition.damage]),...(s.jumpPoints??[]).filter(p=>p.fixedGate&&p.condition).map(p=>[p.id,p.condition.damage])]),choices,die);
  s.fighterShipTier=r.tier;s.baseSectionChoices=r.tier.baseSectionChoices??s.baseSectionChoices??{};
  for(const ship of s.ships){const t=trial(ship);t.condition.damage=r.states[ship.id];for(const result of r.log.filter(x=>x.targetId===ship.id))for(const e of result.exposures??[])applyExposure(t,{...e,turn:s.turn});ship.private_state.trial=projectTrial(t,s.turn);}
+ commitFixedGateDamage(s,r.states);
  record(s,'fighter_ship_damage',{outcomes:r.log});
  s.fighterShipPending=r.pending;s.fighterShipChoices=r.pending&&r.tier.attackIndex===previousAttack&&r.tier.groupIndex===previousGroup?choices:{};
- if(r.pending){next(s,'fighter_ship_damage');return false;}
+ if(r.pending){const neutral=neutralGateChoice(s,r.pending,die);if(neutral){const key={system:'systemChoice',hitChart:'sideChoice',regenerative:'regenerativeFacing'}[r.pending.choiceType];if(!key)throw new RangeError('Unsupported neutral fighter damage choice');return resolveFighterShipDamage(s,{...s.fighterShipChoices,[key]:neutral.value},die);}next(s,'fighter_ship_damage');return false;}
  s.fighterShipResolvedTurn=s.turn;s.fighterShipTier=null;return true;
 }
 function finishEW(s,die){return finishEWPhase(s,die,{attackShips,next,beginJump});}
@@ -285,7 +292,7 @@ function postTurn(s,die){
  if(s.operations)processFighterRepairs(s,{hangarOptions,live,record});
  if(s.operations){s.combatStarted=false;for(const ship of s.ships){const o=hangarOptions(s,ship);if(o.capacity===0)for(const x of s.shuttles.filter(x=>(x.carrierId===ship.id&&x.status==='aboard'||x.capturedBy===ship.id&&x.status==='captured'))){x.status='destroyed';x.damage=shuttleBoxes(x);record(s,'shuttle_lost_in_hangar',{shipId:ship.id,shuttleId:x.id});}}}
  if(!s.operations){completeTurn(s,die);return;}
- settleReinforcementClosure(s);settleJumpClosure(s);
+ settleReinforcementClosure(s);finishFixedGateTurn(s,die);settleJumpClosure(s);
  if(checkVictory(s,die))return;
  next(s,'vortex_closure');
  if(s.dimensionalBoard===true)s.dimensionalClosureReady=true;
@@ -308,7 +315,7 @@ function completeTurn(s,die=rollDie){
  if(s.operations&&shadowFighterDischargeActors(s).length){if(s.phase!=='shadow_fighter_discharge')next(s,'shadow_fighter_discharge');return;}
  finishShadowFighterTurn(s);finishShadowPhases(s);for(const ship of s.ships.filter(x=>live(x,s.turn)))finishBattleWarp(ship,s.turn,die,(type,details)=>record(s,type,details));if(s.scenario?.npcScenario){s.npcCompletedTurn=s.turn;updateNpcProgress(s,s.turn);}if(checkVictory(s,die))return;
  if(s.shadowTelepaths)for(const ship of s.ships)delete trial(ship).shadowTelepathControl;
- closeDewActivationResearchTurn(s);s.turn++;deployArrivedReinforcements(s);resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
+ finishTirrithPatrolTurn(s,(b,p,owner)=>deployTirrithCarrier(b,p,owner,die));closeDewActivationResearchTurn(s);s.turn++;deployArrivedReinforcements(s);resetMineDetectionSpend(s);delete s.planetCrackerTier;delete s.baseSectionChoices;delete s.baseSectionInitial;delete s.collisionEntries;delete s.collisionQueue;delete s.collisionPending;delete s.electroPulseDropouts;snapshotRepairTurn(s);refreshMarineSatellites(s);delete s.ballisticOrders;delete s.ballisticSalvos;delete s.ballisticTier;delete s.ballisticPending;delete s.energyMinePending;delete s.energyMineTier;delete s.pulsarPending;delete s.pulsarResume;delete s.meteorPending;delete s.pulsarLedgers;s.attacks=[];s.declarations=[];s.defences=[];s.dice=[];s.choices={};s.pending=[];s.combatStarted=false;s.resolution=null;s.damageRolled=false;s.fireSnapshot=null;
  next(s,'power');
  sampleEnergyCloud(s);
  beginBattleUnreliableTurn(s,die);
@@ -373,7 +380,7 @@ function executeCommand(state,playerId,command,die=rollDie){const result=execute
 // The passive opponent uses the same validated commands and rules as a player.
 // Only server-authored controller identities are permitted.
 export function completePassiveActions(state,die=rollDie){return runPassiveActions(state,die,{requiredActors,ccewEligible,attackShips,executeCommand});}
-export function canContinueAI(state){const required=requiredActors(state);return !!state.aiPlayers&&required.length>0&&required.every(id=>aiControllerPolicy(state,id)!==null);}
+export function canContinueAI(state){const required=requiredActors(state);return !!(state.aiPlayers||state.passivePlayerId)&&required.length>0&&required.every(id=>aiControllerPolicy(state,id)!==null);}
 export function executeBattle(state,playerId,command,die=rollDie){
  if(aiControllerPolicy(state,playerId)!==null)fail('The passive opponent is controlled by the server');
  if(command?.type==='continue-ai'){if(!canContinueAI(state))fail('No AI-only action is waiting');return completePassiveActions({...state,journal:[]},die);}

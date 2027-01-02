@@ -33,7 +33,7 @@ export async function verifyActivation(record,{repositoryRoot=root,existing=HULL
  issues.push(...coverage.activation.blockers.map(x=>x.path+': '+x.message));
  const sourceOnly=activationEvidence?.approvalMode==='source-reviewed';
  if(activationEvidence?.recordSha256!==(sourceOnly?sourceReviewFingerprint(record):reviewFingerprint(record)))issues.push('Reviewed record fingerprint does not match');
- const assets={schematic:record.scsImage,editable:record.scsImage?.replace(/-v\d+-schematic\.svg$/,'-live.svg'),...(!sourceOnly&&record.modelUrl?{model:record.modelUrl}:{})};
+ const assets={schematic:record.scsImage,editable:record.id==='civilian-freedom-station-2258'?'/images/civilian-freedom-station-2258-live.svg':record.scsImage?.replace(/-v\d+-schematic\.svg$/,'-live.svg'),...(!sourceOnly&&record.modelUrl?{model:record.modelUrl}:{})};
  for(const [key,url] of Object.entries(assets)){
   if(typeof url!=='string'||!/^\/(images|models)\/[a-z0-9/.-]+$/.test(url)||url.includes('..')){issues.push('Invalid reviewed asset '+key);continue;}
   try{const current=hash(await readFile(resolve(repositoryRoot,'public'+url)));if(activationEvidence?.assets?.[key]!==current&&!(key==='model'&&priorModelHashAllowed(url,activationEvidence?.assets?.model,current)))issues.push('Reviewed asset fingerprint differs: '+key);}catch(e){issues.push('Missing reviewed asset '+key);}

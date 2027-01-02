@@ -10,11 +10,12 @@ export async function completedOrders(db,g){return (await db.prepare('SELECT pla
 // The database retains the original size IDs. Expose the combined logical
 // preset to the API and simulator, preserving existing battle snapshots.
 export function storedBoard(preset){
+ if(preset==='tirrith_system')return {size:'inner',shape:'rectangular',customPreset:preset};
  const rectangular=MAP_PRESETS[preset].shape==='rectangular';
  return {size:rectangular?preset.slice(0,-5):preset,shape:rectangular?'rectangular':'axial'};
 }
 export function gameBoard(row){
  if(!row)return row;
  let terrain_hazards=[];try{terrain_hazards=JSON.parse(row.terrain_hazards_json||'[]');}catch{/* Older or malformed snapshots fail closed. */}
- return {...row,map_environment:row.map_environment==='hyperspace'?'hyperspace':(blackHoleField(terrain_hazards)?blackHoleMapForField(blackHoleField(terrain_hazards)):(row.map_artwork||row.map_environment||'normal-space')),opponent_behaviour:opponentBehaviour(row.opponent_behaviour),terrain_type:row.terrain_type||'clear-space',terrain_hazards,map_preset:row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset};
+ return {...row,map_environment:row.map_environment==='hyperspace'?'hyperspace':(blackHoleField(terrain_hazards)?blackHoleMapForField(blackHoleField(terrain_hazards)):(row.map_artwork||row.map_environment||'normal-space')),opponent_behaviour:opponentBehaviour(row.opponent_behaviour),terrain_type:row.terrain_type||'clear-space',terrain_hazards,map_preset:row.custom_map_preset==='tirrith_system'?row.custom_map_preset:(row.map_shape==='rectangular'?row.map_preset+'-rect':row.map_preset)};
 }

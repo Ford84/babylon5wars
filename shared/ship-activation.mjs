@@ -29,6 +29,9 @@ export function activationEvidenceProblems(h){
  return issues;
 }
 export function gateImportedActivation(h){
+ if(h.geometryProvenance?.mode==='custom-conversion'&&(h.selectable||h.automaticCombatReady))
+  return {...h,selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,verification:{...h.verification,readyForCombat:false,activationBlocked:[...(h.verification?.activationBlocked??[]),'Custom conversion geometry requires an independently approved release']}};
+
  if(h.chameleonSensors!==undefined&&!(CSS_PRIVATE_START_ENABLED&&RELEASED_CSS_HULL_IDS.includes(h.id)&&h.importContractVersion===2&&h.activationEvidence?.approvalMode==='source-reviewed'&&h.sourceMechanics?.some(x=>x.id==='chameleon-sensor-suite')&&!chameleonEquipmentIssues(h).length))return {...h,selectable:false,automaticCombatReady:false,completeForAutomaticCombat:false,verification:{...h.verification,readyForCombat:false,activationBlocked:[...(h.verification?.activationBlocked??[]),'Chameleon Sensors require complete private battle-view and combat-tier integration']}};
  if(h.importContractVersion!==2||!h.selectable&&!h.automaticCombatReady)return h;
  const issues=activationEvidenceProblems(h);

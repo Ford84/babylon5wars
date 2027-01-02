@@ -2,6 +2,7 @@
 // Explicit SCS bays are independent. Legacy ships use their existing single-bay path.
 import {damagedHangarRate,hangarOperationTurns} from './hangar-duration.mjs';
 import {crewQuality,crewHangarRate} from './crew-rules.mjs';
+export const FIGHTER_INSTALLATION_TYPES=Object.freeze(['internal','external-standard','external-double-v']);
 const types=['fighters','shuttles','assaultShuttles','breachingPods','cargoFlyers'];
 const int=n=>Number.isSafeInteger(n)&&n>=0;
 const fail=m=>{throw new RangeError(m);};
@@ -18,6 +19,7 @@ export function validateHangarBays(h){
   if(!int(b.capacity)||b.capacity<1||b.capacity!==s.boxes||b.section!==s.section)bad(p,'Capacity or section differs from physical SCS');
   if(!int(b.launchRate)||b.launchRate<1||s.iconValue!=null&&s.iconValue!==b.launchRate)bad(p,'Invalid printed launch rate');
   if(types.some(k=>!int(b[k]??0))||types.reduce((n,k)=>n+(b[k]??0),0)!==b.capacity)bad(p,'Typed complement does not equal physical boxes');
+  if(b.fighterInstallation!==undefined&&!FIGHTER_INSTALLATION_TYPES.includes(b.fighterInstallation))bad(p+'.fighterInstallation','Unknown fighter installation');
   if(b.allowedFighterClass!==undefined&&(typeof b.allowedFighterClass!=='string'||!b.allowedFighterClass.trim()))bad(p+'.allowedFighterClass','Expected nonempty fighter class');
   if(b.shuttleOnly!==undefined&&typeof b.shuttleOnly!=='boolean')bad(p+'.shuttleOnly','Expected boolean');
   if(b.shuttleOnly===true&&(b.shuttles!==b.capacity||types.filter(k=>k!=='shuttles').some(k=>(b[k]??0)!==0)))bad(p,'Shuttle-only bay must contain only ordinary/armed shuttle spaces');
@@ -49,14 +51,18 @@ export function hangarBayStates(h,trial,{destroyedSystems=[],inactiveSystems=[],
   if(powerOff||trial.jump?.maintaining||trial.powerAllocation?.deactivated?.includes(id)||inactiveSystems.includes(id))reasons.push('Hangar Unpowered');
   if(blocked)reasons.push('Carrier Unavailable Or Pivoted / Rolled');
   if(!effectiveRate)reasons.push('Launch / Recovery Rate Reduced To Zero');
-  return {...b,printedCapacity:b.capacity,capacity,marked,slow:critical.slow,collapse:critical.collapse,rate:reasons.length?0:effectiveRate,available:!reasons.length,reasons,
-   pilotTurns:hangarOperationTurns(2,quality,critical.slow),serviceTurns:hangarOperationTurns(1,quality,critical.slow)};
+  const railDestroyed=trial.condition?.effects?.hangarBays?.[id]?.railDestroyed===true;
+  return {...b,...(railDestroyed?{fighters:0,railDestroyed}:{}),printedCapacity:b.capacity,capacity,marked,slow:critical.slow,collapse:critical.collapse,rate:reasons.length?0:effectiveRate,available:!reasons.length,reasons,
+   pilotTurns:hangarOperationTurns(2,quality,critical.slow,b.fighterInstallation?.startsWith('external-')),serviceTurns:hangarOperationTurns(1,quality,critical.slow,b.fighterInstallation?.startsWith('external-'))};
  });
 }
 // Typed spaces stay typed; empty fighter spaces may accept ordinary shuttles.
 // Conversion of fighter/assault spaces is a paid fleet-setup option, not an implicit conversion.
 export function bayAcceptsFighter(h,b,f){
  if(!(b.fighters>0)||!f)return false;
+ if(b.fighterInstallation==='external-standard'&&!['raider-delta-v-v2-2e-rpp','raider-delta-v-beam-v2-2e-rpp'].includes(f.id)&&!b.allowedFighterIds?.includes(f.id))return false;
+ if(b.fighterInstallation==='external-double-v'&&f.id!=='raider-double-v-v1-2e-rpp')return false;
+ if(b.fighterInstallation==='internal'&&['raider-delta-v-v2-2e-rpp','raider-delta-v-beam-v2-2e-rpp'].includes(f.id))return false;
  if(b.allowedFighterIds&&!b.allowedFighterIds.includes(f.id))return false;
  if(b.allowedFighterClass&&b.allowedFighterClass!==f.class)return false;
  if(b.allowedFighterClasses&&!b.allowedFighterClasses.includes(f.class))return false;
@@ -75,7 +81,7 @@ function permitted(h,b,c,k){
  if(c.kind==='fighter')return k==='fighters'&&bayAcceptsFighter(h,b,{id:c.flightType,class:c.fighterClass});
  if(c.kind==='assaultShuttle')return k==='assaultShuttles';
  if(c.kind==='pod')return k==='breachingPods'||k===(c.podSlot==='assault'?'assaultShuttles':c.podSlot);
- if(c.kind==='shuttle')return k==='shuttles'||k==='fighters';
+ if(c.kind==='shuttle')return k==='shuttles'||k==='fighters'&&!b.fighterInstallation?.startsWith('external-');
  return false;
 }
 // Match each craft to one printed compatible slot; damage removes free boxes first.
@@ -144,12 +150,14 @@ export function configureCarrierHangar(h,selection={}){
  // The carrier conversion rules do not define a way to trade its dedicated
  // Lakrit spaces, so reject any conversion rather than silently relabelling it.
  if(h.assaultShuttleComplement?.id==='centauri-lakrit-assault-shuttle')fail('Lakrit carrier hangar conversions are not supported');
- if(!hasIndependentBays(h)||!['Centauri Republic','Earth Alliance'].includes(h.faction)||h.fixedFighterComplement)fail('Hangar conversion not supported for this hull');
+ const tfs=h.faction==='Tirrith Free State'||h.faction==='tirrith-free-state'||h.id==='civilian-freedom-station-2258';
+ if(!hasIndependentBays(h)||(!tfs&&!['Centauri Republic','Earth Alliance'].includes(h.faction))||h.fixedFighterComplement)fail('Hangar conversion not supported for this hull');
  const source=h.hangar.bays;
  if(Object.keys(selection).some(id=>!source.some(b=>b.systemId===id)))fail('Unknown hangar conversion bay');
  const configured=source.map(b=>{
   const n=selection[b.systemId]??0;
   if(n>(b.fighters??0)||-n>(b.assaultShuttles??0))fail('Hangar conversion exceeds printed slots');
+  if(tfs&&n&&b.fighterInstallation!=='internal')fail('TFS assault conversions require internal fighter spaces');
   if(n&&b.shuttleOnly)fail('Shuttle-only bay cannot convert');
   if(n>0&&(b.allowedFighterIds?.length||b.allowedFighterClass&&b.allowedFighterClass!=='medium fighter'||b.allowedFighterClasses&&!b.allowedFighterClasses.includes('medium fighter')))fail('Assault shuttles require medium-capable fighter boxes');
   if(!n)return {...b};
@@ -160,7 +168,17 @@ export function configureCarrierHangar(h,selection={}){
  });
  const hangar={...h.hangar,bays:configured,fighters:configured.reduce((n,b)=>n+(b.fighters??0),0),assaultShuttles:configured.reduce((n,b)=>n+(b.assaultShuttles??0),0)};
  // Larisi statistics come from the existing reviewed Centauri armed-shuttle profile.
- const assaultShuttleComplement=hangar.assaultShuttles||h.assaultShuttleComplement?{...h.assaultShuttleComplement,id:h.faction==='Earth Alliance'?'earth-hades-assault-shuttle':'larisi',capacity:hangar.assaultShuttles,combatPointsEach:30,damageBoxesEach:h.faction==='Earth Alliance'?10:9}:undefined;
+ const assaultShuttleComplement=hangar.assaultShuttles||h.assaultShuttleComplement?{...h.assaultShuttleComplement,id:tfs?'drazi-troshanthi-assault-shuttle':h.faction==='Earth Alliance'?'earth-hades-assault-shuttle':'larisi',capacity:hangar.assaultShuttles,combatPointsEach:30,damageBoxesEach:tfs||h.faction==='Earth Alliance'?10:9}:undefined;
  return {hull:{...h,hangar,...(assaultShuttleComplement?{assaultShuttleComplement}:{})},points:5*entries.reduce((n,[,v])=>n+Math.abs(v),0)};
 }
 export const configuredCarrierHull=(h,selection)=>configureCarrierHangar(h,selection??{}).hull;
+
+// A scenario may restrict the complement of an individual carrier without
+// changing the general catalogue or the physical rail capacities.
+export function carrierHullForTrial(h,trial={}){
+ const hull=configuredCarrierHull(h,trial.hangarConversions);
+ if(!trial.tirrithDeltaVOnly||h?.id!=='raider-strike-carrier-v3-2e-sf')return hull;
+ const id='raider-delta-v-v2-2e-rpp';
+ return {...hull,hangar:{...hull.hangar,allowedFighterIds:[id],bays:hull.hangar.bays.map(b=>
+  b.fighterInstallation?.startsWith('external-')?{...b,allowedFighterIds:[id]}:b)}};
+}

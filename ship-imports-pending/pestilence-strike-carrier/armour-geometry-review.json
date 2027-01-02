@@ -1,0 +1,188 @@
+{
+  "status": "verified-against-custom-artwork",
+  "basis": "User-approved custom artwork; armour values are not published Pestilence statistics.",
+  "artworkSha256": "46f0454c678039ea4c9ba017c822a08016e0071f0ec21ee2f23949d9da771dfb",
+  "changedMounts": 14,
+  "matchedDamageCells": 58,
+  "armour": 2,
+  "outlineCheck": "All cell corners inside their component outline; no changed-outline or foreign-cell overlaps. Curves sampled at 30 segments.",
+  "mounts": [
+    {
+      "mount": 3,
+      "weaponId": "light-blast-cannon",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.522,
+      "badgeCentreSvg": [
+        121.0,
+        525.9999
+      ]
+    },
+    {
+      "mount": 4,
+      "weaponId": "light-blast-cannon",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.522,
+      "badgeCentreSvg": [
+        496.0,
+        522.9999
+      ]
+    },
+    {
+      "mount": 9,
+      "weaponId": "medium-blast-cannon",
+      "armour": 2,
+      "cells": 5,
+      "matched": 5,
+      "minimumCornerClearanceSvgUnits": 4.522,
+      "badgeCentreSvg": [
+        116.0,
+        357.9999
+      ]
+    },
+    {
+      "mount": 10,
+      "weaponId": "interceptor-mk-i",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.5,
+      "badgeCentreSvg": [
+        468.0,
+        377.9999
+      ]
+    },
+    {
+      "mount": 11,
+      "weaponId": "interceptor-mk-i",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.5,
+      "badgeCentreSvg": [
+        163.0,
+        370.9999
+      ]
+    },
+    {
+      "mount": 12,
+      "weaponId": "medium-blast-cannon",
+      "armour": 2,
+      "cells": 5,
+      "matched": 5,
+      "minimumCornerClearanceSvgUnits": 4.522,
+      "badgeCentreSvg": [
+        518.0,
+        377.9999
+      ]
+    },
+    {
+      "mount": 13,
+      "weaponId": "standard-particle-beam",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.5,
+      "badgeCentreSvg": [
+        120.0,
+        559.9999
+      ]
+    },
+    {
+      "mount": 14,
+      "weaponId": "standard-particle-beam",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.5,
+      "badgeCentreSvg": [
+        494.0,
+        555.9999
+      ]
+    },
+    {
+      "mount": 15,
+      "weaponId": "light-blast-cannon",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.522,
+      "badgeCentreSvg": [
+        255.5,
+        701.4999
+      ]
+    },
+    {
+      "mount": 16,
+      "weaponId": "light-blast-cannon",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.522,
+      "badgeCentreSvg": [
+        378.0,
+        706.9999
+      ]
+    },
+    {
+      "mount": 17,
+      "weaponId": "standard-particle-beam",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.5,
+      "badgeCentreSvg": [
+        209.0,
+        714.9999
+      ]
+    },
+    {
+      "mount": 18,
+      "weaponId": "standard-particle-beam",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.5,
+      "badgeCentreSvg": [
+        411.0,
+        717.9999
+      ]
+    },
+    {
+      "mount": 19,
+      "weaponId": "interceptor-mk-i",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.5,
+      "badgeCentreSvg": [
+        521.0,
+        701.9999
+      ]
+    },
+    {
+      "mount": 20,
+      "weaponId": "interceptor-mk-i",
+      "armour": 2,
+      "cells": 4,
+      "matched": 4,
+      "minimumCornerClearanceSvgUnits": 4.5,
+      "badgeCentreSvg": [
+        112.0,
+        715.9999
+      ]
+    }
+  ],
+  "visualIssues": [
+    {
+      "mount": 11,
+      "issue": "Armour badge overlaps its own component outline",
+      "overlapSvgUnitsApprox": 1.75,
+      "damageCellsAffected": false,
+      "artworkChanged": false
+    }
+  ]
+}

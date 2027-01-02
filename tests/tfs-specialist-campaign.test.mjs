@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {captureCampaignCondition,restoreCampaignCondition} from '../shared/campaign-condition.mjs';
+import {newFighterFlight} from '../shared/centauri-combat-data.mjs';
+const catalogId='specialist-test',dataRevision=1;
+const ship=id=>({id,owner_id:'p1',q:0,r:0,facing:0,speed:0,private_state:{trial:{libraryId:catalogId,shipDataRevision:dataRevision,condition:{damage:{tracks:{}},effects:{}}}}});
+const types=['raider-mako-breaching-pod','drazi-shallana-armed-breaching-pod','drazi-troshanthi-assault-shuttle'];
+test('combined specialist complement survives campaign transfer without replenishment',()=>{
+ const old=ship('old'),fresh=ship('new');
+ const shuttles=types.map((craftType,i)=>({id:'s'+i,craftType,carrierId:old.id,owner_id:'p1',status:'aboard',damage:i+1,weaponHistory:{1:5}}));
+ shuttles.push({...shuttles[0],id:'destroyed',status:'destroyed'});
+ const f={...newFighterFlight('gaim-ittaka-v3-2e-s6',5),id:'f',carrierId:old.id,owner_id:'p1',status:'aboard'};
+ f.fighters[0].damage=3;
+ const p=captureCampaignCondition({status:'finished',turn:5,ships:[old],shuttles,fighterFlights:[f]},old);
+ const battle={shuttles:[],fighterFlights:[]};
+ restoreCampaignCondition(battle,fresh,p,{catalogId,dataRevision});
+ assert.deepEqual(battle.shuttles.map(c=>c.craftType),types);
+ assert.deepEqual(battle.shuttles.map(c=>c.damage),[1,2,3]);
+ assert.equal(battle.shuttles[1].weaponHistory[1],0);
+ assert.equal(battle.fighterFlights[0].flightType,f.flightType);
+ assert.equal(battle.fighterFlights[0].fighters.length,5);
+ assert.equal(battle.fighterFlights[0].fighters[0].damage,3);
+});
+test('legacy empty complement is not replenished',()=>{
+ const old=ship('old'),fresh=ship('new');
+ const p=captureCampaignCondition({status:'finished',turn:5,ships:[old],shuttles:[],fighterFlights:[]},old);
+ assert.equal(p.hangarConversions,undefined);
+ const battle={shuttles:[{carrierId:'new'}],fighterFlights:[{carrierId:'new'}]};
+ restoreCampaignCondition(battle,fresh,p,{catalogId,dataRevision});
+ assert.deepEqual(battle.shuttles,[]);
+ assert.deepEqual(battle.fighterFlights,[]);
+});

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+  "sha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+  "sourceElements": [
+    "scscan484",
+    "scscan485",
+    "scscan486"
+  ],
+  "radius": 6.75,
+  "strokeWidth": 1.5,
+  "fontFamily": "Engravers Gothic BT",
+  "fontSize": 8.44,
+  "minimumFontSize": 5,
+  "baselineRatio": 0.33,
+  "colour": "#231f20"
+}

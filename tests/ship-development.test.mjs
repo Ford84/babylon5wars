@@ -7,12 +7,11 @@ import {tmpdir} from 'node:os';
 import {importShip,importShipBatch,prepareShip} from '../scripts/import-ship.mjs';
 import {developmentPlan,refreshDevelopment,refreshAllDevelopment,validateDevelopmentSource} from '../scripts/ship-development.mjs';
 import {serializeImportedShipIndex} from '../shared/imported-ship-serialization.mjs';
+import {initialiseImportRepo} from './ship-import-fixtures.mjs';
 const staticSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792"><path d="M0 0"/></svg>',liveSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792"><text x="10" y="10">Fixture</text></svg>';
 async function fixture(tmp,id){
- const repo=resolve(tmp,'repo'),folder=resolve(tmp,'bundles',id);await mkdir(resolve(repo,'shared'),{recursive:true});await mkdir(folder,{recursive:true});
- await writeFile(resolve(repo,'shared/imported-ships.mjs'),serializeImportedShipIndex([]));
- await writeFile(resolve(repo,'shared/ship-activations.json'),JSON.stringify({version:1,enabled:[]}));
- await writeFile(resolve(repo,'shared/ship-acceptance-evidence.json'),JSON.stringify({version:1,records:{}}));
+ const repo=resolve(tmp,'repo'),folder=resolve(tmp,'bundles',id);
+ await initialiseImportRepo(repo);await mkdir(folder,{recursive:true});
  const raw=JSON.parse(await readFile(new URL('../ship-imports/centurion/ship.json',import.meta.url),'utf8'));
  delete raw.modelUrl;delete raw.modelFormat;delete raw.modelConfig;delete raw.reuseModel;
  Object.assign(raw,{id,name:id,modelDeferred:true,scsImage:'/images/'+id+'-v1-schematic.svg',selectable:false,automaticCombatReady:false});

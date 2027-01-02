@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="386.728 448.425 39.647 33.5" width="39.647" height="33.5"><g><g data-component="tractor" id="g535">
+    <path data-source-vector="860" d="M388.500 481.500L388.500 462.269L399.902 456.500L411.500 462.269L411.500 481.500L388.500 481.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path531" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g534">
+      <rect data-damage-box-id="tractor:1" x="393.25" y="464.25" width="6.75" height="6.75" id="rect531" />
+      <rect data-damage-box-id="tractor:2" x="400.0" y="464.25" width="6.75" height="6.75" id="rect532" />
+      <rect data-damage-box-id="tractor:3" x="393.25" y="471.0" width="6.75" height="6.75" id="rect533" />
+      <rect data-damage-box-id="tractor:4" x="400.0" y="471.0" width="6.75" height="6.75" id="rect534" />
+    </g>
+    <circle cx="419.5" cy="469" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle534" />
+    <text transform="translate(416.932 471.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text534" data-field="text534">3</text>
+    <text transform="translate(386.658 453.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text535" data-field="text535">TRACTOR</text>
+  </g>
+  </g></svg>

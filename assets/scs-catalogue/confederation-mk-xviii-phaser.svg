@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="507.1 66.3 88.8 81.5" width="88.8" height="81.5"><g><rect x="508" y="67" width="87" height="80" fill="white" stroke="#231f20" stroke-width="0.8" id="phaser-card-frame" />
+  <path d="M508 67L595 67" stroke="#231f20" stroke-width="0.7" id="path1246" />
+  <text transform="translate(511.000 77) scale(1.00000 1)" font-size="8" font-family="City" fill="#231f20" id="text1247" data-field="text1247">Type XVIII Phaser</text>
+  <text transform="translate(511.000 87) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1248" data-field="text1248">Particle / Molecular</text>
+  <text transform="translate(511.000 96) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1249" data-field="text1249">Piercing, Sustained</text>
+  <text transform="translate(511.000 105) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1250" data-field="text1250">Damage: 3D10+15</text>
+  <text transform="translate(511.000 114) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1251" data-field="text1251">Range: -1 per 3 hexes</text>
+  <text transform="translate(511.000 123) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1252" data-field="text1252">Fire Control: +6/+3/0</text>
+  <text transform="translate(511.000 132) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1253" data-field="text1253">Intercept: -2</text>
+  <text transform="translate(511.000 141) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1254" data-field="text1254">Recharge: 3 turns</text>
+  <path d="M584 131l6 6 -6 6 -6 -6Z" stroke="#231f20" stroke-width="1" fill="white" id="path1254" />
+  <text transform="translate(581.432 139.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text1255" data-field="text1255">9</text>
+  </g></svg>

@@ -1,3 +1,4 @@
+import {compulsoryEWForHull,validateCompulsoryDefensiveEW} from './compulsory-defensive-ew.mjs';
 import {validateElintSensorSpend} from './confederation-sensors.mjs';
 import {validateBattleMineEW,commitBattleMineEW} from './battle-minefield.mjs';
 import {assertNpcHostileTargets,npcAttackAllowed} from './battle-ai-scenario.mjs';
@@ -32,6 +33,7 @@ export function handleEw(s,playerId,command,die,{ship,t,e,lock},context){
   if(s.scenario?.terrainType==='nebula'&&(defensive>0||pingEW>0||Object.values(offensive).some(n=>n>0)||Object.keys(command.elint??{}).length||command.closeCombatReserve>0||Object.keys(command.shieldProjectors??{}).length||Object.keys(command.adaptiveArmour??{}).length||Object.keys(command.apparentAdaptiveArmour??{}).length))fail('Nebula conditions prevent EW allocations');
   const ewTargets=[...s.ships.filter(x=>live(x,s.turn)),...activeShuttles(s).map(x=>({...x,id:x.carrierId+'-shuttle-flight'})),...activeFighterFlights(s).filter(x=>x.owner_id!==playerId||hullProfile(t.libraryId)?.elint&&individualFighterEW(x))];
   if(!int(defensive)||!offensive||Array.isArray(offensive)||typeof offensive!=='object'||Object.entries(offensive).some(([id,v])=>!int(v)||!ewTargets.some(x=>x.id===id&&x.id!==ship.id&&(x.owner_id!==playerId||hullProfile(t.libraryId).elint))))fail('Invalid EW allocation');
+  validateCompulsoryDefensiveEW(defensive,compulsoryEWForHull(hull,preview,{available:ordinaryAvailable,terrainType:s.scenario?.terrainType,ewLock:e.ewLock}));
   if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,Object.entries(offensive).filter(([id,n])=>n>0&&ewTargets.find(x=>x.id===id)?.owner_id!==playerId).map(([id])=>id),ewTargets);
   const elint=validateElint({ship,units:attackShips(s),offensive,elint:command.elint||{},fixed:!!e.ewLock});
   if(s.scenario?.npcScenario)assertNpcHostileTargets(s.scenario.npcScenario,playerId,Object.keys(elint.disruption??{}),attackShips(s));

@@ -1,0 +1,176 @@
+{
+  "source": "ship-imports/raider-battlewagon-v3-2e-sf/ship.json#hitCharts (registered ranges; labels abbreviated for the source column)",
+  "labels": {
+    "retro_thrust": "Retro Thrust",
+    "pulse_cannon": "Pulse Cannon",
+    "medium_laser": "Medium Laser",
+    "particle_beam": "Particle Beam",
+    "forward_structure": "Forward Struct",
+    "primary": "PRIMARY Hit",
+    "side_thrust": "Port/Stb Thrust",
+    "side_structure": "Port/Stb Struct",
+    "main_thrust": "Main Thrust",
+    "twin_array": "Twin Array",
+    "aft_structure": "Aft Struct",
+    "primary_structure": "Primary Struct",
+    "cargo": "Cargo",
+    "jump_engine": "Jump Engine",
+    "sensors": "Sensors",
+    "engine": "Engine",
+    "hangar": "Hangar",
+    "reactor": "Reactor",
+    "command": "C & C"
+  },
+  "charts": {
+    "forward": {
+      "rows": [
+        [
+          1,
+          4,
+          "retro_thrust"
+        ],
+        [
+          5,
+          6,
+          "pulse_cannon"
+        ],
+        [
+          7,
+          7,
+          "medium_laser"
+        ],
+        [
+          8,
+          10,
+          "particle_beam"
+        ],
+        [
+          11,
+          18,
+          "forward_structure"
+        ],
+        [
+          19,
+          20,
+          "primary"
+        ]
+      ]
+    },
+    "port": {
+      "rows": [
+        [
+          1,
+          4,
+          "side_thrust"
+        ],
+        [
+          5,
+          7,
+          "particle_beam"
+        ],
+        [
+          8,
+          18,
+          "side_structure"
+        ],
+        [
+          19,
+          20,
+          "primary"
+        ]
+      ]
+    },
+    "starboard": {
+      "rows": [
+        [
+          1,
+          4,
+          "side_thrust"
+        ],
+        [
+          5,
+          7,
+          "particle_beam"
+        ],
+        [
+          8,
+          18,
+          "side_structure"
+        ],
+        [
+          19,
+          20,
+          "primary"
+        ]
+      ]
+    },
+    "aft": {
+      "rows": [
+        [
+          1,
+          6,
+          "main_thrust"
+        ],
+        [
+          7,
+          8,
+          "twin_array"
+        ],
+        [
+          9,
+          18,
+          "aft_structure"
+        ],
+        [
+          19,
+          20,
+          "primary"
+        ]
+      ]
+    },
+    "primary": {
+      "rows": [
+        [
+          1,
+          7,
+          "primary_structure"
+        ],
+        [
+          8,
+          8,
+          "cargo"
+        ],
+        [
+          9,
+          10,
+          "jump_engine"
+        ],
+        [
+          11,
+          13,
+          "sensors"
+        ],
+        [
+          14,
+          15,
+          "engine"
+        ],
+        [
+          16,
+          17,
+          "hangar"
+        ],
+        [
+          18,
+          19,
+          "reactor"
+        ],
+        [
+          20,
+          20,
+          "command"
+        ]
+      ]
+    }
+  }
+}

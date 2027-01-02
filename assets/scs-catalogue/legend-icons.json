@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+  "sha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+  "icons": {
+    "thruster": {
+      "label": "Thruster",
+      "elements": [
+        "scscan1502",
+        "scscan1503",
+        "scscan1512",
+        "scscan1513"
+      ],
+      "viewBox": [
+        21.302,
+        599.745,
+        13.45,
+        11.584
+      ]
+    },
+    "command": {
+      "label": "C & C",
+      "elements": [
+        "scscan1583",
+        "scscan1584"
+      ],
+      "viewBox": [
+        21.639,
+        613.404,
+        12.775,
+        12.1
+      ]
+    },
+    "sensor": {
+      "label": "Sensors",
+      "elements": [
+        "scscan1496",
+        "scscan1497",
+        "scscan1498",
+        "scscan1499"
+      ],
+      "viewBox": [
+        21.579,
+        627.847,
+        12.897,
+        10.757
+      ]
+    },
+    "engine": {
+      "label": "Engine",
+      "elements": [
+        "scscan1492",
+        "scscan1493"
+      ],
+      "viewBox": [
+        19.952,
+        640.815,
+        16.15,
+        12.672
+      ]
+    },
+    "jump-engine": {
+      "label": "Jump Engine",
+      "elements": [
+        "scscan1514",
+        "scscan1515",
+        "scscan1516",
+        "scscan1517",
+        "scscan1542",
+        "scscan1543"
+      ],
+      "viewBox": [
+        20.627,
+        657.126,
+        14.8,
+        15.42
+      ]
+    },
+    "reactor": {
+      "label": "Reactor",
+      "elements": [
+        "scscan1494",
+        "scscan1495"
+      ],
+      "viewBox": [
+        20.627,
+        674.244,
+        14.8,
+        7.786
+      ]
+    },
+    "hangar": {
+      "label": "Hangar",
+      "elements": [
+        "scscan1500",
+        "scscan1501"
+      ],
+      "viewBox": [
+        21.639,
+        684.504,
+        12.775,
+        10.595
+      ]
+    },
+    "cargo": {
+      "label": "Cargo",
+      "elements": [
+        "scscan1599",
+        "scscan1600"
+      ],
+      "viewBox": [
+        20.51,
+        698.205,
+        15.035,
+        10.223
+      ]
+    },
+    "standard-particle-beam": {
+      "label": "Std Particle Beam",
+      "elements": [
+        "scscan1597",
+        "scscan1598"
+      ],
+      "viewBox": [
+        25.352,
+        709.827,
+        5.35,
+        14.8
+      ]
+    },
+    "twin-array": {
+      "label": "Twin Array",
+      "elements": [
+        "scscan1581",
+        "scscan1582"
+      ],
+      "viewBox": [
+        24.339,
+        728.091,
+        7.375,
+        7.786
+      ]
+    },
+    "pulse-cannon": {
+      "label": "Pulse Cannon",
+      "elements": [
+        "scscan1585",
+        "scscan1586",
+        "scscan1587",
+        "scscan1588",
+        "scscan1589",
+        "scscan1590",
+        "scscan1591",
+        "scscan1592",
+        "scscan1593",
+        "scscan1594",
+        "scscan1595",
+        "scscan1596"
+      ],
+      "viewBox": [
+        22.652,
+        737.595,
+        10.75,
+        18.232
+      ]
+    },
+    "medium-laser-cannon": {
+      "label": "Medium Laser",
+      "elements": [
+        "scscan1601",
+        "scscan1602"
+      ],
+      "viewBox": [
+        23.464,
+        759.775,
+        8.072,
+        15.549
+      ]
+    }
+  }
+}

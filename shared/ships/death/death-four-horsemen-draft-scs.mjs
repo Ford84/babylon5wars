@@ -1,0 +1,47 @@
+// Source-coordinate systems using shared component definitions.
+import {expandCompactHull} from "../../compact-scs.mjs";
+const scs={
+  "sections": ["forward","port","starboard","aft","primary"],
+  "compactSystems": [
+    {"id":"retro_thrust","typeId":"thruster","section":"forward","armour":4,"grid":{"rows":[7,7,7,7],"origin":[285.75,190]},"properties":{"verified":false,"iconValue":6}},
+    {"id":"forward_structure","typeId":"structure","section":"forward","armour":4,"grid":{"rows":[12,12,12,12],"origin":[270,336.25]},"properties":{"verified":false}},
+    {"id":"cargo","typeId":"cargo","section":"primary","armour":4,"grid":{"rows":[6,6,6],"origin":[315,401.5]},"properties":{"verified":false,"iconValue":6,"transferRate":6}},
+    {"id":"sensors","typeId":"sensor","section":"primary","armour":5,"grid":{"rows":[4,4,4,4],"origin":[245.292,407.541]},"properties":{"verified":false,"powerRequired":4,"iconValue":6,"sensorStrength":6}},
+    {"id":"hangar","typeId":"hangar","section":"primary","armour":4,"grid":{"rows":[4,4,4,4,4,1],"origin":[294.75,442]},"properties":{"verified":false,"iconValue":12}},
+    {"id":"port_structure","typeId":"structure","section":"port","armour":4,"grid":{"rows":[4,4,4,4,4,4,4,4,4,4,4,4],"origin":[153,493.75]},"properties":{"verified":false}},
+    {"id":"starboard_structure","typeId":"structure","section":"starboard","armour":4,"grid":{"rows":[4,4,4,4,4,4,4,4,4,4,4,4],"origin":[438.75,493.75]},"properties":{"verified":false}},
+    {"id":"port_thrust","typeId":"thruster","section":"port","armour":3,"grid":{"rows":[3,3,3,3,3],"origin":[85.5,494.75]},"properties":{"verified":false,"iconValue":5}},
+    {"id":"starboard_thrust","typeId":"thruster","section":"starboard","armour":3,"grid":{"rows":[3,3,3,3,3],"origin":[522,499.25]},"properties":{"verified":false,"iconValue":5}},
+    {"id":"reactor","typeId":"reactor","section":"primary","armour":5,"grid":{"rows":[5,5,5,5,5],"origin":[337.5,508.5]},"properties":{"verified":false}},
+    {"id":"command","typeId":"command","section":"primary","armour":5,"grid":{"rows":[2,4,4,2],"origin":[265.5,510.75]},"properties":{"verified":false}},
+    {"id":"primary_structure","typeId":"structure","section":"primary","armour":5,"grid":{"rows":[10,10,10,10,10],"origin":[279,556.75]},"properties":{"verified":false}},
+    {"id":"engine","typeId":"engine","section":"primary","armour":5,"grid":{"rows":[3,5,5,3],"origin":[263.25,615.75]},"properties":{"verified":false,"iconValue":8}},
+    {"id":"jump","typeId":"jump-engine","section":"primary","armour":5,"grid":{"rows":[5,5,5],"origin":[337.5,622]},"properties":{"verified":false,"powerRequired":4}},
+    {"id":"aft_structure","typeId":"structure","section":"aft","armour":4,"grid":{"rows":[16,16,16],"origin":[256.5,687.25]},"properties":{"verified":false}},
+    {"id":"main_thrust_1","typeId":"thruster","section":"aft","armour":4,"grid":{"rows":[4,4],"origin":[219.25,741.25]},"properties":{"verified":false,"iconValue":2}},
+    {"id":"main_thrust_2","typeId":"thruster","section":"aft","armour":4,"grid":{"rows":[4,4],"origin":[271,741.25]},"properties":{"verified":false,"iconValue":2}},
+    {"id":"main_thrust_3","typeId":"thruster","section":"aft","armour":4,"grid":{"rows":[4,4],"origin":[324,741.25]},"properties":{"verified":false,"iconValue":2}},
+    {"id":"main_thrust_4","typeId":"thruster","section":"aft","armour":4,"grid":{"rows":[4,4],"origin":[375.75,741.25]},"properties":{"verified":false,"iconValue":2}},
+    {"id":"w_01","typeId":"weapon:medium-blast-cannon","section":"forward","armour":5,"grid":{"rows":[3,2],"origin":[301,286]},"properties":{"verified":false,"mountNumber":1}},
+    {"id":"w_02","typeId":"weapon:medium-pulse-cannon","section":"forward","armour":3,"grid":{"rows":[3,3],"origin":[231,266]},"properties":{"verified":false,"mountNumber":2}},
+    {"id":"w_03","typeId":"weapon:medium-pulse-cannon","section":"forward","armour":3,"grid":{"rows":[3,3],"origin":[369,266]},"properties":{"verified":false,"mountNumber":3}},
+    {"id":"w_04","typeId":"weapon:light-blast-cannon","section":"forward","armour":2,"grid":{"rows":[2,2],"origin":[187,334]},"properties":{"verified":false,"mountNumber":4}},
+    {"id":"w_05","typeId":"weapon:standard-particle-beam","section":"forward","armour":2,"grid":{"rows":[2,2],"origin":[235,352]},"properties":{"verified":false,"mountNumber":5}},
+    {"id":"w_06","typeId":"weapon:standard-particle-beam","section":"forward","armour":2,"grid":{"rows":[2,2],"origin":[375,352]},"properties":{"verified":false,"mountNumber":6}},
+    {"id":"w_07","typeId":"weapon:standard-particle-beam","section":"forward","armour":2,"grid":{"rows":[2,2],"origin":[419,334]},"properties":{"verified":false,"mountNumber":7}},
+    {"id":"w_08","typeId":"weapon:interceptor-mk-i","section":"forward","armour":2,"grid":{"rows":[2,2],"origin":[303,272]},"properties":{"verified":false,"mountNumber":8}},
+    {"id":"w_09","typeId":"weapon:light-blast-cannon","section":"port","armour":2,"grid":{"rows":[2,2],"origin":[158,449]},"properties":{"verified":false,"mountNumber":9}},
+    {"id":"w_10","typeId":"weapon:standard-particle-beam","section":"port","armour":2,"grid":{"rows":[2,2],"origin":[158,605]},"properties":{"verified":false,"mountNumber":10}},
+    {"id":"w_11","typeId":"weapon:standard-particle-beam","section":"port","armour":2,"grid":{"rows":[2,2],"origin":[144,449]},"properties":{"verified":false,"mountNumber":11}},
+    {"id":"w_12","typeId":"weapon:light-blast-cannon","section":"starboard","armour":2,"grid":{"rows":[2,2],"origin":[450,603]},"properties":{"verified":false,"mountNumber":12}},
+    {"id":"w_13","typeId":"weapon:standard-particle-beam","section":"starboard","armour":2,"grid":{"rows":[2,2],"origin":[444,449]},"properties":{"verified":false,"mountNumber":13}},
+    {"id":"w_14","typeId":"weapon:standard-particle-beam","section":"starboard","armour":2,"grid":{"rows":[2,2],"origin":[450,589]},"properties":{"verified":false,"mountNumber":14}},
+    {"id":"w_15","typeId":"weapon:light-blast-cannon","section":"aft","armour":2,"grid":{"rows":[2,2],"origin":[175,729]},"properties":{"verified":false,"mountNumber":15}},
+    {"id":"w_16","typeId":"weapon:light-blast-cannon","section":"aft","armour":2,"grid":{"rows":[2,2],"origin":[429,729]},"properties":{"verified":false,"mountNumber":16}},
+    {"id":"w_17","typeId":"weapon:standard-particle-beam","section":"aft","armour":2,"grid":{"rows":[2,2],"origin":[175,743]},"properties":{"verified":false,"mountNumber":17}},
+    {"id":"w_18","typeId":"weapon:standard-particle-beam","section":"aft","armour":2,"grid":{"rows":[2,2],"origin":[429,715]},"properties":{"verified":false,"mountNumber":18}},
+    {"id":"w_19","typeId":"weapon:standard-particle-beam","section":"aft","armour":2,"grid":{"rows":[2,2],"origin":[189,729]},"properties":{"verified":false,"mountNumber":19}},
+    {"id":"w_20","typeId":"weapon:interceptor-mk-i","section":"aft","armour":2,"grid":{"rows":[2,2],"origin":[429,743]},"properties":{"verified":false,"mountNumber":20}}
+  ]
+};
+export default expandCompactHull({scs}).scs;

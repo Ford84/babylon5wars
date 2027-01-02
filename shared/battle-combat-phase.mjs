@@ -1,3 +1,6 @@
+import {isBlastWeapon} from './freedom-refit-weapon-rules.mjs';
+import {commitFixedGateDamage,neutralGateChoice} from './fixed-gate-targets.mjs';
+import {fireBlast} from './freedom-refit-weapon-rules.mjs';
 import {surpriseAdvantage} from './campaign-readiness.mjs';
 import {drawFirePlayerOrder} from './fire-player-order.mjs';
 import {prepareDewShipTier} from './battle-dew-ship-combat.mjs';
@@ -77,7 +80,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   if(adjudication.cssStates?.[ship.id])t.chameleon=adjudication.cssStates[ship.id];
   for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
-  for(const a of used.filter(x=>x.shipId===ship.id))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
+  for(const a of used.filter(x=>x.shipId===ship.id)){commitBlastRound(t,hullProfile(t.libraryId),a,s.turn);t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;}
   for(const a of tier.attacks.filter(x=>x.shipId===ship.id&&!x.collateralFor)){
    const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId);
    const out=adjudication.outcomes.find(x=>x.attackId===a.id);
@@ -95,6 +98,7 @@ function resolveCSSStandardBattleTier(s,die,{attackShips,endTurn}){
   ship.private_state.trial=projectTrial(t,s.turn);
  }
  s.baseSectionChoices=adjudication.baseSectionLedger;
+ commitFixedGateDamage(s,adjudication.states);
  const publicOutcomes=[...adjudication.outcomes.filter(o=>!tier.attacks.some(a=>a.id===o.attackId&&(a.cssComparison||a.mode==='Flash'))),...(adjudication.cssPublicOutcomes??[]).flatMap(o=>o.outcomes)].map(o=>cssPublicOutcome(o,aliases));
  record(s,'css_public_damage',{outcomes:publicOutcomes});
  if(adjudication.epEffects?.length)s.electroPulseDropouts={turn:s.turn,shots:[],index:0,effects:adjudication.epEffects,applied:false};
@@ -172,14 +176,19 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  const adjudication=adjudicateVorchanShipTier({firePlayerOrder:s.firePlayerOrder,turn:s.turn,ships:s.fireSnapshot,attacks:fire.results,rollJournal:s.dice,defenderChoices:choices,scenario:s.scenario,baseSectionLedger:s.baseSectionInitial??s.baseSectionChoices??{},initialDamage:Object.fromEntries(ships.map(x=>[x.id,x.kind==='fighter-flight'?x:x.kind==='shuttle'?shuttleDamageState(x):trial(x).condition.damage]))});
  if(adjudication.complete&&s.operations)for(const x of activeShuttles(s)){const d=adjudication.states[x.id];if(d){applyShuttleDamageState(x,d,s.turn);}}
  s.attacks=fire.results;s.pending=adjudication.pending.map(x=>({...x,targetId:fire.results.find(a=>a.id===x.attackId).targetId}));
- if(!adjudication.complete)return;
+ if(!adjudication.complete){
+  const p=s.pending[0],neutral=neutralGateChoice(s,p,die);
+  if(neutral){const key={system:'systemChoice',hitChart:'sideChoice',incoming:'incoming',fighterSlot:'fighterSlot',burstChoice:'burstChoices',epSlot:'epSlot',flashChoice:'flashChoices'}[p.type];if(!key)throw new RangeError('Unsupported neutral conventional damage choice');const old=s.choices[p.attackId]??{};s.choices[p.attackId]={...old,[key]:['burstChoice','flashChoice'].includes(p.type)?{...old[key],[p.index]:neutral.value}:neutral.value};return resolveShipTier(s,die,{attackShips,members,endTurn});}
+  return;
+ }
+ commitFixedGateDamage(s,adjudication.states);
  s.baseSectionChoices=adjudication.baseSectionLedger;
  if(s.operations)for(const f of s.fighterFlights||[]){const d=adjudication.states[f.id];if(d)Object.assign(f,stampFighterDamage(f,d,s.turn));const updates=s.defences.flatMap(x=>x.fighterUpdates||[]).filter(x=>x.id===f.id);for(const update of updates){mergeShadowPolarityHistory(f,update);if(update.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,update.lastWeaponTurn);for(const [key,value] of Object.entries(update.weaponHistory??{})) (f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const ship of s.ships){
   const t=trial(ship);if(adjudication.states[ship.id])t.condition.damage=adjudication.states[ship.id];if(adjudication.cssStates?.[ship.id])t.chameleon=adjudication.cssStates[ship.id];applyBurstJumpReset(t,s.turn);
   for(const exposure of adjudication.exposures??[])if(exposure.targetId===ship.id)applyExposure(t,{...exposure,turn:s.turn});
   const used=[...s.declarations.flatMap(d=>d.fire.shots.filter(x=>x.role==='offensive')),...s.defences.flatMap(d=>d.defence.assignments)];
-  for(const a of used.filter(x=>x.shipId===ship.id))if(!isCapacitorHull(hullProfile(t.libraryId)))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;
+  for(const a of used.filter(x=>x.shipId===ship.id)){commitBlastRound(t,hullProfile(t.libraryId),a,s.turn);if(!isCapacitorHull(hullProfile(t.libraryId)))t.weaponReadiness[a.mountId][a.gun].lastFiredTurn=s.turn;}
   for(const a of s.defences.flatMap(d=>d.defence.assignments).filter(x=>x.shipId===ship.id)){const h=hullProfile(t.libraryId),m=h.weaponMounts.find(m=>m.id===a.mountId),card=h.weapons.find(w=>w.id===m?.weaponId);if(card?.modeProfiles&&t.advancedSystems?.sustained?.[a.mountId]&&!t.advancedSystems.sustained[a.mountId].completed)commitAdvancedFire(t,{weapon:card,mountId:a.mountId,mode:'Pulse',hit:false});}
   for(const a of fire.results.filter(x=>x.shipId===ship.id&&!x.collateralFor)){
    const h=hullProfile(t.libraryId),m=h.weaponMounts.find(x=>x.id===a.mountId),weapon=h.weapons.find(w=>w.id===m.weaponId),out=adjudication.outcomes.find(x=>x.attackId===a.id);
@@ -189,4 +198,14 @@ export function resolveShipTier(s,die,{attackShips,members,endTurn}){
  }
  if(adjudication.epEffects?.length)s.electroPulseDropouts={turn:s.turn,shots:[],index:0,effects:adjudication.epEffects,applied:false};
  record(s,'damage_resolved',{outcomes:adjudication.outcomes,attacks:fire.results.map(darkMatterPublicAttack)});endTurn(s,die);
+}
+
+// Spend once at the authoritative completed-fire boundary, including misses.
+export function commitBlastRound(t,hull,order,turn){
+ if(!isBlastWeapon(hull.weaponMounts.find(m=>m.id===order.mountId)?.weaponId))return;
+ const history=t.weaponReadiness[order.mountId][order.gun];
+ if(history.lastBlastSpentTurn===turn)return;
+ const {state}=fireBlast({ammo:history.ammo},order.ammoType??'basic',hull.weaponMounts.find(m=>m.id===order.mountId).weaponId);
+ history.ammo=state.ammo;
+ history.lastBlastSpentTurn=turn;
 }

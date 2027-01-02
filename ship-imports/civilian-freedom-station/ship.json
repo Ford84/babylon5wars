@@ -87,7 +87,8 @@
         "capacity": 7,
         "launchRate": 6,
         "fighters": 6,
-        "shuttles": 1
+        "shuttles": 1,
+        "fighterInstallation": "external-standard"
       },
       {
         "systemId": "hangar_port",
@@ -95,7 +96,8 @@
         "capacity": 7,
         "launchRate": 6,
         "fighters": 6,
-        "shuttles": 1
+        "shuttles": 1,
+        "fighterInstallation": "external-standard"
       },
       {
         "systemId": "hangar_starboard",
@@ -103,7 +105,8 @@
         "capacity": 7,
         "launchRate": 6,
         "fighters": 6,
-        "shuttles": 1
+        "shuttles": 1,
+        "fighterInstallation": "external-standard"
       },
       {
         "systemId": "hangar_aft",
@@ -111,7 +114,8 @@
         "capacity": 7,
         "launchRate": 6,
         "fighters": 6,
-        "shuttles": 1
+        "shuttles": 1,
+        "fighterInstallation": "external-standard"
       }
     ]
   },

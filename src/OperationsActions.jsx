@@ -18,7 +18,15 @@ import {movementHeading,advanceHex} from '../shared/movement-rules.mjs';
 import {hexWorld,landscapePoint} from '../shared/map-camera.mjs';
 import {visibleJumpCells,jumpKey} from './jump-placement-ui.mjs';
 import {jumpFormationDirection,jumpEnvironment} from '../shared/jump-direction.mjs';
-export function JumpFormation(props){return props.detail.dimensionalTrial?<DimensionalJumpFormation {...props}/>:<OrdinaryJumpFormation {...props}/>;}
+export function JumpFormation(props){return props.detail.dimensionalTrial?<DimensionalJumpFormation {...props}/>:<><FixedGateActivation {...props}/><OrdinaryJumpFormation {...props}/></>;}
+function FixedGateActivation({detail,ship,send,busy}){
+ const [duration,setDuration]=useState(1);
+ const gate=detail.fixedInstallations?.find(p=>p.fixedGate);
+ if(!gate)return null;
+ const distance=hexDistance(ship,gate),maximum=gate.limits?.duration??0;
+ const eligible=gate.status==='closed'&&!gate.destroyed&&!gate.disrupted&&!gate.limits?.destroyed&&!gate.limits?.engineDestroyed&&detail.game.turn>=(gate.readyTurn??1)&&distance<=10&&maximum>0;
+ return <section className="panel"><h2>Neutral Fixed Jump Gate</h2><p>{gate.label} · {distance} Hexes · {gate.status}</p><label>Opening Duration<select value={Math.min(duration,maximum||1)} disabled={busy||!eligible} onChange={e=>setDuration(Number(e.target.value))}>{Array.from({length:maximum},(_,i)=><option key={i+1} value={i+1}>{i+1} Turns</option>)}</select></label><button disabled={busy||!eligible} onClick={()=>send({type:'jump',open:false,fixedGateRequest:{pointId:gate.id,duration:Math.min(duration,maximum)}})}>Request Fixed Gate Activation</button><p>Requests resolve after all ships complete jump formation. Closest eligible request takes precedence.</p></section>;
+}
 function DimensionalJumpFormation({detail,ship,send,busy}){
  const destination=jumpDestination(detail.game.map_environment),bounds=MAP_PRESETS[detail.game.map_preset],locations=(detail.dimensionalLocations??[]).filter(l=>l.dimension===destination&&(l.local||l.scan)&&l.contacts.length),[target,setTarget]=useState('sfa'),[q,setQ]=useState(ship.q),[r,setR]=useState(ship.r),[facing,setFacing]=useState(ship.facing),[reverse,setReverse]=useState(false),[localQ,setLocalQ]=useState(ship.q),[localR,setLocalR]=useState(ship.r),[localFacing,setLocalFacing]=useState(ship.facing),a=detail.jumpStatus[ship.id];
  const canReverse=detail.simultaneous&&detail.game.map_environment==='hyperspace'&&locations.length>0,reverseActive=canReverse&&reverse,localFree=!detail.jumpPoints.some(p=>p.q===(reverseActive?localQ:ship.q)&&p.r===(reverseActive?localR:ship.r)),valid=reverseActive?target!=='sfa'&&locations.some(l=>l.id===target)&&boardContains(bounds,{q,r})&&boardContains(bounds,{q:localQ,r:localR})&&hexDistance(ship,{q:localQ,r:localR})<=jumpPointRange(jumpHullProfile(ship.public_state?.libraryId)):target==='sfa'||locations.some(l=>l.id===target)&&boardContains(bounds,{q,r});

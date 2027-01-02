@@ -24,15 +24,19 @@ Run `npm run import:ship -- ./bundle` to inspect the bundle. The capability repo
 New factions must also have real fleet/race, craft and racial-mechanic support where required. Existing Centauri and Minbari imports retain their current rules. Adding a model alone does not establish faction gameplay support.
 
 ## 3. Transpose the original SCS to SVG
+
+For variants requiring inserted cards or components, use the [SCS artwork catalogue](scs-artwork-catalogue.md) to copy source-derived SVG fragments. Review placement, labels, damage cells and arcs against the target source before completing the sheet.
 Use the existing PDF converter and original vector artwork. Prepare static `<ship>-v<number>-schematic.svg` and editable `<ship>-live.svg`. The live SVG has editable text, project fonts and the original 612 × 792 coordinates. For example:
 
 ```sh
 python scripts/import-scs.py ./bundle/source.pdf ./bundle/example-live.svg --schematic ./bundle/example-v1-schematic.svg
 ```
 
-Install the pinned Python requirements. Use the actual original revision, review font mappings, and retain accurate system damage rectangles. The optional --schematic argument exports the original PDF as paths in the same invocation. Inspect the live SVG and its damage alignment; check against the source, not a generated record. Original PDFs and fonts are not added to Git.
+Install the pinned Python requirements. Use the actual original revision, review font mappings, and retain accurate system damage rectangles. The optional --schematic argument outlines the mapped live text using the project font files in the same invocation. This avoids PDF renderer font fallback in the static companion. Install the pinned Python requirements and use --font-dir to select a local copy of the project fonts if needed. The editable SVG requires the project fonts in the viewer. To make a portable schematic from an existing mapped live SVG, run `python scripts/import-scs.py --outline-svg existing-live.svg new-schematic.svg`. Unknown fonts and unsupported text layouts stop the export. Inspect the live SVG and its damage alignment; check against the source, not a generated record. Original PDFs and fonts are not added to Git.
 
 ### 3a. Mandatory historical SCS typography review
+
+The generated armour marker style uses Engravers Gothic BT at 8.44 units before fitting. Generated weapon mount numbers use Omni Black at 11.25 units. The standard arc symbol is 20 units square, including its seven-hex grid. Preserve source-specific typography and dimensions when migrating an existing sheet. Use the reviewed shared weapon card for placement; generated record cards are reference material only.
 
 For **every** historical SCS configuration, including changes to already registered sheets:
 
@@ -78,6 +82,8 @@ npm run import:ship -- ./bundle --apply
 ```
 
 The first command is read-only; the second registers the hull and SCS modules, shared catalogue references, assets and reviewed availability together. It preserves the transcribed JSON and leaves the original PDF local. Unreviewed ready bundles cannot register; unknown mechanics remain in development. Use `--batch` for a directory of bundles, with the same review required for each ready ship. Use a clean checkout; don't run simultaneous imports. Verify the diff and open one PR.
+
+The importer checks compact SCS encoding on dry runs and writes catalogue type references on registration. The reviewed `ship.json` remains in its original expanded format. Source identifiers, armour, properties and damage-cell coordinates must round-trip exactly through the runtime decoder. Regular grids are stored as grids where possible; irregular cells retain their exact rectangles. An unregistered type or a lossy conversion stops registration with an error. Register and review genuinely new component types before importing them. Each deployed ship receives independent mutable damage tracks.
 
 ## Optional model
 Omit modelUrl/modelFormat/modelConfig when no model is available. A generic tactical token is used; the ship remains selectable and its SCS remains accessible. A later model registration/replacement is separate. If supplying a model, validate the bytes and identity, orientation, scale, and declared reuse relationship; no mandatory fleet-wide graphical test. Do not substitute the Vorchan for an unrelated model-less hull.

@@ -1,0 +1,6386 @@
+{
+  "version": 1,
+  "status": "draft-needs-visual-review",
+  "drafts": {
+    "kind:aegis-sensor-pod": {
+      "system": "kind:aegis-sensor-pod",
+      "sourceComponentId": "component-earth-hyperion-aegis-cruiser-v2-2e-sf-aegis-pod-port",
+      "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+      "sourceSha256": "3c33ed408c30a0ecd587254da494aac6d479fd1cd410944da16c74c77726bd08",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2266",
+          "scscan2267",
+          "scscan2270",
+          "scscan2271",
+          "scscan2272",
+          "scscan2273",
+          "scscan2274",
+          "scscan2275",
+          "scscan2276",
+          "scscan2277",
+          "scscan2278",
+          "scscan2279",
+          "scscan2280"
+        ],
+        "viewBox": [
+          172.375,
+          346.909,
+          33.25,
+          46.466
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2266",
+          "scscan2267",
+          "scscan2270",
+          "scscan2271",
+          "scscan2272",
+          "scscan2273",
+          "scscan2274",
+          "scscan2275",
+          "scscan2276",
+          "scscan2277",
+          "scscan2278",
+          "scscan2279"
+        ],
+        "viewBox": [
+          172.375,
+          346.909,
+          33.25,
+          46.466
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "2063b093ae52827524993a4be7d1c3153b4578b9c2c8eaae4cd1f79d736c9da4",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:capacitor": {
+      "system": "kind:capacitor",
+      "sourceComponentId": "component-vorlon-heavy-carrier-v2-2e-sf-power-capacitor",
+      "source": "public/images/vorlon-heavy-carrier-live.svg",
+      "sourceSha256": "2dce97fd7e7c79c2ae2be5ba1cf63ca8f7e72ae496cb5ee49a139fa4edcdd5f3",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2060",
+          "scscan2061",
+          "scscan2062",
+          "scscan2063",
+          "scscan2064",
+          "scscan2065",
+          "scscan2066",
+          "scscan2067",
+          "scscan2068",
+          "scscan2069",
+          "scscan2070",
+          "scscan2071",
+          "scscan2072",
+          "scscan2073",
+          "scscan2074",
+          "scscan2075",
+          "scscan2076",
+          "scscan2077",
+          "scscan2078",
+          "scscan2079",
+          "scscan2080",
+          "scscan2081",
+          "scscan2082",
+          "scscan2083",
+          "scscan2084",
+          "scscan2085",
+          "scscan2086",
+          "scscan2087",
+          "scscan2088",
+          "scscan2089",
+          "scscan2090",
+          "scscan2091",
+          "scscan2092",
+          "scscan2093",
+          "scscan2094",
+          "scscan2095",
+          "scscan2096",
+          "scscan2097",
+          "scscan2098",
+          "scscan2099",
+          "scscan2100",
+          "scscan2101",
+          "scscan2102",
+          "scscan2103",
+          "scscan2104",
+          "scscan2105",
+          "scscan2106",
+          "scscan2107",
+          "scscan2108",
+          "scscan2109",
+          "scscan2110",
+          "scscan2111",
+          "scscan2112",
+          "scscan2113",
+          "scscan2114",
+          "scscan2115",
+          "scscan2116",
+          "scscan2117",
+          "scscan2118",
+          "scscan2119",
+          "scscan2120",
+          "scscan2121",
+          "scscan2122",
+          "scscan2123",
+          "scscan2124",
+          "scscan2125",
+          "scscan2126",
+          "scscan2158"
+        ],
+        "viewBox": [
+          228.625,
+          594.125,
+          49.0,
+          76.0
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2060",
+          "scscan2061",
+          "scscan2062",
+          "scscan2063",
+          "scscan2064",
+          "scscan2065",
+          "scscan2066",
+          "scscan2067",
+          "scscan2068",
+          "scscan2069",
+          "scscan2070",
+          "scscan2071",
+          "scscan2072",
+          "scscan2073",
+          "scscan2074",
+          "scscan2075",
+          "scscan2076",
+          "scscan2077",
+          "scscan2078",
+          "scscan2079",
+          "scscan2080",
+          "scscan2081",
+          "scscan2082",
+          "scscan2083",
+          "scscan2084",
+          "scscan2085",
+          "scscan2086",
+          "scscan2087",
+          "scscan2088",
+          "scscan2089",
+          "scscan2090",
+          "scscan2091",
+          "scscan2092",
+          "scscan2093",
+          "scscan2094",
+          "scscan2095",
+          "scscan2096",
+          "scscan2097",
+          "scscan2098",
+          "scscan2099",
+          "scscan2100",
+          "scscan2101",
+          "scscan2102",
+          "scscan2103",
+          "scscan2104",
+          "scscan2105",
+          "scscan2106",
+          "scscan2107",
+          "scscan2108",
+          "scscan2109",
+          "scscan2110",
+          "scscan2111",
+          "scscan2112",
+          "scscan2113",
+          "scscan2114",
+          "scscan2115",
+          "scscan2116",
+          "scscan2117",
+          "scscan2118",
+          "scscan2119",
+          "scscan2120",
+          "scscan2121",
+          "scscan2122",
+          "scscan2123",
+          "scscan2124",
+          "scscan2125",
+          "scscan2126"
+        ],
+        "viewBox": [
+          228.625,
+          594.125,
+          49.0,
+          76.0
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "5c0cbfe70181ee8ad15a36a75904de9f1cc77881a791efe7e779adb77e4f05ca",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:command": {
+      "system": "kind:command",
+      "sourceComponentId": "component-centauri-daverous-v2-2e-wcr-command",
+      "source": "public/images/centauri-daverous-v2-2e-wcr-live.svg",
+      "sourceSha256": "68d0cdd3ec8de6e468b01a7504452d6189f522c668f61e75847fc55d25b4b0aa",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1401",
+          "scscan1402",
+          "scscan1403",
+          "scscan1404",
+          "scscan1405",
+          "scscan1406",
+          "scscan1407",
+          "scscan1408",
+          "scscan1409",
+          "scscan1410",
+          "scscan1411",
+          "scscan1412",
+          "scscan1413",
+          "scscan1414",
+          "scscan1415",
+          "scscan1416",
+          "scscan1417",
+          "scscan1418",
+          "scscan1419",
+          "scscan1420",
+          "scscan1421",
+          "scscan1422",
+          "scscan1423",
+          "scscan1424",
+          "scscan1425",
+          "scscan1426",
+          "scscan1427",
+          "scscan1428",
+          "scscan1429",
+          "scscan1430",
+          "scscan1431",
+          "scscan1432",
+          "scscan1433",
+          "scscan1434",
+          "scscan1435",
+          "scscan1436",
+          "scscan1437",
+          "scscan1438",
+          "scscan1439",
+          "scscan1440",
+          "scscan1441",
+          "scscan1442",
+          "scscan1443",
+          "scscan1444",
+          "scscan1445",
+          "scscan1446",
+          "scscan1447",
+          "scscan1448",
+          "scscan1449",
+          "scscan1450",
+          "scscan1451",
+          "scscan1452"
+        ],
+        "viewBox": [
+          360.625,
+          439.375,
+          45.5,
+          45.5
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1401",
+          "scscan1402",
+          "scscan1403",
+          "scscan1404",
+          "scscan1405",
+          "scscan1406",
+          "scscan1407",
+          "scscan1408",
+          "scscan1409",
+          "scscan1410",
+          "scscan1411",
+          "scscan1412",
+          "scscan1413",
+          "scscan1414",
+          "scscan1415",
+          "scscan1416",
+          "scscan1417",
+          "scscan1418",
+          "scscan1419",
+          "scscan1420",
+          "scscan1421",
+          "scscan1422",
+          "scscan1423",
+          "scscan1424",
+          "scscan1425",
+          "scscan1426",
+          "scscan1427",
+          "scscan1428",
+          "scscan1429",
+          "scscan1430",
+          "scscan1431",
+          "scscan1432",
+          "scscan1433",
+          "scscan1434",
+          "scscan1435",
+          "scscan1436",
+          "scscan1437",
+          "scscan1438",
+          "scscan1439",
+          "scscan1440",
+          "scscan1441",
+          "scscan1442",
+          "scscan1443",
+          "scscan1444",
+          "scscan1445",
+          "scscan1446",
+          "scscan1447",
+          "scscan1448",
+          "scscan1449",
+          "scscan1450",
+          "scscan1451",
+          "scscan1452"
+        ],
+        "viewBox": [
+          360.625,
+          439.375,
+          45.5,
+          45.5
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "08603dc04d84ae9d394ebb0ad8d1e9b50a07d3969388e102e1b5a3cbd64aff55",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:control": {
+      "system": "kind:control",
+      "sourceComponentId": "component-narn-dsharda-pulse-v1-2e-rp2-control",
+      "source": "public/images/narn-dsharda-pulse-live.svg",
+      "sourceSha256": "0f7a7ce18d1bcd452492a925cb10f01a2881c69539ac59637a216c2ce5b6c615",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan640",
+          "scscan641",
+          "scscan642",
+          "scscan643",
+          "scscan644",
+          "scscan645",
+          "scscan646",
+          "scscan647",
+          "scscan648",
+          "scscan649",
+          "scscan650",
+          "scscan651",
+          "scscan652",
+          "scscan653",
+          "scscan654",
+          "scscan655",
+          "scscan656"
+        ],
+        "viewBox": [
+          194.14,
+          382.619,
+          42.655,
+          40.1355
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan640",
+          "scscan641",
+          "scscan642",
+          "scscan643",
+          "scscan644",
+          "scscan645",
+          "scscan646",
+          "scscan647",
+          "scscan648",
+          "scscan649",
+          "scscan650",
+          "scscan651",
+          "scscan652",
+          "scscan653",
+          "scscan654",
+          "scscan655"
+        ],
+        "viewBox": [
+          194.14,
+          382.619,
+          42.655,
+          40.1355
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "615f4fd428a3be77257dc67ac5ee24b75cbf1095dd797e96ec8b6cd21183ff1d",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:drive": {
+      "system": "kind:drive",
+      "sourceComponentId": "component-minbari-blue-dwarf-v1-4-r1-drive",
+      "source": "public/images/minbari-blue-dwarf-v1-4-r1-live.svg",
+      "sourceSha256": "843fdf395a4179b0b78a3a6d87a00db6e6ead845e6a3c7657ee886c7b4cc92ca",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan532",
+          "scscan533",
+          "scscan534",
+          "scscan535",
+          "scscan536",
+          "scscan537",
+          "scscan538",
+          "scscan539",
+          "scscan540",
+          "scscan541",
+          "scscan542",
+          "scscan543",
+          "scscan544",
+          "scscan545",
+          "scscan546",
+          "scscan547",
+          "scscan548",
+          "scscan549",
+          "scscan550",
+          "scscan551",
+          "scscan552",
+          "scscan553",
+          "scscan557"
+        ],
+        "viewBox": [
+          151.602,
+          392.158,
+          46.7163,
+          40.1967
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan532",
+          "scscan533",
+          "scscan534",
+          "scscan535",
+          "scscan536",
+          "scscan537",
+          "scscan538",
+          "scscan539",
+          "scscan540",
+          "scscan541",
+          "scscan542",
+          "scscan543",
+          "scscan544",
+          "scscan545",
+          "scscan546",
+          "scscan547",
+          "scscan548",
+          "scscan549",
+          "scscan550",
+          "scscan551",
+          "scscan552",
+          "scscan553"
+        ],
+        "viewBox": [
+          151.602,
+          392.158,
+          46.7163,
+          40.1967
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "adf4ccc5f1b0d43529acd65020bafec654a53adc9d3a33047e741b560f417472",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:energy-diffuser": {
+      "system": "kind:energy-diffuser",
+      "sourceComponentId": "component-shadow-battle-cruiser-v1-2e-wa-diffuser-port-forward",
+      "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+      "sourceSha256": "7f3bdb32acab355371782264423cb32efd09f1485afc4308c36b4ed2ae58c324",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1107",
+          "scscan1108",
+          "scscan1109",
+          "scscan1110",
+          "scscan1111",
+          "scscan1112",
+          "scscan1120",
+          "scscan1125",
+          "scscan1126",
+          "scscan1127",
+          "scscan1128",
+          "scscan1129",
+          "scscan1130",
+          "scscan1131",
+          "scscan1132",
+          "scscan1133",
+          "scscan1134",
+          "scscan1135",
+          "scscan1136",
+          "scscan1137",
+          "scscan1138",
+          "scscan1139",
+          "scscan1140",
+          "scscan1141",
+          "scscan1142",
+          "scscan1143",
+          "scscan1144",
+          "scscan1145"
+        ],
+        "viewBox": [
+          45.4233,
+          399.002,
+          112.1503,
+          76.1084
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1107",
+          "scscan1108",
+          "scscan1109",
+          "scscan1110",
+          "scscan1111",
+          "scscan1112",
+          "scscan1120",
+          "scscan1125",
+          "scscan1126",
+          "scscan1127",
+          "scscan1128",
+          "scscan1129",
+          "scscan1130",
+          "scscan1131",
+          "scscan1132",
+          "scscan1133",
+          "scscan1134",
+          "scscan1135",
+          "scscan1136",
+          "scscan1137",
+          "scscan1138",
+          "scscan1139",
+          "scscan1140",
+          "scscan1141",
+          "scscan1142",
+          "scscan1143",
+          "scscan1144"
+        ],
+        "viewBox": [
+          45.4233,
+          399.002,
+          112.1503,
+          76.1084
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "e4045d8a3df69679bb5eacb946e84f3cb6596f61c0cb7d7726ca4f17b61e3b6a",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:engine": {
+      "system": "kind:engine",
+      "sourceComponentId": "component-earth-hermes-v2-2e-sf-engine",
+      "source": "public/images/earth-hermes-live.svg",
+      "sourceSha256": "1ff77599576b6a6dd542653eb7b1396df3220c481553fb79920ac8e2fca83051",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan172",
+          "scscan173",
+          "scscan174",
+          "scscan175",
+          "scscan176",
+          "scscan177",
+          "scscan178",
+          "scscan179",
+          "scscan180",
+          "scscan181",
+          "scscan182",
+          "scscan183",
+          "scscan184",
+          "scscan185",
+          "scscan186",
+          "scscan187",
+          "scscan188",
+          "scscan189",
+          "scscan190",
+          "scscan191",
+          "scscan192",
+          "scscan193",
+          "scscan194",
+          "scscan195",
+          "scscan196",
+          "scscan197",
+          "scscan198",
+          "scscan199",
+          "scscan200",
+          "scscan201",
+          "scscan202",
+          "scscan203",
+          "scscan422"
+        ],
+        "viewBox": [
+          329.875,
+          540.125,
+          53.5,
+          35.9053
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan172",
+          "scscan173",
+          "scscan174",
+          "scscan175",
+          "scscan176",
+          "scscan177",
+          "scscan178",
+          "scscan179",
+          "scscan180",
+          "scscan181",
+          "scscan182",
+          "scscan183",
+          "scscan184",
+          "scscan185",
+          "scscan186",
+          "scscan187",
+          "scscan188",
+          "scscan189",
+          "scscan190",
+          "scscan191",
+          "scscan192",
+          "scscan193",
+          "scscan194",
+          "scscan195",
+          "scscan196",
+          "scscan197",
+          "scscan198",
+          "scscan199",
+          "scscan200",
+          "scscan201",
+          "scscan202",
+          "scscan203"
+        ],
+        "viewBox": [
+          329.875,
+          540.125,
+          53.5,
+          35.9053
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "c408639be2633ac21f73c8096d906101ef4dec8c4bc474e3fad253745b473a84",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:passengers": {
+      "system": "kind:passengers",
+      "sourceComponentId": "component-civilian-passenger-liner-v1-2e-rpp-passengers-a",
+      "source": "public/images/civilian-passenger-liner-live.svg",
+      "sourceSha256": "5ac8286a950179c45e9553ba094102f81ff53468afb3180eba63401ee83d48e8",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan501",
+          "scscan502",
+          "passengers_a:37",
+          "scscan503",
+          "passengers_a:38",
+          "scscan504",
+          "passengers_a:39",
+          "scscan505",
+          "passengers_a:40",
+          "scscan506",
+          "passengers_a:33",
+          "scscan507",
+          "passengers_a:34",
+          "scscan508",
+          "passengers_a:35",
+          "scscan509",
+          "passengers_a:36",
+          "scscan510",
+          "passengers_a:25",
+          "scscan511",
+          "passengers_a:29",
+          "scscan512",
+          "passengers_a:26",
+          "scscan513",
+          "passengers_a:30",
+          "scscan514",
+          "passengers_a:27",
+          "scscan515",
+          "passengers_a:31",
+          "scscan516",
+          "passengers_a:28",
+          "scscan517",
+          "passengers_a:32",
+          "scscan518",
+          "passengers_a:13",
+          "scscan519",
+          "passengers_a:17",
+          "scscan520",
+          "passengers_a:21",
+          "scscan521",
+          "passengers_a:14",
+          "scscan522",
+          "passengers_a:18",
+          "scscan523",
+          "passengers_a:22",
+          "scscan524",
+          "passengers_a:15",
+          "scscan525",
+          "passengers_a:19",
+          "scscan526",
+          "passengers_a:23",
+          "scscan527",
+          "passengers_a:16",
+          "scscan528",
+          "passengers_a:20",
+          "scscan529",
+          "passengers_a:24",
+          "scscan530",
+          "passengers_a:9",
+          "scscan531",
+          "passengers_a:10",
+          "scscan532",
+          "passengers_a:11",
+          "scscan533",
+          "passengers_a:12",
+          "scscan534",
+          "passengers_a:5",
+          "scscan535",
+          "passengers_a:6",
+          "scscan536",
+          "passengers_a:7",
+          "scscan537",
+          "passengers_a:8",
+          "scscan538",
+          "passengers_a:1",
+          "scscan539",
+          "passengers_a:2",
+          "scscan540",
+          "passengers_a:3",
+          "scscan541",
+          "passengers_a:4",
+          "scscan542",
+          "scscan599",
+          "scscan600"
+        ],
+        "viewBox": [
+          210.625,
+          461.375,
+          42.25,
+          87.25
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan501",
+          "scscan502",
+          "passengers_a:37",
+          "scscan503",
+          "passengers_a:38",
+          "scscan504",
+          "passengers_a:39",
+          "scscan505",
+          "passengers_a:40",
+          "scscan506",
+          "passengers_a:33",
+          "scscan507",
+          "passengers_a:34",
+          "scscan508",
+          "passengers_a:35",
+          "scscan509",
+          "passengers_a:36",
+          "scscan510",
+          "passengers_a:25",
+          "scscan511",
+          "passengers_a:29",
+          "scscan512",
+          "passengers_a:26",
+          "scscan513",
+          "passengers_a:30",
+          "scscan514",
+          "passengers_a:27",
+          "scscan515",
+          "passengers_a:31",
+          "scscan516",
+          "passengers_a:28",
+          "scscan517",
+          "passengers_a:32",
+          "scscan518",
+          "passengers_a:13",
+          "scscan519",
+          "passengers_a:17",
+          "scscan520",
+          "passengers_a:21",
+          "scscan521",
+          "passengers_a:14",
+          "scscan522",
+          "passengers_a:18",
+          "scscan523",
+          "passengers_a:22",
+          "scscan524",
+          "passengers_a:15",
+          "scscan525",
+          "passengers_a:19",
+          "scscan526",
+          "passengers_a:23",
+          "scscan527",
+          "passengers_a:16",
+          "scscan528",
+          "passengers_a:20",
+          "scscan529",
+          "passengers_a:24",
+          "scscan530",
+          "passengers_a:9",
+          "scscan531",
+          "passengers_a:10",
+          "scscan532",
+          "passengers_a:11",
+          "scscan533",
+          "passengers_a:12",
+          "scscan534",
+          "passengers_a:5",
+          "scscan535",
+          "passengers_a:6",
+          "scscan536",
+          "passengers_a:7",
+          "scscan537",
+          "passengers_a:8",
+          "scscan538",
+          "passengers_a:1",
+          "scscan539",
+          "passengers_a:2",
+          "scscan540",
+          "passengers_a:3",
+          "scscan541",
+          "passengers_a:4",
+          "scscan542"
+        ],
+        "viewBox": [
+          210.625,
+          461.375,
+          42.25,
+          87.25
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "2d1bbfcf5e551bcbd9c1954b67aba0e727df258776a614229f6646537d7da23c",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:phasing-drive": {
+      "system": "kind:phasing-drive",
+      "sourceComponentId": "component-shadow-strike-destroyer-v4-2e-v4-phasing-drive",
+      "source": "public/images/shadow-strike-destroyer-v4-2e-v4-live.svg",
+      "sourceSha256": "aa2ada14fe3b3c21c3127313e0db8367f4e8ef74a8f4612db0272404cd530e1e",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan211",
+          "scscan212",
+          "scscan213",
+          "scscan214",
+          "scscan215",
+          "scscan216",
+          "scscan217",
+          "scscan218",
+          "scscan219",
+          "scscan220",
+          "scscan221",
+          "scscan222",
+          "scscan223",
+          "scscan224",
+          "scscan225",
+          "scscan226",
+          "scscan227",
+          "scscan228",
+          "scscan229",
+          "scscan230",
+          "scscan231",
+          "scscan232",
+          "scscan233",
+          "scscan234",
+          "scscan235",
+          "scscan236",
+          "scscan237",
+          "scscan238",
+          "scscan239",
+          "scscan240",
+          "scscan241",
+          "scscan242",
+          "scscan243",
+          "scscan244",
+          "scscan245",
+          "scscan246",
+          "scscan247",
+          "scscan248",
+          "scscan249",
+          "scscan250",
+          "scscan253",
+          "scscan254",
+          "scscan255",
+          "scscan256",
+          "scscan257",
+          "scscan258",
+          "scscan259",
+          "scscan260"
+        ],
+        "viewBox": [
+          282.625,
+          504.068,
+          49.0,
+          58.1145
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan211",
+          "scscan212",
+          "scscan213",
+          "scscan214",
+          "scscan215",
+          "scscan216",
+          "scscan217",
+          "scscan218",
+          "scscan219",
+          "scscan220",
+          "scscan221",
+          "scscan222",
+          "scscan223",
+          "scscan224",
+          "scscan225",
+          "scscan226",
+          "scscan227",
+          "scscan228",
+          "scscan229",
+          "scscan230",
+          "scscan231",
+          "scscan232",
+          "scscan233",
+          "scscan234",
+          "scscan235",
+          "scscan236",
+          "scscan237",
+          "scscan238",
+          "scscan239",
+          "scscan240",
+          "scscan241",
+          "scscan242",
+          "scscan243",
+          "scscan244",
+          "scscan245",
+          "scscan246",
+          "scscan247",
+          "scscan248",
+          "scscan249",
+          "scscan250",
+          "scscan253",
+          "scscan254",
+          "scscan255",
+          "scscan256",
+          "scscan257",
+          "scscan258",
+          "scscan259",
+          "scscan260"
+        ],
+        "viewBox": [
+          282.625,
+          504.068,
+          49.0,
+          58.1145
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "42f563107731303b5b81f91383481705cb2601a81006f4ec8f400703d88254f5",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:regenerative-generator": {
+      "system": "kind:regenerative-generator",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-regen-generator",
+      "source": "public/images/federation-constellation-live.svg",
+      "sourceSha256": "a25e823cfa6e29b00562a1d20cd11c35d65805283566dc73eb20422814abe894",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2560",
+          "scscan2561",
+          "scscan2562",
+          "scscan2563",
+          "scscan2564",
+          "scscan2565",
+          "scscan2600",
+          "scscan2601",
+          "scscan2602",
+          "scscan2603",
+          "scscan2604",
+          "scscan2605",
+          "scscan2606",
+          "scscan2607",
+          "scscan2608",
+          "scscan2609",
+          "scscan2610",
+          "scscan2611",
+          "scscan2612",
+          "scscan2613",
+          "scscan2614",
+          "scscan2615",
+          "scscan2616",
+          "scscan2617",
+          "scscan2618",
+          "scscan2619",
+          "scscan2620",
+          "scscan2621",
+          "scscan2622",
+          "scscan2623",
+          "scscan2699"
+        ],
+        "viewBox": [
+          361.594,
+          364.263,
+          63.2496,
+          38.9885
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2560",
+          "scscan2561",
+          "scscan2562",
+          "scscan2563",
+          "scscan2564",
+          "scscan2565",
+          "scscan2600",
+          "scscan2601",
+          "scscan2602",
+          "scscan2603",
+          "scscan2604",
+          "scscan2605",
+          "scscan2606",
+          "scscan2607",
+          "scscan2608",
+          "scscan2609",
+          "scscan2610",
+          "scscan2611",
+          "scscan2612",
+          "scscan2613",
+          "scscan2614",
+          "scscan2615",
+          "scscan2616",
+          "scscan2617",
+          "scscan2618",
+          "scscan2619",
+          "scscan2620",
+          "scscan2621",
+          "scscan2622",
+          "scscan2623",
+          "scscan2699"
+        ],
+        "viewBox": [
+          361.594,
+          364.263,
+          63.2496,
+          38.9885
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "902ce335144ffc34ef887684cc6d2e5036bb99fc627884ecdd67d53602ffd90e",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:regenerative-projector": {
+      "system": "kind:regenerative-projector",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-regen-1",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan960",
+          "scscan962",
+          "scscan963",
+          "scscan964",
+          "scscan965",
+          "scscan966",
+          "scscan967",
+          "scscan968"
+        ],
+        "viewBox": [
+          163.075,
+          494.575,
+          35.85,
+          26.8738
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan960",
+          "scscan962",
+          "scscan963",
+          "scscan964",
+          "scscan965",
+          "scscan966",
+          "scscan967",
+          "scscan968"
+        ],
+        "viewBox": [
+          163.075,
+          494.575,
+          35.85,
+          26.8738
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "e32b3d3e570352908216b7fc3b14ab43f7527e569ebb45946557fb612212ec03",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:reload-rack": {
+      "system": "kind:reload-rack",
+      "sourceComponentId": "component-earth-hyperion-missile-cruiser-v2-2e-sf-reload-rack",
+      "source": "public/images/earth-hyperion-missile-cruiser-live.svg",
+      "sourceSha256": "9072180f24d526a8fa8c41438c13ca3481cf52cafb71684da51b947506d98f35",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2317",
+          "scscan2318",
+          "scscan2319",
+          "scscan2320",
+          "scscan2321",
+          "scscan2322",
+          "scscan2323",
+          "scscan2324",
+          "scscan2325",
+          "scscan2326",
+          "scscan2327",
+          "scscan2328",
+          "scscan2329",
+          "scscan2330",
+          "scscan2331",
+          "scscan2332",
+          "scscan2333",
+          "scscan2334",
+          "scscan2335",
+          "scscan2336"
+        ],
+        "viewBox": [
+          288.845,
+          341.97,
+          45.5607,
+          44.6553
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2317",
+          "scscan2318",
+          "scscan2319",
+          "scscan2320",
+          "scscan2321",
+          "scscan2322",
+          "scscan2323",
+          "scscan2324",
+          "scscan2325",
+          "scscan2326",
+          "scscan2327",
+          "scscan2328",
+          "scscan2329",
+          "scscan2330",
+          "scscan2331",
+          "scscan2332",
+          "scscan2333",
+          "scscan2334",
+          "scscan2335",
+          "scscan2336"
+        ],
+        "viewBox": [
+          288.845,
+          341.97,
+          45.5607,
+          44.6553
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "0f4f0609698b67196eb2df81a8a4d289f8f2dc9bf62be3790be85b1db8af3b25",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:sensor": {
+      "system": "kind:sensor",
+      "sourceComponentId": "component-centauri-centurion-v2-2e-sf-sensors",
+      "source": "public/images/centurion-live.svg",
+      "sourceSha256": "62446675ad416503c949f3a9b40bb8e5f33fddbb91291221b0f67cb9c5c31afe",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan310",
+          "scscan311",
+          "scscan312",
+          "scscan313",
+          "scscan314",
+          "scscan315",
+          "scscan316",
+          "scscan317",
+          "scscan318",
+          "scscan319",
+          "scscan320",
+          "scscan321",
+          "scscan322",
+          "scscan323",
+          "scscan324",
+          "scscan325",
+          "scscan326",
+          "scscan327",
+          "scscan328",
+          "scscan329",
+          "scscan330",
+          "scscan331",
+          "scscan332",
+          "scscan333",
+          "scscan334",
+          "scscan335",
+          "scscan336",
+          "scscan337",
+          "scscan338",
+          "scscan339",
+          "scscan340",
+          "scscan341",
+          "scscan342",
+          "scscan343",
+          "scscan344",
+          "scscan345",
+          "scscan346",
+          "scscan347",
+          "scscan348",
+          "scscan349",
+          "scscan350",
+          "scscan351",
+          "scscan355"
+        ],
+        "viewBox": [
+          230.875,
+          427.625,
+          53.5,
+          41.9053
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan310",
+          "scscan311",
+          "scscan312",
+          "scscan313",
+          "scscan314",
+          "scscan315",
+          "scscan316",
+          "scscan317",
+          "scscan318",
+          "scscan319",
+          "scscan320",
+          "scscan321",
+          "scscan322",
+          "scscan323",
+          "scscan324",
+          "scscan325",
+          "scscan326",
+          "scscan327",
+          "scscan328",
+          "scscan329",
+          "scscan330",
+          "scscan331",
+          "scscan332",
+          "scscan333",
+          "scscan334",
+          "scscan335",
+          "scscan336",
+          "scscan337",
+          "scscan338",
+          "scscan339",
+          "scscan340",
+          "scscan341",
+          "scscan342",
+          "scscan343",
+          "scscan344",
+          "scscan345",
+          "scscan346",
+          "scscan347",
+          "scscan348",
+          "scscan349",
+          "scscan350",
+          "scscan351"
+        ],
+        "viewBox": [
+          230.875,
+          427.625,
+          53.5,
+          41.9053
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "4eaadfc82e64cc96b6d88459144f65dd3b76559e628ffbcca1b17508e675055c",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:thruster": {
+      "system": "kind:thruster",
+      "sourceComponentId": "component-centauri-balcirax-v3-2e-wcr-retro-port",
+      "source": "public/images/centauri-balcirax-v3-2e-wcr-live.svg",
+      "sourceSha256": "db50e590202d5d63456a667592d65c46799865bdde1507510ed4ae68d29064dd",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan19",
+          "scscan20",
+          "scscan21",
+          "scscan22",
+          "scscan23",
+          "scscan24",
+          "scscan25",
+          "scscan26",
+          "scscan27",
+          "scscan28",
+          "scscan29",
+          "scscan30",
+          "scscan31",
+          "scscan32",
+          "scscan33",
+          "scscan34",
+          "scscan35",
+          "scscan36",
+          "scscan37",
+          "scscan38",
+          "scscan39",
+          "scscan40",
+          "scscan41",
+          "scscan42",
+          "scscan43",
+          "scscan44",
+          "scscan71",
+          "scscan72",
+          "scscan392"
+        ],
+        "viewBox": [
+          238.75,
+          324.845,
+          37.75,
+          38.2803
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan19",
+          "scscan20",
+          "scscan21",
+          "scscan22",
+          "scscan23",
+          "scscan24",
+          "scscan25",
+          "scscan26",
+          "scscan27",
+          "scscan28",
+          "scscan29",
+          "scscan30",
+          "scscan31",
+          "scscan32",
+          "scscan33",
+          "scscan34",
+          "scscan35",
+          "scscan36",
+          "scscan37",
+          "scscan38",
+          "scscan39",
+          "scscan40",
+          "scscan41",
+          "scscan42",
+          "scscan43",
+          "scscan44",
+          "scscan71",
+          "scscan72"
+        ],
+        "viewBox": [
+          238.75,
+          324.845,
+          37.75,
+          38.2803
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "1ce9bd72e724fe5694144fa5191afb6eecc714fd46d7b656c4e6a739b9affac0",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:tractor": {
+      "system": "kind:tractor",
+      "sourceComponentId": "component-centauri-secundus-v2-2e-sf-tractor-9",
+      "source": "public/images/secundus-live.svg",
+      "sourceSha256": "1482377099673ea192176736250983aad37b6299603b1a8394fca257558a14b4",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan3693",
+          "scscan3694",
+          "scscan3695",
+          "tractor_9:2",
+          "scscan3696",
+          "tractor_9:1",
+          "scscan3697",
+          "tractor_9:3",
+          "scscan3698",
+          "tractor_9:4",
+          "scscan4135",
+          "scscan4136",
+          "scscan4137"
+        ],
+        "viewBox": [
+          39.6251,
+          550.69,
+          51.9356,
+          40.6847
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan3693",
+          "scscan3694",
+          "scscan3695",
+          "tractor_9:2",
+          "scscan3696",
+          "tractor_9:1",
+          "scscan3697",
+          "tractor_9:3",
+          "scscan3698",
+          "tractor_9:4",
+          "scscan4135",
+          "scscan4136"
+        ],
+        "viewBox": [
+          39.6251,
+          550.69,
+          51.9356,
+          40.6847
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "12cf0ec66b8db4600e7514436c587153293930305fb72f75dfde1f5ba413d864",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "kind:warp-engine": {
+      "system": "kind:warp-engine",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-warp-2",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan672",
+          "scscan673",
+          "scscan675",
+          "scscan676",
+          "scscan677",
+          "scscan678",
+          "scscan679",
+          "scscan680",
+          "scscan681",
+          "scscan682",
+          "scscan683",
+          "scscan684",
+          "scscan685",
+          "scscan686",
+          "scscan687",
+          "scscan688",
+          "scscan689",
+          "scscan690",
+          "scscan691",
+          "scscan692",
+          "scscan693",
+          "scscan694",
+          "scscan695",
+          "scscan696",
+          "scscan697",
+          "scscan698",
+          "scscan699",
+          "scscan700",
+          "scscan701",
+          "scscan702",
+          "scscan703",
+          "scscan704",
+          "scscan705",
+          "scscan706",
+          "scscan707",
+          "scscan708",
+          "scscan709",
+          "scscan710",
+          "scscan711",
+          "scscan712",
+          "scscan713",
+          "scscan714",
+          "scscan715",
+          "scscan716",
+          "scscan717",
+          "scscan718",
+          "scscan719"
+        ],
+        "viewBox": [
+          222.075,
+          552.037,
+          37.85,
+          82.888
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan672",
+          "scscan673",
+          "scscan675",
+          "scscan676",
+          "scscan677",
+          "scscan678",
+          "scscan679",
+          "scscan680",
+          "scscan681",
+          "scscan682",
+          "scscan683",
+          "scscan684",
+          "scscan685",
+          "scscan686",
+          "scscan687",
+          "scscan688",
+          "scscan689",
+          "scscan690",
+          "scscan691",
+          "scscan692",
+          "scscan693",
+          "scscan694",
+          "scscan695",
+          "scscan696",
+          "scscan697",
+          "scscan698",
+          "scscan699",
+          "scscan700",
+          "scscan701",
+          "scscan702",
+          "scscan703",
+          "scscan704",
+          "scscan705",
+          "scscan706",
+          "scscan707",
+          "scscan708",
+          "scscan709",
+          "scscan710",
+          "scscan711",
+          "scscan712",
+          "scscan713",
+          "scscan714",
+          "scscan715",
+          "scscan716",
+          "scscan717",
+          "scscan718",
+          "scscan719"
+        ],
+        "viewBox": [
+          222.075,
+          552.037,
+          37.85,
+          82.888
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "581b713da73cd28571b5091612e0aaae2d35eedd318416cc6d4837c98b845d80",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:burst-beam": {
+      "system": "weapon:burst-beam",
+      "sourceComponentId": "component-narn-arcismus-v2-2e-sf-w-01",
+      "source": "public/images/narn-arcismus-live.svg",
+      "sourceSha256": "15ae5e878243a6d02db1a15ef89809b59e758f72fccd17a64bd869567529e699",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1353",
+          "scscan1354",
+          "scscan1355",
+          "scscan1356",
+          "scscan1357",
+          "scscan1358",
+          "scscan1359",
+          "scscan1360",
+          "scscan1361",
+          "scscan1362",
+          "scscan1363",
+          "scscan1364",
+          "scscan1365",
+          "scscan1366",
+          "scscan1395",
+          "scscan1396",
+          "scscan1397",
+          "scscan1398",
+          "scscan1399",
+          "scscan1400",
+          "scscan1401",
+          "scscan1402",
+          "scscan1403"
+        ],
+        "viewBox": [
+          255.625,
+          189.5,
+          31.0,
+          53.1253
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1353",
+          "scscan1354",
+          "scscan1355",
+          "scscan1356",
+          "scscan1357",
+          "scscan1358",
+          "scscan1359",
+          "scscan1360",
+          "scscan1361",
+          "scscan1362",
+          "scscan1363",
+          "scscan1364",
+          "scscan1365",
+          "scscan1366",
+          "scscan1395",
+          "scscan1396",
+          "scscan1397",
+          "scscan1398",
+          "scscan1399",
+          "scscan1400",
+          "scscan1401",
+          "scscan1402",
+          "scscan1403"
+        ],
+        "viewBox": [
+          255.625,
+          189.5,
+          31.0,
+          53.1253
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "e88d1e54131ba11b1c30285485555a8d281d82a543cbb80a5efee6072230a247",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:class-a-missile-rack": {
+      "system": "weapon:class-a-missile-rack",
+      "sourceComponentId": "component-earth-hyperion-aegis-cruiser-v2-2e-sf-w-01",
+      "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+      "sourceSha256": "3c33ed408c30a0ecd587254da494aac6d479fd1cd410944da16c74c77726bd08",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2506",
+          "scscan2507",
+          "scscan2508",
+          "scscan2509",
+          "scscan2510",
+          "scscan2511",
+          "scscan2512",
+          "scscan2513",
+          "scscan2514",
+          "scscan2515",
+          "scscan2516",
+          "scscan2517"
+        ],
+        "viewBox": [
+          133.75,
+          400.25,
+          16.0,
+          22.75
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2506",
+          "scscan2507",
+          "scscan2508",
+          "scscan2509",
+          "scscan2510",
+          "scscan2511",
+          "scscan2512",
+          "scscan2513",
+          "scscan2514",
+          "scscan2515",
+          "scscan2516",
+          "scscan2517"
+        ],
+        "viewBox": [
+          133.75,
+          400.25,
+          16.0,
+          22.75
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "3db83a5782d7f754e8e923e48db73a5f3fc42735c34e47cb8b8e6467ca67f9d1",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:class-l-missile-rack": {
+      "system": "weapon:class-l-missile-rack",
+      "sourceComponentId": "component-earth-warlock-v1-2e-s3-w-17",
+      "source": "public/images/earth-warlock-live.svg",
+      "sourceSha256": "b1a61c2f5a7e116a6e64947c99d76ffc52c94e02e1405cbbce604303c310b887",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2778",
+          "scscan2779",
+          "scscan2780",
+          "scscan2781",
+          "scscan2782",
+          "scscan2783",
+          "scscan2784",
+          "scscan2785",
+          "scscan2786",
+          "scscan2787",
+          "scscan2788",
+          "scscan2789"
+        ],
+        "viewBox": [
+          128.792,
+          386.792,
+          22.75,
+          16.0
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2778",
+          "scscan2779",
+          "scscan2780",
+          "scscan2781",
+          "scscan2782",
+          "scscan2783",
+          "scscan2784",
+          "scscan2785",
+          "scscan2786",
+          "scscan2787",
+          "scscan2788",
+          "scscan2789"
+        ],
+        "viewBox": [
+          128.792,
+          386.792,
+          22.75,
+          16.0
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "ebc293416c91058ba2de5b869b5a71fcac58c956ccec832ea9e5f3bf52d2869c",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:class-lh-missile-rack": {
+      "system": "weapon:class-lh-missile-rack",
+      "sourceComponentId": "component-earth-warlock-v1-2e-s3-w-16",
+      "source": "public/images/earth-warlock-live.svg",
+      "sourceSha256": "b1a61c2f5a7e116a6e64947c99d76ffc52c94e02e1405cbbce604303c310b887",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2206",
+          "scscan2207",
+          "scscan2208",
+          "scscan2209",
+          "scscan2210",
+          "scscan2211",
+          "scscan2212",
+          "scscan2213",
+          "scscan2214",
+          "scscan2215",
+          "scscan2216",
+          "scscan2217",
+          "scscan2218",
+          "scscan2219",
+          "scscan2220",
+          "scscan2221",
+          "scscan2222",
+          "scscan2223"
+        ],
+        "viewBox": [
+          413.125,
+          357.542,
+          40.0,
+          49.3326
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2206",
+          "scscan2207",
+          "scscan2208",
+          "scscan2209",
+          "scscan2210",
+          "scscan2211",
+          "scscan2212",
+          "scscan2213",
+          "scscan2214",
+          "scscan2215",
+          "scscan2216",
+          "scscan2217",
+          "scscan2218",
+          "scscan2219",
+          "scscan2220",
+          "scscan2221",
+          "scscan2222",
+          "scscan2223"
+        ],
+        "viewBox": [
+          413.125,
+          357.542,
+          40.0,
+          49.3326
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "0909edb6b84ca232cad567f971f69aea9d63d31ed8b4e82f5aae37265ef2bf51",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:class-s-missile-rack": {
+      "system": "weapon:class-s-missile-rack",
+      "sourceComponentId": "component-earth-hyperion-missile-cruiser-v2-2e-sf-w-02",
+      "source": "public/images/earth-hyperion-missile-cruiser-live.svg",
+      "sourceSha256": "9072180f24d526a8fa8c41438c13ca3481cf52cafb71684da51b947506d98f35",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2212",
+          "scscan2213",
+          "scscan2214",
+          "scscan2215",
+          "scscan2216",
+          "scscan2217",
+          "scscan2218",
+          "scscan2219",
+          "scscan2220",
+          "scscan2221",
+          "scscan2222",
+          "scscan2223"
+        ],
+        "viewBox": [
+          178.26,
+          395.771,
+          22.75,
+          16.0
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2212",
+          "scscan2213",
+          "scscan2214",
+          "scscan2215",
+          "scscan2216",
+          "scscan2217",
+          "scscan2218",
+          "scscan2219",
+          "scscan2220",
+          "scscan2221",
+          "scscan2222",
+          "scscan2223"
+        ],
+        "viewBox": [
+          178.26,
+          395.771,
+          22.75,
+          16.0
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "a953b65cabd319218bfa42a5eec792de14f2579b2becc8d8c6c693153878380b",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:confederation-mk-viii-interceptor": {
+      "system": "weapon:confederation-mk-viii-interceptor",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-interceptor-4",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1264",
+          "scscan1266",
+          "scscan1267",
+          "scscan1268",
+          "scscan1269",
+          "scscan1270"
+        ],
+        "viewBox": [
+          129.125,
+          686.575,
+          40.3,
+          26.85
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1264",
+          "scscan1266",
+          "scscan1267",
+          "scscan1268",
+          "scscan1269"
+        ],
+        "viewBox": [
+          129.125,
+          686.575,
+          40.3,
+          26.85
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "a9fb32f61cb9e73dbd22fba6b314b742d791da9aee19a71679ae50e6e405db2f",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:confederation-mk-xii-interceptor": {
+      "system": "weapon:confederation-mk-xii-interceptor",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-heavy-interceptor-2",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1422",
+          "scscan1424",
+          "scscan1425",
+          "scscan1426",
+          "scscan1427",
+          "scscan1428",
+          "scscan1429"
+        ],
+        "viewBox": [
+          159.125,
+          255.575,
+          36.3,
+          34.85
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1422",
+          "scscan1424",
+          "scscan1425",
+          "scscan1426",
+          "scscan1427",
+          "scscan1428"
+        ],
+        "viewBox": [
+          159.125,
+          255.575,
+          36.3,
+          34.85
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "b98ab6a82651792dc47078338420dec5c58dc8458350b9c0621cfc1be8f53a1f",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:confederation-mk-xviii-phaser": {
+      "system": "weapon:confederation-mk-xviii-phaser",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-phaser-1",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1026",
+          "scscan1028",
+          "scscan1029",
+          "scscan1030",
+          "scscan1031",
+          "scscan1032",
+          "scscan1033",
+          "scscan1034",
+          "scscan1035"
+        ],
+        "viewBox": [
+          236.125,
+          216.075,
+          36.3,
+          41.85
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1026",
+          "scscan1028",
+          "scscan1029",
+          "scscan1030",
+          "scscan1031",
+          "scscan1032",
+          "scscan1033",
+          "scscan1034"
+        ],
+        "viewBox": [
+          236.125,
+          216.075,
+          36.3,
+          41.85
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "e35fce09e132f3a866eeb1fb426aef019718e82ea30aa696d895b59db9d14f09",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:confederation-photon-torpedo": {
+      "system": "weapon:confederation-photon-torpedo",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-photon-aft",
+      "source": "public/images/confederation-constellation-live.svg",
+      "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1488",
+          "scscan1490",
+          "scscan1491",
+          "scscan1492",
+          "scscan1493",
+          "scscan1494",
+          "scscan1495",
+          "scscan1496",
+          "scscan1497",
+          "scscan1498",
+          "scscan1499"
+        ],
+        "viewBox": [
+          301.075,
+          647.075,
+          37.3,
+          50.3523
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1488",
+          "scscan1490",
+          "scscan1491",
+          "scscan1492",
+          "scscan1493",
+          "scscan1494",
+          "scscan1495",
+          "scscan1496",
+          "scscan1497",
+          "scscan1498"
+        ],
+        "viewBox": [
+          301.075,
+          647.075,
+          37.3,
+          50.3523
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "6fa900c5cc4ad914c2c82fbc02673a25f7246b35a706ba59f5ef425c41e3c16b",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:discharge-cannon": {
+      "system": "weapon:discharge-cannon",
+      "sourceComponentId": "component-vorlon-heavy-destroyer-v1-2e-wa-discharge-3",
+      "source": "public/images/vorlon-heavy-destroyer-live.svg",
+      "sourceSha256": "f07169678ebb31aa60c58378ba52c958743f8c2c7ea4f64f675b891cc6ee109f",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1286",
+          "scscan1287",
+          "scscan1297",
+          "scscan1298",
+          "scscan1299",
+          "scscan1300",
+          "scscan1301",
+          "scscan1302",
+          "scscan1303",
+          "scscan1304",
+          "scscan1305",
+          "scscan1306",
+          "scscan1307",
+          "scscan1308",
+          "scscan1309",
+          "scscan1310",
+          "scscan1311",
+          "scscan1312",
+          "scscan1313",
+          "scscan1314",
+          "scscan1315",
+          "scscan1316",
+          "scscan1317",
+          "scscan1318",
+          "scscan1319",
+          "scscan1320",
+          "scscan1321",
+          "scscan1322",
+          "scscan1323",
+          "scscan1324",
+          "scscan1325",
+          "scscan1326"
+        ],
+        "viewBox": [
+          287.321,
+          340.44,
+          48.75,
+          41.9568
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1286",
+          "scscan1287",
+          "scscan1297",
+          "scscan1298",
+          "scscan1299",
+          "scscan1300",
+          "scscan1301",
+          "scscan1302",
+          "scscan1303",
+          "scscan1304",
+          "scscan1305",
+          "scscan1306",
+          "scscan1307",
+          "scscan1308",
+          "scscan1309",
+          "scscan1310",
+          "scscan1311",
+          "scscan1312",
+          "scscan1313",
+          "scscan1314",
+          "scscan1315",
+          "scscan1316",
+          "scscan1317",
+          "scscan1318",
+          "scscan1319",
+          "scscan1320",
+          "scscan1321",
+          "scscan1322",
+          "scscan1323",
+          "scscan1324",
+          "scscan1325",
+          "scscan1326"
+        ],
+        "viewBox": [
+          287.321,
+          340.44,
+          48.75,
+          41.9568
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "e6b32ff56b47bfaa95769e3fa355dc02191739a2dd0b1b6f0e873f37480b63f2",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:discharge-pulsar": {
+      "system": "weapon:discharge-pulsar",
+      "sourceComponentId": "component-vorlon-strike-cruiser-v1-2e-wa-discharge-5",
+      "source": "public/images/vorlon-strike-cruiser-live.svg",
+      "sourceSha256": "5d774d021f8549efaecdb83cb9e5a02667df9b3a839196bcf16ef4e9b832ad2a",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan227",
+          "scscan228",
+          "scscan229",
+          "scscan1786",
+          "scscan1787",
+          "scscan1788",
+          "scscan1789",
+          "scscan1790",
+          "scscan1791",
+          "scscan1792",
+          "scscan1793",
+          "scscan1794",
+          "scscan1795",
+          "scscan1796",
+          "scscan1797",
+          "scscan1798",
+          "scscan1799",
+          "scscan1800",
+          "scscan1801",
+          "scscan1802",
+          "scscan1803",
+          "scscan1804",
+          "scscan1805",
+          "scscan1806",
+          "scscan1807",
+          "scscan1808",
+          "scscan1809",
+          "scscan1810",
+          "scscan1811",
+          "scscan1812",
+          "scscan1813",
+          "scscan1814",
+          "scscan1815",
+          "scscan1816",
+          "scscan1817",
+          "scscan1818",
+          "scscan1819"
+        ],
+        "viewBox": [
+          290.083,
+          339.051,
+          55.417,
+          43.9485
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan227",
+          "scscan228",
+          "scscan1786",
+          "scscan1787",
+          "scscan1788",
+          "scscan1789",
+          "scscan1790",
+          "scscan1791",
+          "scscan1792",
+          "scscan1793",
+          "scscan1794",
+          "scscan1795",
+          "scscan1796",
+          "scscan1797",
+          "scscan1798",
+          "scscan1799",
+          "scscan1800",
+          "scscan1801",
+          "scscan1802",
+          "scscan1803",
+          "scscan1804",
+          "scscan1805",
+          "scscan1806",
+          "scscan1807",
+          "scscan1808",
+          "scscan1809",
+          "scscan1810",
+          "scscan1811",
+          "scscan1812",
+          "scscan1813",
+          "scscan1814",
+          "scscan1815",
+          "scscan1816",
+          "scscan1817",
+          "scscan1818",
+          "scscan1819"
+        ],
+        "viewBox": [
+          290.083,
+          339.051,
+          55.417,
+          43.9485
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "cde2803587c4c87f29ef83bd2d6263bd91ee33c3cb2d29c7051414a71de590d7",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:electro-pulse-gun": {
+      "system": "weapon:electro-pulse-gun",
+      "sourceComponentId": "component-minbari-morshin-v2-2e-sf-ep-8",
+      "source": "public/images/morshin-live.svg",
+      "sourceSha256": "7e970ca9c7beb6701fdbef8d624d8ce3a053e50c45d47af45139e34ae7af6844",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan847",
+          "scscan848",
+          "scscan849",
+          "scscan850",
+          "scscan851",
+          "scscan852",
+          "scscan853",
+          "scscan854",
+          "scscan855",
+          "scscan856",
+          "scscan857",
+          "scscan858",
+          "scscan859",
+          "scscan860",
+          "scscan899",
+          "scscan900",
+          "scscan901",
+          "scscan902",
+          "scscan903",
+          "scscan904",
+          "scscan905",
+          "scscan906",
+          "scscan907"
+        ],
+        "viewBox": [
+          199.738,
+          330.345,
+          55.5427,
+          29.2803
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan847",
+          "scscan848",
+          "scscan849",
+          "scscan850",
+          "scscan851",
+          "scscan852",
+          "scscan853",
+          "scscan854",
+          "scscan855",
+          "scscan856",
+          "scscan857",
+          "scscan858",
+          "scscan859",
+          "scscan860",
+          "scscan899",
+          "scscan900",
+          "scscan901",
+          "scscan902",
+          "scscan903",
+          "scscan904",
+          "scscan905",
+          "scscan906",
+          "scscan907"
+        ],
+        "viewBox": [
+          199.738,
+          330.345,
+          55.5427,
+          29.2803
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "29e1f6488331beecaa3946bba4688c6f97752f2c076111fa7ca421dcc3379091",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:energy-mine": {
+      "system": "weapon:energy-mine",
+      "sourceComponentId": "component-narn-dagkar-v2-2e-sf-w-05",
+      "source": "public/images/narn-dagkar-live.svg",
+      "sourceSha256": "f1ccb97c4243679ac1fbbc1a6548cfd22a8a1e12f93f8e5c0488a163840a4cfd",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan725",
+          "scscan726",
+          "scscan727",
+          "scscan728",
+          "scscan729",
+          "scscan730",
+          "scscan731",
+          "scscan732",
+          "scscan733",
+          "scscan734"
+        ],
+        "viewBox": [
+          271.0,
+          452.5,
+          36.25,
+          9.25
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan725",
+          "scscan726",
+          "scscan727",
+          "scscan728",
+          "scscan729",
+          "scscan730",
+          "scscan731",
+          "scscan732",
+          "scscan733",
+          "scscan734"
+        ],
+        "viewBox": [
+          271.0,
+          452.5,
+          36.25,
+          9.25
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "99167cd083dd67b235fc9408a37777d22d1acfa7008433998c169f5df812e28d",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:federation-light-phaser-bank": {
+      "system": "weapon:federation-light-phaser-bank",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-phaser-10",
+      "source": "public/images/federation-constellation-live.svg",
+      "sourceSha256": "a25e823cfa6e29b00562a1d20cd11c35d65805283566dc73eb20422814abe894",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2416",
+          "scscan2417",
+          "scscan2418",
+          "scscan2419",
+          "scscan2420",
+          "scscan2421",
+          "scscan2422",
+          "scscan2423",
+          "scscan2424",
+          "scscan2425"
+        ],
+        "viewBox": [
+          447.342,
+          653.155,
+          25.3789,
+          36.4258
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2416",
+          "scscan2417",
+          "scscan2418",
+          "scscan2419",
+          "scscan2420",
+          "scscan2421",
+          "scscan2422",
+          "scscan2423",
+          "scscan2424",
+          "scscan2425"
+        ],
+        "viewBox": [
+          447.342,
+          653.155,
+          25.3789,
+          36.4258
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "be590b8b24f577d4e8b4fc08cd551f4d0c6aafc6e9413582781bc56f953f03d3",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:federation-medium-phaser-bank": {
+      "system": "weapon:federation-medium-phaser-bank",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-phaser-2",
+      "source": "public/images/federation-constellation-live.svg",
+      "sourceSha256": "a25e823cfa6e29b00562a1d20cd11c35d65805283566dc73eb20422814abe894",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2709",
+          "scscan2710",
+          "scscan2711",
+          "scscan2712",
+          "scscan2713",
+          "scscan2714",
+          "scscan2715",
+          "scscan2716",
+          "scscan2717",
+          "scscan2718",
+          "scscan2719",
+          "scscan2720",
+          "scscan2721",
+          "scscan2722"
+        ],
+        "viewBox": [
+          242.347,
+          231.813,
+          25.3828,
+          51.457
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2709",
+          "scscan2710",
+          "scscan2711",
+          "scscan2712",
+          "scscan2713",
+          "scscan2714",
+          "scscan2715",
+          "scscan2716",
+          "scscan2717",
+          "scscan2718",
+          "scscan2719",
+          "scscan2720",
+          "scscan2721",
+          "scscan2722"
+        ],
+        "viewBox": [
+          242.347,
+          231.813,
+          25.3828,
+          51.457
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "e48ae99404b487c4f61eb6bccb7c3bacb6178441985c5c602ce8d430242faec6",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:federation-photon-torpedo": {
+      "system": "weapon:federation-photon-torpedo",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-photon-7",
+      "source": "public/images/federation-constellation-live.svg",
+      "sourceSha256": "a25e823cfa6e29b00562a1d20cd11c35d65805283566dc73eb20422814abe894",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan3034",
+          "scscan3035",
+          "scscan3036",
+          "scscan3037",
+          "scscan3038",
+          "scscan3039",
+          "scscan3040",
+          "scscan3041",
+          "scscan3042",
+          "scscan3043",
+          "scscan3044",
+          "scscan3045",
+          "scscan3046",
+          "scscan3047",
+          "scscan3048",
+          "scscan3049",
+          "scscan3050",
+          "scscan3051"
+        ],
+        "viewBox": [
+          276.783,
+          641.289,
+          25.3555,
+          58.9028
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan3034",
+          "scscan3035",
+          "scscan3036",
+          "scscan3037",
+          "scscan3038",
+          "scscan3039",
+          "scscan3040",
+          "scscan3041",
+          "scscan3042",
+          "scscan3043",
+          "scscan3044",
+          "scscan3045",
+          "scscan3046",
+          "scscan3047",
+          "scscan3048",
+          "scscan3049",
+          "scscan3050",
+          "scscan3051"
+        ],
+        "viewBox": [
+          276.783,
+          641.289,
+          25.3555,
+          58.9028
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "aaf699dc00fc69fb46ad3e36c7a7368261ff7b23688297a842cedd50e8f88473",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:gravity-net": {
+      "system": "weapon:gravity-net",
+      "sourceComponentId": "component-minbari-rogata-v2-2e-sf-gn-1",
+      "source": "public/images/rogata-live.svg",
+      "sourceSha256": "b4e31f3f355ec73a5d79d394bf2aa9b80627df405db125dcbded4855827f6e15",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1437",
+          "scscan1438",
+          "scscan1439",
+          "scscan1440",
+          "scscan1441",
+          "scscan1442",
+          "scscan1443",
+          "scscan1444",
+          "scscan1445",
+          "scscan1446",
+          "scscan1447",
+          "scscan1448",
+          "scscan1449",
+          "scscan1450",
+          "scscan1451",
+          "scscan1452",
+          "scscan1453",
+          "scscan1454"
+        ],
+        "viewBox": [
+          131.875,
+          369.382,
+          24.25,
+          68.9936
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1437",
+          "scscan1438",
+          "scscan1439",
+          "scscan1440",
+          "scscan1441",
+          "scscan1442",
+          "scscan1443",
+          "scscan1444",
+          "scscan1445",
+          "scscan1446",
+          "scscan1447",
+          "scscan1448",
+          "scscan1449",
+          "scscan1450",
+          "scscan1451",
+          "scscan1452",
+          "scscan1453",
+          "scscan1454"
+        ],
+        "viewBox": [
+          131.875,
+          369.382,
+          24.25,
+          68.9936
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "8f377110f9df72f5e8a33aa55e1be31774901a82356c7293eef706e44e97b908",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-array": {
+      "system": "weapon:heavy-array",
+      "sourceComponentId": "component-centauri-primus-varla-prido-heavy-15",
+      "source": "public/images/varla-prido-live.svg",
+      "sourceSha256": "39d78252b9db3ba6a9777a0fbf938fb61e15935f42c60b83cfb4ee6e954def03",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2800",
+          "scscan2801",
+          "scscan2802",
+          "scscan2803",
+          "scscan2804",
+          "scscan2805",
+          "scscan2806",
+          "scscan2807",
+          "scscan2808",
+          "scscan2809",
+          "scscan2810",
+          "scscan2811"
+        ],
+        "viewBox": [
+          342.625,
+          727.125,
+          52.375,
+          35.5
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2800",
+          "scscan2801",
+          "scscan2802",
+          "scscan2803",
+          "scscan2804",
+          "scscan2805",
+          "scscan2806",
+          "scscan2807",
+          "scscan2808",
+          "scscan2809",
+          "scscan2810"
+        ],
+        "viewBox": [
+          342.625,
+          727.125,
+          52.375,
+          35.5
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "7607984b74c501d4daf5802209a7a41a6d933f9f6d777f8268157e1492125136",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-blast-cannon": {
+      "system": "weapon:heavy-blast-cannon",
+      "sourceComponentId": "component-belt-alliance-heavy-gunboat-v2-2e-sf2-weapon-1",
+      "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+      "sourceSha256": "92dd7c0fcdeb6c553a0e57aeef75cf26fd4e35a39d934a8e572757764f8f5ccf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan380",
+          "scscan836",
+          "scscan837",
+          "scscan838",
+          "scscan839",
+          "scscan840",
+          "scscan841",
+          "scscan842",
+          "scscan843",
+          "scscan844",
+          "scscan845",
+          "scscan846",
+          "scscan847",
+          "scscan848",
+          "scscan849"
+        ],
+        "viewBox": [
+          293.875,
+          194.011,
+          31.0,
+          49.5303
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan836",
+          "scscan837",
+          "scscan838",
+          "scscan839",
+          "scscan840",
+          "scscan841",
+          "scscan842",
+          "scscan843",
+          "scscan844",
+          "scscan845",
+          "scscan846",
+          "scscan847",
+          "scscan848",
+          "scscan849"
+        ],
+        "viewBox": [
+          293.875,
+          194.011,
+          31.0,
+          49.5303
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "1332b11bd8770aa9d639dfb81551b0335103a8a92e1eae5849b7077b60ec0be8",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-bolter": {
+      "system": "weapon:heavy-bolter",
+      "sourceComponentId": "component-earth-hecate-beta-v1-2e-v3-w-01",
+      "source": "public/images/earth-hecate-beta-live.svg",
+      "sourceSha256": "c0f6122fac138d378c57fd1697da67d834585860b6407ce155fa3a82c35c8008",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1653",
+          "scscan1654",
+          "scscan1659",
+          "scscan1660",
+          "scscan1661",
+          "scscan1662",
+          "scscan1663",
+          "scscan1664",
+          "scscan1665",
+          "scscan1666",
+          "scscan1667",
+          "scscan1668",
+          "scscan1669",
+          "scscan1670",
+          "scscan1671",
+          "scscan1672",
+          "scscan1673",
+          "scscan1674",
+          "scscan1675",
+          "scscan1676",
+          "scscan1677",
+          "scscan1678",
+          "scscan1679",
+          "scscan1680",
+          "scscan1681",
+          "scscan1682"
+        ],
+        "viewBox": [
+          176.875,
+          348.719,
+          24.25,
+          71.656
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1653",
+          "scscan1654",
+          "scscan1659",
+          "scscan1660",
+          "scscan1661",
+          "scscan1662",
+          "scscan1663",
+          "scscan1664",
+          "scscan1665",
+          "scscan1666",
+          "scscan1667",
+          "scscan1668",
+          "scscan1669",
+          "scscan1670",
+          "scscan1671",
+          "scscan1672",
+          "scscan1673",
+          "scscan1674",
+          "scscan1675",
+          "scscan1676",
+          "scscan1677",
+          "scscan1678",
+          "scscan1679",
+          "scscan1680",
+          "scscan1681",
+          "scscan1682"
+        ],
+        "viewBox": [
+          176.875,
+          348.719,
+          24.25,
+          71.656
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "ccdcaacf69a485b36e48ae2b062c44fb045d593c176d173b4dfcc221ced3dc0a",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-interceptor-battery": {
+      "system": "weapon:heavy-interceptor-battery",
+      "sourceComponentId": "component-earth-poseidon-v2-2e-sf-w-12",
+      "source": "public/images/earth-poseidon-live.svg",
+      "sourceSha256": "8be24a5a95c7636b15dfd38dbce8c5581bd49aeb7c6c839a19d28af9679a5e23",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2531",
+          "scscan2532",
+          "scscan2533",
+          "scscan2534",
+          "scscan2535",
+          "scscan2536",
+          "scscan2537",
+          "scscan2538",
+          "scscan2539",
+          "scscan2540",
+          "scscan2541",
+          "scscan2542",
+          "scscan2543",
+          "scscan2544"
+        ],
+        "viewBox": [
+          392.875,
+          659.375,
+          31.0,
+          35.5
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2531",
+          "scscan2532",
+          "scscan2533",
+          "scscan2534",
+          "scscan2535",
+          "scscan2536",
+          "scscan2537",
+          "scscan2538",
+          "scscan2539",
+          "scscan2540",
+          "scscan2541",
+          "scscan2542",
+          "scscan2543",
+          "scscan2544"
+        ],
+        "viewBox": [
+          392.875,
+          659.375,
+          31.0,
+          35.5
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "2c4c29d93762d9103b18b7e093c4446424321405d6a68a297760f78e1b12dd84",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-laser-cannon": {
+      "system": "weapon:heavy-laser-cannon",
+      "sourceComponentId": "component-narn-jastat-v2-2e-sf-w-13",
+      "source": "public/images/narn-jastat-live.svg",
+      "sourceSha256": "70fb4d4f980cc9310539193d55858184f2dfa767823883f095252a6091e8d5d3",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2804",
+          "scscan2805",
+          "scscan2806",
+          "scscan2807",
+          "scscan2808",
+          "scscan2809",
+          "scscan2810",
+          "scscan2811",
+          "scscan2812",
+          "scscan2813",
+          "scscan2814",
+          "scscan2815",
+          "scscan2816",
+          "scscan2817",
+          "scscan2818",
+          "scscan2819",
+          "scscan2820",
+          "scscan2821"
+        ],
+        "viewBox": [
+          433.375,
+          236.375,
+          58.1553,
+          24.25
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2804",
+          "scscan2805",
+          "scscan2806",
+          "scscan2807",
+          "scscan2808",
+          "scscan2809",
+          "scscan2810",
+          "scscan2811",
+          "scscan2812",
+          "scscan2813",
+          "scscan2814",
+          "scscan2815",
+          "scscan2816",
+          "scscan2817",
+          "scscan2818",
+          "scscan2819",
+          "scscan2820",
+          "scscan2821"
+        ],
+        "viewBox": [
+          433.375,
+          236.375,
+          58.1553,
+          24.25
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "9b46c11360d047c3b55188b6fbcd7ec2bf4cf426541bf467ea61292fd0d15321",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-laser-pulse-array": {
+      "system": "weapon:heavy-laser-pulse-array",
+      "sourceComponentId": "component-earth-omega-command-destroyer-v2-2e-sf-w-03",
+      "source": "public/images/earth-omega-command-destroyer-live.svg",
+      "sourceSha256": "6a230a6a55500a3eb55cb0071139eb09334ab98b02e22cbe05ba10d9f475be04",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan8665",
+          "scscan8666",
+          "scscan8667",
+          "scscan8668",
+          "scscan8669",
+          "scscan8670",
+          "scscan8671",
+          "scscan8672",
+          "scscan8673",
+          "scscan8674",
+          "scscan8675",
+          "scscan8676",
+          "scscan8677",
+          "scscan8678",
+          "scscan8679",
+          "scscan8680",
+          "scscan8681",
+          "scscan8682",
+          "scscan8683",
+          "scscan8684",
+          "scscan8685",
+          "scscan8686"
+        ],
+        "viewBox": [
+          219.625,
+          262.911,
+          31.0,
+          64.7135
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan8665",
+          "scscan8666",
+          "scscan8667",
+          "scscan8668",
+          "scscan8669",
+          "scscan8670",
+          "scscan8671",
+          "scscan8672",
+          "scscan8673",
+          "scscan8674",
+          "scscan8675",
+          "scscan8676",
+          "scscan8677",
+          "scscan8678",
+          "scscan8679",
+          "scscan8680",
+          "scscan8681",
+          "scscan8682",
+          "scscan8683",
+          "scscan8684",
+          "scscan8685",
+          "scscan8686"
+        ],
+        "viewBox": [
+          219.625,
+          262.911,
+          31.0,
+          64.7135
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "bf38edf00416faa9ee5464f369c77b355896a6dada14affb11f0d0b260f97e67",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-molecular-slicer-beam": {
+      "system": "weapon:heavy-molecular-slicer-beam",
+      "sourceComponentId": "component-shadow-carrier-v2-2e-sf-primordial-slicer",
+      "source": "public/images/shadow-carrier-v2-2e-sf-primordial-live.svg",
+      "sourceSha256": "251d4a73cfbf984aa734e02cb46cb0d2dc83a0f87b2cd81952aa580ae465c037",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan539",
+          "scscan540",
+          "scscan541",
+          "scscan542",
+          "scscan543",
+          "scscan544",
+          "scscan545",
+          "scscan546",
+          "scscan547",
+          "scscan548",
+          "scscan549",
+          "scscan550",
+          "scscan551",
+          "scscan552",
+          "scscan553",
+          "scscan554",
+          "scscan555",
+          "scscan556",
+          "scscan557",
+          "scscan558",
+          "scscan559",
+          "scscan560",
+          "scscan561",
+          "scscan562",
+          "scscan563",
+          "scscan564",
+          "scscan565",
+          "scscan566",
+          "scscan567",
+          "scscan568"
+        ],
+        "viewBox": [
+          298.0,
+          317.0,
+          22.75,
+          36.25
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan539",
+          "scscan540",
+          "scscan541",
+          "scscan542",
+          "scscan543",
+          "scscan544",
+          "scscan545",
+          "scscan546",
+          "scscan547",
+          "scscan548",
+          "scscan549",
+          "scscan550",
+          "scscan551",
+          "scscan552",
+          "scscan553",
+          "scscan554",
+          "scscan555",
+          "scscan556",
+          "scscan557",
+          "scscan558",
+          "scscan559",
+          "scscan560",
+          "scscan561",
+          "scscan562",
+          "scscan563",
+          "scscan564",
+          "scscan565",
+          "scscan566",
+          "scscan567",
+          "scscan568"
+        ],
+        "viewBox": [
+          298.0,
+          317.0,
+          22.75,
+          36.25
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "ad4646f0d271e28632e0f519076e8379b4738454e35e63c6103abc649319f58b",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-particle-beam": {
+      "system": "weapon:heavy-particle-beam",
+      "sourceComponentId": "component-centauri-lupa-particle-v2-2e-v4-forward-weapon-1",
+      "source": "public/images/centauri-lupa-particle-v2-2e-v4-live.svg",
+      "sourceSha256": "91109601eeb55229d069afe6e416c5b20bec23c0480add8b1d3ed7a0c32f679a",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan143",
+          "scscan144",
+          "scscan145",
+          "scscan146",
+          "scscan147",
+          "scscan148",
+          "scscan149",
+          "scscan150",
+          "scscan151",
+          "scscan152",
+          "scscan153",
+          "scscan154",
+          "scscan155",
+          "scscan156"
+        ],
+        "viewBox": [
+          296.191,
+          369.781,
+          21.5478,
+          39.004
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan143",
+          "scscan144",
+          "scscan145",
+          "scscan146",
+          "scscan147",
+          "scscan148",
+          "scscan149",
+          "scscan150",
+          "scscan151",
+          "scscan152",
+          "scscan153",
+          "scscan154",
+          "scscan155",
+          "scscan156"
+        ],
+        "viewBox": [
+          296.191,
+          369.781,
+          21.5478,
+          39.004
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "13f3f821685f8447cc2c4c94e9afb337cfb20eabc073ce47fba47bd0f28b2b18",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-particle-cannon": {
+      "system": "weapon:heavy-particle-cannon",
+      "sourceComponentId": "component-earth-warlock-v1-2e-s3-w-02",
+      "source": "public/images/earth-warlock-live.svg",
+      "sourceSha256": "b1a61c2f5a7e116a6e64947c99d76ffc52c94e02e1405cbbce604303c310b887",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan412",
+          "scscan413",
+          "scscan414",
+          "scscan1159",
+          "scscan1160",
+          "scscan1161",
+          "scscan1162",
+          "scscan1163",
+          "scscan1164",
+          "scscan1165",
+          "scscan1166",
+          "scscan1167",
+          "scscan1168",
+          "scscan1169",
+          "scscan1170",
+          "scscan1171",
+          "scscan1172",
+          "scscan1173",
+          "scscan1174",
+          "scscan1175",
+          "scscan1176",
+          "scscan1177",
+          "scscan1178",
+          "scscan1179",
+          "scscan1180",
+          "scscan1181",
+          "scscan1182",
+          "scscan1183",
+          "scscan1184"
+        ],
+        "viewBox": [
+          345.776,
+          222.5,
+          37.974,
+          74.146
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan412",
+          "scscan413",
+          "scscan1159",
+          "scscan1160",
+          "scscan1161",
+          "scscan1162",
+          "scscan1163",
+          "scscan1164",
+          "scscan1165",
+          "scscan1166",
+          "scscan1167",
+          "scscan1168",
+          "scscan1169",
+          "scscan1170",
+          "scscan1171",
+          "scscan1172",
+          "scscan1173",
+          "scscan1174",
+          "scscan1175",
+          "scscan1176",
+          "scscan1177",
+          "scscan1178",
+          "scscan1179",
+          "scscan1180",
+          "scscan1181",
+          "scscan1182",
+          "scscan1183",
+          "scscan1184"
+        ],
+        "viewBox": [
+          345.776,
+          222.5,
+          37.974,
+          74.146
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "f46cbca97c3ff3b81df996f611543f362a854d5ffb8fc447db731d44ae05bef0",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-phasing-pulse-cannon": {
+      "system": "weapon:heavy-phasing-pulse-cannon",
+      "sourceComponentId": "component-shadow-destroyer-v2-2e-sf-weapon-1",
+      "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+      "sourceSha256": "bce5f6c7f6badf9fc1d4ade1e181d11f9be9fb238c756d0d316eb447d75eddd0",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan734",
+          "scscan735",
+          "scscan736",
+          "scscan737",
+          "scscan738",
+          "scscan739",
+          "scscan740",
+          "scscan741",
+          "scscan742",
+          "scscan743",
+          "scscan744",
+          "scscan745",
+          "scscan746",
+          "scscan747",
+          "scscan748",
+          "scscan749",
+          "scscan750",
+          "scscan751"
+        ],
+        "viewBox": [
+          249.625,
+          290.0,
+          22.75,
+          22.75
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan734",
+          "scscan735",
+          "scscan736",
+          "scscan737",
+          "scscan738",
+          "scscan739",
+          "scscan740",
+          "scscan741",
+          "scscan742",
+          "scscan743",
+          "scscan744",
+          "scscan745",
+          "scscan746",
+          "scscan747",
+          "scscan748",
+          "scscan749",
+          "scscan750",
+          "scscan751"
+        ],
+        "viewBox": [
+          249.625,
+          290.0,
+          22.75,
+          22.75
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "12af0d4b1c0a505c9952e5d648deccbd8e183ec8ba9d23af4165830ef36a9d4a",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-plasma-cannon": {
+      "system": "weapon:heavy-plasma-cannon",
+      "sourceComponentId": "component-narn-lkarus-v1-2e-rpp2-w-02",
+      "source": "public/images/narn-lkarus-live.svg",
+      "sourceSha256": "c4b2484fec4c30a3d96c998f5c8516e98d65bf488c8f1ac1d0e4b8838f06fd76",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1121",
+          "scscan1122",
+          "scscan1123",
+          "scscan1124",
+          "scscan1125",
+          "scscan1126",
+          "scscan1127",
+          "scscan1128",
+          "scscan1129",
+          "scscan1130",
+          "scscan1131",
+          "scscan1132",
+          "scscan1133",
+          "scscan1134",
+          "scscan1135",
+          "scscan1136",
+          "scscan1137",
+          "scscan1138",
+          "scscan1389",
+          "scscan1390",
+          "scscan1391",
+          "scscan1446",
+          "scscan1447",
+          "scscan1448",
+          "scscan1449",
+          "scscan1450",
+          "scscan1451",
+          "scscan1452",
+          "scscan1453",
+          "scscan1454"
+        ],
+        "viewBox": [
+          277.333,
+          724.12,
+          53.542,
+          46.4425
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1121",
+          "scscan1122",
+          "scscan1123",
+          "scscan1124",
+          "scscan1125",
+          "scscan1126",
+          "scscan1127",
+          "scscan1128",
+          "scscan1129",
+          "scscan1130",
+          "scscan1131",
+          "scscan1132",
+          "scscan1133",
+          "scscan1134",
+          "scscan1135",
+          "scscan1136",
+          "scscan1137",
+          "scscan1138",
+          "scscan1389",
+          "scscan1390",
+          "scscan1446",
+          "scscan1447",
+          "scscan1448",
+          "scscan1449",
+          "scscan1450",
+          "scscan1451",
+          "scscan1452",
+          "scscan1453",
+          "scscan1454"
+        ],
+        "viewBox": [
+          277.333,
+          724.12,
+          53.542,
+          46.4425
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "2f1f9e6a3a216b2c324bba8d3adf5d30c669ff09186450399f02efb0d541567c",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:heavy-pulse-cannon": {
+      "system": "weapon:heavy-pulse-cannon",
+      "sourceComponentId": "component-narn-jastat-v2-2e-sf-w-06",
+      "source": "public/images/narn-jastat-live.svg",
+      "sourceSha256": "70fb4d4f980cc9310539193d55858184f2dfa767823883f095252a6091e8d5d3",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2140",
+          "scscan2141",
+          "scscan2142",
+          "scscan2143",
+          "scscan2144",
+          "scscan2145",
+          "scscan2146",
+          "scscan2147",
+          "scscan2148",
+          "scscan2149",
+          "scscan2150",
+          "scscan2151",
+          "scscan2152",
+          "scscan2153",
+          "scscan2154",
+          "scscan2155",
+          "scscan2156",
+          "scscan2157"
+        ],
+        "viewBox": [
+          338.875,
+          239.188,
+          35.5,
+          41.6872
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2140",
+          "scscan2141",
+          "scscan2142",
+          "scscan2143",
+          "scscan2144",
+          "scscan2145",
+          "scscan2146",
+          "scscan2147",
+          "scscan2148",
+          "scscan2149",
+          "scscan2150",
+          "scscan2151",
+          "scscan2152",
+          "scscan2153",
+          "scscan2154",
+          "scscan2155",
+          "scscan2156",
+          "scscan2157"
+        ],
+        "viewBox": [
+          338.875,
+          239.188,
+          35.5,
+          41.6872
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "c3ec9267c900f4d0429eeadcfa074a92d1b911ab4922aa4ba1d9a96700936502",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:improved-neutron-laser": {
+      "system": "weapon:improved-neutron-laser",
+      "sourceComponentId": "component-minbari-shantavi-v2-2e-sf-il-2",
+      "source": "public/images/shantavi-live.svg",
+      "sourceSha256": "9538d964bfe3f68c6fed0865a6c47e1182fa5c5ac9f80f5da97f151836e54551",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1612",
+          "scscan1613",
+          "scscan1614",
+          "scscan1615",
+          "scscan1616",
+          "scscan1617",
+          "scscan1618",
+          "scscan1619",
+          "scscan1620",
+          "scscan1621",
+          "scscan1622",
+          "scscan1623",
+          "scscan1624",
+          "scscan1625",
+          "scscan1626",
+          "scscan1627",
+          "scscan1628",
+          "scscan1629",
+          "scscan1630",
+          "scscan1631",
+          "scscan1632",
+          "scscan1633",
+          "scscan1634",
+          "scscan1635"
+        ],
+        "viewBox": [
+          145.375,
+          576.409,
+          24.25,
+          80.216
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1612",
+          "scscan1613",
+          "scscan1614",
+          "scscan1615",
+          "scscan1616",
+          "scscan1617",
+          "scscan1618",
+          "scscan1619",
+          "scscan1620",
+          "scscan1621",
+          "scscan1622",
+          "scscan1623",
+          "scscan1624",
+          "scscan1625",
+          "scscan1626",
+          "scscan1627",
+          "scscan1628",
+          "scscan1629",
+          "scscan1630",
+          "scscan1631",
+          "scscan1632",
+          "scscan1633",
+          "scscan1634",
+          "scscan1635"
+        ],
+        "viewBox": [
+          145.375,
+          576.409,
+          24.25,
+          80.216
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "838f88c5020841420cd0e1ef068d9c0f535462791a314768eabb344042e3a8ab",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:interceptor-mk-i": {
+      "system": "weapon:interceptor-mk-i",
+      "sourceComponentId": "component-earth-orion-v2-2e-sf-w-21",
+      "source": "public/images/earth-orion-live.svg",
+      "sourceSha256": "7b04e93df68389acf13d5dd595380598b65b226633a130380e375b908bad5b44",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan745",
+          "scscan746",
+          "scscan747",
+          "scscan748",
+          "scscan749",
+          "scscan750",
+          "scscan751",
+          "scscan752",
+          "scscan753",
+          "scscan754"
+        ],
+        "viewBox": [
+          233.125,
+          168.875,
+          24.25,
+          35.5
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan745",
+          "scscan746",
+          "scscan747",
+          "scscan748",
+          "scscan749",
+          "scscan750",
+          "scscan751",
+          "scscan752",
+          "scscan753",
+          "scscan754"
+        ],
+        "viewBox": [
+          233.125,
+          168.875,
+          24.25,
+          35.5
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "3cb9180416ec808cb0310f6937afea7addd7de2c8f7bfaac4d3ee8915e877b6a",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:interceptor-mk-ii": {
+      "system": "weapon:interceptor-mk-ii",
+      "sourceComponentId": "component-earth-osat-heavy-alpha-v2-2e-sf-w-11",
+      "source": "public/images/earth-osat-heavy-alpha-live.svg",
+      "sourceSha256": "3380bab817d7ff7bf3765bd2a79f62d27a0a68a205b43e966f28ce5a7e3a2a43",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan256",
+          "scscan257",
+          "scscan258",
+          "scscan259",
+          "scscan260",
+          "scscan261",
+          "scscan262",
+          "scscan263",
+          "scscan264",
+          "scscan265"
+        ],
+        "viewBox": [
+          230.875,
+          384.769,
+          24.25,
+          35.5
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan256",
+          "scscan257",
+          "scscan258",
+          "scscan259",
+          "scscan260",
+          "scscan261",
+          "scscan262",
+          "scscan263",
+          "scscan264",
+          "scscan265"
+        ],
+        "viewBox": [
+          230.875,
+          384.769,
+          24.25,
+          35.5
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "6c2f2281230cafd14bcfe5bd91019566ba070b30e4ef1e1ac44084895c0f1169",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:interceptor-prototype": {
+      "system": "weapon:interceptor-prototype",
+      "sourceComponentId": "component-earth-laertes-police-corvette-v1-2e-v3-w-08",
+      "source": "public/images/earth-laertes-police-corvette-live.svg",
+      "sourceSha256": "b036615cc333123b805a8eb53407c36388d4b5c60efdb560be1c4a5ec0b1f34f",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan753",
+          "scscan754",
+          "scscan755",
+          "scscan756",
+          "scscan757",
+          "scscan758",
+          "scscan759",
+          "scscan760",
+          "scscan761",
+          "scscan762"
+        ],
+        "viewBox": [
+          296.125,
+          719.042,
+          24.25,
+          35.5
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan753",
+          "scscan754",
+          "scscan755",
+          "scscan756",
+          "scscan757",
+          "scscan758",
+          "scscan759",
+          "scscan760",
+          "scscan761",
+          "scscan762"
+        ],
+        "viewBox": [
+          296.125,
+          719.042,
+          24.25,
+          35.5
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "c1a8049b433ad5ff2bda14fc08310cf9555c30be019e669175fc9efed48de516",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:laser-pulse-array": {
+      "system": "weapon:laser-pulse-array",
+      "sourceComponentId": "component-earth-nova-v3-2e-sf-w-05",
+      "source": "public/images/earth-nova-live.svg",
+      "sourceSha256": "c2d88a2fcaaf42f8d946f529fe41f374689ed36931c09a9ac3af50652ee19553",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1151",
+          "scscan1575",
+          "scscan1576",
+          "scscan1577",
+          "scscan1578",
+          "scscan1579",
+          "scscan1580",
+          "scscan1581",
+          "scscan1582",
+          "scscan1583",
+          "scscan1920",
+          "scscan1921",
+          "scscan1922",
+          "scscan1923",
+          "scscan1924",
+          "scscan1925",
+          "scscan1926",
+          "scscan1927",
+          "scscan1928",
+          "scscan1929",
+          "scscan1930",
+          "scscan1931",
+          "scscan1932",
+          "scscan1933",
+          "scscan1934",
+          "scscan1935",
+          "scscan1936",
+          "scscan1937",
+          "scscan1938",
+          "scscan1939",
+          "scscan1940",
+          "scscan1941",
+          "scscan1942",
+          "scscan1943",
+          "scscan1944",
+          "scscan1945",
+          "scscan1946",
+          "scscan1947",
+          "scscan1948",
+          "scscan1949"
+        ],
+        "viewBox": [
+          48.625,
+          383.0,
+          31.0,
+          64.3745
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1575",
+          "scscan1576",
+          "scscan1577",
+          "scscan1578",
+          "scscan1579",
+          "scscan1580",
+          "scscan1581",
+          "scscan1582",
+          "scscan1583",
+          "scscan1920",
+          "scscan1921",
+          "scscan1922",
+          "scscan1923",
+          "scscan1924",
+          "scscan1925",
+          "scscan1926",
+          "scscan1927",
+          "scscan1928",
+          "scscan1929",
+          "scscan1930",
+          "scscan1931",
+          "scscan1932",
+          "scscan1933",
+          "scscan1934",
+          "scscan1935",
+          "scscan1936",
+          "scscan1937",
+          "scscan1938",
+          "scscan1939",
+          "scscan1940",
+          "scscan1941",
+          "scscan1942",
+          "scscan1943",
+          "scscan1944",
+          "scscan1945",
+          "scscan1946",
+          "scscan1947",
+          "scscan1948",
+          "scscan1949"
+        ],
+        "viewBox": [
+          48.625,
+          383.0,
+          31.0,
+          64.3745
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "cc9037557840931e79bcba1e9ca0b5bb74cb09b5ce4d55c70f140d0604f77ee6",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:light-blast-cannon": {
+      "system": "weapon:light-blast-cannon",
+      "sourceComponentId": "component-belt-alliance-heavy-gunboat-v2-2e-sf2-weapon-3",
+      "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+      "sourceSha256": "92dd7c0fcdeb6c553a0e57aeef75cf26fd4e35a39d934a8e572757764f8f5ccf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan796",
+          "scscan797",
+          "scscan798",
+          "scscan799",
+          "scscan800",
+          "scscan801",
+          "scscan802",
+          "scscan803",
+          "scscan804",
+          "scscan805"
+        ],
+        "viewBox": [
+          152.125,
+          503.595,
+          31.0,
+          31.5303
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan796",
+          "scscan797",
+          "scscan798",
+          "scscan799",
+          "scscan800",
+          "scscan801",
+          "scscan802",
+          "scscan803",
+          "scscan804",
+          "scscan805"
+        ],
+        "viewBox": [
+          152.125,
+          503.595,
+          31.0,
+          31.5303
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "569c7b075f0d308a5c63812b26d75abc4e2948784198e2729f9f420b1e956ef3",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:light-laser-cannon": {
+      "system": "weapon:light-laser-cannon",
+      "sourceComponentId": "component-earth-tethys-laser-boat-v2-2e-sf-w-04",
+      "source": "public/images/earth-tethys-laser-boat-live.svg",
+      "sourceSha256": "27e77a1ac773408e75ad5bdde7e4a71aea708b6490cb36071af640665398f4df",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan819",
+          "scscan820",
+          "scscan821",
+          "scscan822",
+          "scscan823",
+          "scscan824",
+          "scscan825",
+          "scscan826",
+          "scscan827",
+          "scscan828"
+        ],
+        "viewBox": [
+          365.875,
+          211.47,
+          24.25,
+          35.6553
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan819",
+          "scscan820",
+          "scscan821",
+          "scscan822",
+          "scscan823",
+          "scscan824",
+          "scscan825",
+          "scscan826",
+          "scscan827",
+          "scscan828"
+        ],
+        "viewBox": [
+          365.875,
+          211.47,
+          24.25,
+          35.6553
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "25bf0b710761bbe99c5ae96f958e3b2430e3fd719b0566d5821850a351cc790e",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:light-molecular-slicer-beam": {
+      "system": "weapon:light-molecular-slicer-beam",
+      "sourceComponentId": "component-shadow-patrol-cruiser-v1-2e-wa-slicer",
+      "source": "public/images/shadow-patrol-cruiser-v1-2e-wa-live.svg",
+      "sourceSha256": "481c1bf6ff5e37c40552a1789ed661db096260f3de52b9575cdab8a6311e2298",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan697",
+          "scscan698",
+          "scscan699",
+          "scscan700",
+          "scscan701",
+          "scscan702",
+          "scscan703",
+          "scscan704",
+          "scscan705",
+          "scscan706",
+          "scscan707",
+          "scscan708",
+          "scscan709",
+          "scscan710",
+          "scscan711",
+          "scscan712",
+          "scscan713",
+          "scscan714",
+          "scscan715",
+          "scscan716",
+          "scscan717",
+          "scscan718",
+          "scscan719",
+          "scscan720"
+        ],
+        "viewBox": [
+          294.786,
+          264.289,
+          30.5504,
+          72.0986
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan697",
+          "scscan698",
+          "scscan699",
+          "scscan700",
+          "scscan701",
+          "scscan702",
+          "scscan703",
+          "scscan704",
+          "scscan705",
+          "scscan706",
+          "scscan707",
+          "scscan708",
+          "scscan709",
+          "scscan710",
+          "scscan711",
+          "scscan712",
+          "scscan713",
+          "scscan714",
+          "scscan715",
+          "scscan716",
+          "scscan717",
+          "scscan718",
+          "scscan719",
+          "scscan720"
+        ],
+        "viewBox": [
+          294.786,
+          264.289,
+          30.5504,
+          72.0986
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "62962dc67a982b0bbfa160be9dbfa4dc52d2848238212158d215eda0b75825cc",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:lightning-cannon": {
+      "system": "weapon:lightning-cannon",
+      "sourceComponentId": "component-vorlon-dreadnought-v2-2e-sf-lightning-3",
+      "source": "public/images/vorlon-dreadnought-live.svg",
+      "sourceSha256": "a690b4d56f50b2b3a08ac694823119b9bb9d67fd063f5461fb8c8d3db6e1a055",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1270",
+          "scscan2134",
+          "scscan2135",
+          "scscan2136",
+          "scscan2137",
+          "scscan2138",
+          "scscan2139",
+          "scscan2140",
+          "scscan2141",
+          "scscan2142",
+          "scscan2143",
+          "scscan2144",
+          "scscan2145",
+          "scscan2146",
+          "scscan2147",
+          "scscan2148",
+          "scscan2149",
+          "scscan2150",
+          "scscan2151",
+          "scscan2152",
+          "scscan2153",
+          "scscan2154",
+          "scscan2155",
+          "scscan2156",
+          "scscan2157",
+          "scscan2158",
+          "scscan2159",
+          "scscan2160",
+          "scscan2161",
+          "scscan2162",
+          "scscan2163",
+          "scscan2164",
+          "scscan2165"
+        ],
+        "viewBox": [
+          138.174,
+          335.476,
+          69.6711,
+          87.1491
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2134",
+          "scscan2135",
+          "scscan2136",
+          "scscan2137",
+          "scscan2138",
+          "scscan2139",
+          "scscan2140",
+          "scscan2141",
+          "scscan2142",
+          "scscan2143",
+          "scscan2144",
+          "scscan2145",
+          "scscan2146",
+          "scscan2147",
+          "scscan2148",
+          "scscan2149",
+          "scscan2150",
+          "scscan2151",
+          "scscan2152",
+          "scscan2153",
+          "scscan2154",
+          "scscan2155",
+          "scscan2156",
+          "scscan2157",
+          "scscan2158",
+          "scscan2159",
+          "scscan2160",
+          "scscan2161",
+          "scscan2162",
+          "scscan2163",
+          "scscan2164",
+          "scscan2165"
+        ],
+        "viewBox": [
+          138.174,
+          335.476,
+          69.6711,
+          87.1491
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "24db2c258a677e0a9922eabdd116be6ce8103502a654b6d3539ad58eb82bffc5",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:lightning-gun": {
+      "system": "weapon:lightning-gun",
+      "sourceComponentId": "component-vorlon-strike-cruiser-v1-2e-wa-lightning-1",
+      "source": "public/images/vorlon-strike-cruiser-live.svg",
+      "sourceSha256": "5d774d021f8549efaecdb83cb9e5a02667df9b3a839196bcf16ef4e9b832ad2a",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan239",
+          "scscan240",
+          "scscan241",
+          "scscan806",
+          "scscan807",
+          "scscan808",
+          "scscan809",
+          "scscan810",
+          "scscan811",
+          "scscan812",
+          "scscan813",
+          "scscan814",
+          "scscan832",
+          "scscan1623",
+          "scscan1624",
+          "scscan1625",
+          "scscan1626",
+          "scscan1627",
+          "scscan1628",
+          "scscan1629",
+          "scscan1630",
+          "scscan1631",
+          "scscan1632",
+          "scscan1633",
+          "scscan1634",
+          "scscan1635",
+          "scscan1636",
+          "scscan1637",
+          "scscan1638",
+          "scscan1639",
+          "scscan1640",
+          "scscan1641",
+          "scscan1642",
+          "scscan1643",
+          "scscan1644",
+          "scscan1645",
+          "scscan1646"
+        ],
+        "viewBox": [
+          178.102,
+          253.643,
+          66.148,
+          71.1491
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan239",
+          "scscan240",
+          "scscan806",
+          "scscan807",
+          "scscan808",
+          "scscan809",
+          "scscan810",
+          "scscan811",
+          "scscan812",
+          "scscan813",
+          "scscan814",
+          "scscan1623",
+          "scscan1624",
+          "scscan1625",
+          "scscan1626",
+          "scscan1627",
+          "scscan1628",
+          "scscan1629",
+          "scscan1630",
+          "scscan1631",
+          "scscan1632",
+          "scscan1633",
+          "scscan1634",
+          "scscan1635",
+          "scscan1636",
+          "scscan1637",
+          "scscan1638",
+          "scscan1639",
+          "scscan1640",
+          "scscan1641",
+          "scscan1642",
+          "scscan1643",
+          "scscan1644",
+          "scscan1645",
+          "scscan1646"
+        ],
+        "viewBox": [
+          178.102,
+          253.643,
+          66.148,
+          71.1491
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "373e4d187f423aae5df9907579de1a23bc26c3aa2bd19d7fbf2a39c1d47635be",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:mag-gun": {
+      "system": "weapon:mag-gun",
+      "sourceComponentId": "component-narn-jastat-v2-2e-sf-w-05",
+      "source": "public/images/narn-jastat-live.svg",
+      "sourceSha256": "70fb4d4f980cc9310539193d55858184f2dfa767823883f095252a6091e8d5d3",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan866",
+          "scscan2390",
+          "scscan2391",
+          "scscan2392",
+          "scscan2393",
+          "scscan2394",
+          "scscan2395",
+          "scscan2396",
+          "scscan2397",
+          "scscan2398",
+          "scscan2399",
+          "scscan2400",
+          "scscan2401",
+          "scscan2402",
+          "scscan2403",
+          "scscan2404",
+          "scscan2405",
+          "scscan2406",
+          "scscan2407",
+          "scscan2408",
+          "scscan2409"
+        ],
+        "viewBox": [
+          383.875,
+          641.375,
+          52.5685,
+          44.5
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2390",
+          "scscan2391",
+          "scscan2392",
+          "scscan2393",
+          "scscan2394",
+          "scscan2395",
+          "scscan2396",
+          "scscan2397",
+          "scscan2398",
+          "scscan2399",
+          "scscan2400",
+          "scscan2401",
+          "scscan2402",
+          "scscan2403",
+          "scscan2404",
+          "scscan2405",
+          "scscan2406",
+          "scscan2407",
+          "scscan2408",
+          "scscan2409"
+        ],
+        "viewBox": [
+          383.875,
+          641.375,
+          52.5685,
+          44.5
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "8f7fc859a0fe84e0fc252e3d8f295c9a058ece876f14506975b1d1185569e5f6",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:medium-blast-cannon": {
+      "system": "weapon:medium-blast-cannon",
+      "sourceComponentId": "component-belt-alliance-heavy-gunboat-v2-2e-sf2-weapon-2",
+      "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+      "sourceSha256": "92dd7c0fcdeb6c553a0e57aeef75cf26fd4e35a39d934a8e572757764f8f5ccf",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan642",
+          "scscan643",
+          "scscan644",
+          "scscan645",
+          "scscan646",
+          "scscan647",
+          "scscan648",
+          "scscan649",
+          "scscan650",
+          "scscan651",
+          "scscan652",
+          "scscan653"
+        ],
+        "viewBox": [
+          292.625,
+          285.345,
+          31.0,
+          40.5303
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan642",
+          "scscan643",
+          "scscan644",
+          "scscan645",
+          "scscan646",
+          "scscan647",
+          "scscan648",
+          "scscan649",
+          "scscan650",
+          "scscan651",
+          "scscan652",
+          "scscan653"
+        ],
+        "viewBox": [
+          292.625,
+          285.345,
+          31.0,
+          40.5303
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "c013e0a7eff4e90c8e2fcfeeca565ad4346fdcf3c3447a53d03f336ba077c884",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:medium-bolter": {
+      "system": "weapon:medium-bolter",
+      "sourceComponentId": "component-earth-hecate-beta-v1-2e-v3-w-06",
+      "source": "public/images/earth-hecate-beta-live.svg",
+      "sourceSha256": "c0f6122fac138d378c57fd1697da67d834585860b6407ce155fa3a82c35c8008",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1753",
+          "scscan1754",
+          "scscan1755",
+          "scscan1756",
+          "scscan1757",
+          "scscan1758",
+          "scscan1759",
+          "scscan1760",
+          "scscan1761",
+          "scscan1762",
+          "scscan1763",
+          "scscan1764",
+          "scscan1765",
+          "scscan1766",
+          "scscan1767",
+          "scscan1768",
+          "scscan1769",
+          "scscan1770",
+          "scscan1771",
+          "scscan1772",
+          "scscan1773",
+          "scscan1774",
+          "scscan1775",
+          "scscan1776"
+        ],
+        "viewBox": [
+          251.188,
+          202.459,
+          24.25,
+          57.666
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1753",
+          "scscan1754",
+          "scscan1755",
+          "scscan1756",
+          "scscan1757",
+          "scscan1758",
+          "scscan1759",
+          "scscan1760",
+          "scscan1761",
+          "scscan1762",
+          "scscan1763",
+          "scscan1764",
+          "scscan1765",
+          "scscan1766",
+          "scscan1767",
+          "scscan1768",
+          "scscan1769",
+          "scscan1770",
+          "scscan1771",
+          "scscan1772",
+          "scscan1773",
+          "scscan1774",
+          "scscan1775",
+          "scscan1776"
+        ],
+        "viewBox": [
+          251.188,
+          202.459,
+          24.25,
+          57.666
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "ee7cb72e3a25d0c53574d408cf403817dcb7c424b9db8271ea29eec8d9c7cab4",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:medium-plasma-cannon": {
+      "system": "weapon:medium-plasma-cannon",
+      "sourceComponentId": "component-centauri-taras-v1-2e-v6-weapon-1",
+      "source": "public/images/centauri-taras-v1-2e-v6-live.svg",
+      "sourceSha256": "e15f73b265774b67284ffbbccc16eff8be050f3f45156f2b94fbd91b428945ca",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan474",
+          "scscan475",
+          "scscan476"
+        ],
+        "viewBox": [
+          203.221,
+          413.413,
+          28.916,
+          41.198
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan474",
+          "scscan475",
+          "scscan476"
+        ],
+        "viewBox": [
+          203.221,
+          413.413,
+          28.916,
+          41.198
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "2ab8110dfe0af1f3323457812d512ec6971faa422cc3733c398519809eeea232",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:medium-pulse-cannon": {
+      "system": "weapon:medium-pulse-cannon",
+      "sourceComponentId": "component-earth-hyperion-pulse-cruiser-v2-2e-sf-w-06",
+      "source": "public/images/earth-hyperion-pulse-cruiser-live.svg",
+      "sourceSha256": "5ddd2b444b572746737cd34413afcfad53648882654447195d92d3e54db73bc9",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1600",
+          "scscan1601",
+          "scscan1602",
+          "scscan1603",
+          "scscan1604",
+          "scscan1605",
+          "scscan1606",
+          "scscan1607",
+          "scscan1608",
+          "scscan1609",
+          "scscan1610",
+          "scscan1611",
+          "scscan1612",
+          "scscan1613",
+          "scscan1614",
+          "scscan1615",
+          "scscan1616",
+          "scscan1617"
+        ],
+        "viewBox": [
+          111.051,
+          513.125,
+          41.6882,
+          35.5
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1600",
+          "scscan1601",
+          "scscan1602",
+          "scscan1603",
+          "scscan1604",
+          "scscan1605",
+          "scscan1606",
+          "scscan1607",
+          "scscan1608",
+          "scscan1609",
+          "scscan1610",
+          "scscan1611",
+          "scscan1612",
+          "scscan1613",
+          "scscan1614",
+          "scscan1615",
+          "scscan1616",
+          "scscan1617"
+        ],
+        "viewBox": [
+          111.051,
+          513.125,
+          41.6882,
+          35.5
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "460d448d6688abba96f48fa1f7b36d20b00165317f623298ca9e11e57c5bdd9b",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:molecular-disruptor": {
+      "system": "weapon:molecular-disruptor",
+      "sourceComponentId": "component-minbari-sharaal-v2-2e-sf-md-3",
+      "source": "public/images/sharaal-live.svg",
+      "sourceSha256": "4622db9bdf76e1f505c30927ca4449527f77beb6f2cd1beae775c7c12d87b2be",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2838",
+          "scscan2839",
+          "scscan2840",
+          "scscan2841",
+          "scscan2842",
+          "scscan2843",
+          "scscan2844",
+          "scscan2845",
+          "scscan2846",
+          "scscan2847",
+          "scscan2848",
+          "scscan2849",
+          "scscan2850",
+          "scscan2851",
+          "scscan2852",
+          "scscan2853",
+          "scscan2854",
+          "scscan2855"
+        ],
+        "viewBox": [
+          136.375,
+          272.659,
+          24.25,
+          68.966
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2838",
+          "scscan2839",
+          "scscan2840",
+          "scscan2841",
+          "scscan2842",
+          "scscan2843",
+          "scscan2844",
+          "scscan2845",
+          "scscan2846",
+          "scscan2847",
+          "scscan2848",
+          "scscan2849",
+          "scscan2850",
+          "scscan2851",
+          "scscan2852",
+          "scscan2853",
+          "scscan2854",
+          "scscan2855"
+        ],
+        "viewBox": [
+          136.375,
+          272.659,
+          24.25,
+          68.966
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "94b394293e317d0b85ce4744a73e6ee0eaca359d336f4470e9297784ba183e74",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:molecular-pulsar": {
+      "system": "weapon:molecular-pulsar",
+      "sourceComponentId": "component-minbari-black-star-ii-v1-2e-g-pulsar-4",
+      "source": "public/images/minbari-black-star-ii-v1-2e-g-live.svg",
+      "sourceSha256": "2c7ecd7884499c80e5cdbdb4b3ed92d671160a37fd12171ef851774c0d1a4ea6",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan609",
+          "scscan610",
+          "scscan611",
+          "scscan612",
+          "scscan613",
+          "scscan614",
+          "scscan615",
+          "scscan616",
+          "scscan617",
+          "scscan618",
+          "scscan619",
+          "scscan620",
+          "scscan621",
+          "scscan622",
+          "scscan623",
+          "scscan624"
+        ],
+        "viewBox": [
+          163.0,
+          359.0,
+          29.5,
+          16.0
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan609",
+          "scscan610",
+          "scscan611",
+          "scscan612",
+          "scscan613",
+          "scscan614",
+          "scscan615",
+          "scscan616",
+          "scscan617",
+          "scscan618",
+          "scscan619",
+          "scscan620",
+          "scscan621",
+          "scscan622",
+          "scscan623",
+          "scscan624"
+        ],
+        "viewBox": [
+          163.0,
+          359.0,
+          29.5,
+          16.0
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "01bb3977ff3f5204110a735d50168d37feb9b219f4e495e9be2b20bffbc66cb9",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:molecular-slicer-beam": {
+      "system": "weapon:molecular-slicer-beam",
+      "sourceComponentId": "component-shadow-carrier-v2-2e-sf-slicer",
+      "source": "public/images/shadow-carrier-v2-2e-sf-live.svg",
+      "sourceSha256": "a236c0b71fcd003587f1592891987a75f8291b3861fe831d37647d757f4d103c",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan539",
+          "scscan540",
+          "scscan541",
+          "scscan542",
+          "scscan543",
+          "scscan544",
+          "scscan545",
+          "scscan546",
+          "scscan547",
+          "scscan548",
+          "scscan549",
+          "scscan550",
+          "scscan551",
+          "scscan552",
+          "scscan553",
+          "scscan554",
+          "scscan555",
+          "scscan556",
+          "scscan557",
+          "scscan558",
+          "scscan559",
+          "scscan560",
+          "scscan561",
+          "scscan562",
+          "scscan563",
+          "scscan564",
+          "scscan565",
+          "scscan566",
+          "scscan567",
+          "scscan568"
+        ],
+        "viewBox": [
+          298.0,
+          317.0,
+          22.75,
+          36.25
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan539",
+          "scscan540",
+          "scscan541",
+          "scscan542",
+          "scscan543",
+          "scscan544",
+          "scscan545",
+          "scscan546",
+          "scscan547",
+          "scscan548",
+          "scscan549",
+          "scscan550",
+          "scscan551",
+          "scscan552",
+          "scscan553",
+          "scscan554",
+          "scscan555",
+          "scscan556",
+          "scscan557",
+          "scscan558",
+          "scscan559",
+          "scscan560",
+          "scscan561",
+          "scscan562",
+          "scscan563",
+          "scscan564",
+          "scscan565",
+          "scscan566",
+          "scscan567",
+          "scscan568"
+        ],
+        "viewBox": [
+          298.0,
+          317.0,
+          22.75,
+          36.25
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "43e4acfdf85e64cabf1758dd8d0ba1da4787342f72fcc4fe91f428d202ef2783",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:multiphased-cutter": {
+      "system": "weapon:multiphased-cutter",
+      "sourceComponentId": "component-shadow-destroyer-v2-2e-sf-weapon-3",
+      "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+      "sourceSha256": "bce5f6c7f6badf9fc1d4ade1e181d11f9be9fb238c756d0d316eb447d75eddd0",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan780",
+          "scscan781",
+          "scscan782",
+          "scscan783",
+          "scscan784",
+          "scscan785",
+          "scscan786",
+          "scscan787",
+          "scscan788",
+          "scscan789",
+          "scscan790",
+          "scscan791",
+          "scscan792",
+          "scscan793",
+          "scscan794",
+          "scscan795",
+          "scscan796",
+          "scscan797",
+          "scscan798",
+          "scscan799",
+          "scscan800",
+          "scscan801",
+          "scscan802",
+          "scscan803",
+          "scscan804",
+          "scscan805"
+        ],
+        "viewBox": [
+          203.988,
+          351.238,
+          51.0227,
+          42.25
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan780",
+          "scscan781",
+          "scscan782",
+          "scscan783",
+          "scscan784",
+          "scscan785",
+          "scscan786",
+          "scscan787",
+          "scscan788",
+          "scscan789",
+          "scscan790",
+          "scscan791",
+          "scscan792",
+          "scscan793",
+          "scscan794",
+          "scscan795",
+          "scscan796",
+          "scscan797",
+          "scscan798",
+          "scscan799",
+          "scscan800",
+          "scscan801",
+          "scscan802",
+          "scscan803",
+          "scscan804",
+          "scscan805"
+        ],
+        "viewBox": [
+          203.988,
+          351.238,
+          51.0227,
+          42.25
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "0d2d9939a089d34462c5e99bb6e22329322fe77ace0c1b0a00cf7096d5984d9a",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:neutron-laser": {
+      "system": "weapon:neutron-laser",
+      "sourceComponentId": "component-minbari-drala-fi-v1-r1-neutron-7",
+      "source": "public/images/minbari-drala-fi-v1-r1-live.svg",
+      "sourceSha256": "765ef3ece5931a91f8444f7844f219c15bd951c0765b96498124534868cfd7e3",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan2825",
+          "scscan2826",
+          "scscan2827",
+          "scscan2828",
+          "scscan2829",
+          "scscan2830",
+          "scscan2831",
+          "scscan2832",
+          "scscan2833",
+          "scscan2834",
+          "scscan2835",
+          "scscan2836",
+          "scscan2837",
+          "scscan2838",
+          "scscan2839",
+          "scscan2840",
+          "scscan2841",
+          "scscan2842",
+          "scscan2843",
+          "scscan2844",
+          "scscan2845",
+          "scscan2846"
+        ],
+        "viewBox": [
+          221.875,
+          643.625,
+          24.25,
+          80.216
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan2825",
+          "scscan2826",
+          "scscan2827",
+          "scscan2828",
+          "scscan2829",
+          "scscan2830",
+          "scscan2831",
+          "scscan2832",
+          "scscan2833",
+          "scscan2834",
+          "scscan2835",
+          "scscan2836",
+          "scscan2837",
+          "scscan2838",
+          "scscan2839",
+          "scscan2840",
+          "scscan2841",
+          "scscan2842",
+          "scscan2843",
+          "scscan2844",
+          "scscan2845",
+          "scscan2846"
+        ],
+        "viewBox": [
+          221.875,
+          643.625,
+          24.25,
+          80.216
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "27f1dd621d7d8b9dfce1a9cf6bd98a2562ac34c2b8fd5af9d0f4dfc73085529d",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:particle-hammer": {
+      "system": "weapon:particle-hammer",
+      "sourceComponentId": "component-drazi-dudroma-c-v1-2e-s8-w-01",
+      "source": "public/images/drazi-dudroma-c-v1-2e-s8-live.svg",
+      "sourceSha256": "f04d12d132ae50487b2cca496fb2247d5552df110cbfd6f810c9bba03317a1b4",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan419",
+          "scscan420",
+          "scscan421",
+          "scscan422",
+          "scscan423",
+          "scscan424",
+          "scscan425",
+          "scscan426",
+          "scscan427",
+          "scscan593",
+          "scscan594",
+          "scscan595",
+          "scscan596",
+          "scscan597",
+          "scscan598",
+          "scscan599",
+          "scscan600",
+          "scscan601",
+          "scscan602",
+          "scscan603",
+          "scscan604",
+          "scscan605",
+          "scscan606"
+        ],
+        "viewBox": [
+          155.112,
+          260.905,
+          45.346,
+          41.7285
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan419",
+          "scscan420",
+          "scscan421",
+          "scscan422",
+          "scscan423",
+          "scscan424",
+          "scscan425",
+          "scscan426",
+          "scscan427",
+          "scscan593",
+          "scscan594",
+          "scscan595",
+          "scscan596",
+          "scscan597",
+          "scscan598",
+          "scscan599",
+          "scscan600",
+          "scscan601",
+          "scscan602",
+          "scscan603",
+          "scscan604",
+          "scscan605",
+          "scscan606"
+        ],
+        "viewBox": [
+          155.112,
+          260.905,
+          45.346,
+          41.7285
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "054af6a36e85e2745c6d5ac8b8956b8555e33eaa83509d056b5181d003fdef6f",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:planet-cracker-beam": {
+      "system": "weapon:planet-cracker-beam",
+      "sourceComponentId": "component-vorlon-planet-killer-v2-2e-sf-planet-cracker-beam",
+      "source": "public/images/vorlon-planet-killer-live.svg",
+      "sourceSha256": "20f21ae7d7bbefdfafe2e4122bbaec2fbc9e6ae64583873e55f53ef978e2eb2e",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan619",
+          "scscan620",
+          "scscan621",
+          "scscan1226",
+          "scscan2715",
+          "scscan2716",
+          "scscan2740",
+          "scscan2741",
+          "scscan2742",
+          "scscan2743",
+          "scscan2744",
+          "scscan2745",
+          "scscan2746",
+          "scscan2747",
+          "scscan2748",
+          "scscan2749",
+          "scscan2750",
+          "scscan2751",
+          "scscan2752",
+          "scscan2753",
+          "scscan2754",
+          "scscan2755",
+          "scscan2756",
+          "scscan2757",
+          "scscan2758",
+          "scscan2759",
+          "scscan2760",
+          "scscan2761",
+          "scscan2762",
+          "scscan2763",
+          "scscan2764",
+          "scscan2765",
+          "scscan2766",
+          "scscan2767",
+          "scscan2768",
+          "scscan2769",
+          "scscan2770",
+          "scscan2771",
+          "scscan2772",
+          "scscan2773",
+          "scscan2774",
+          "scscan2775",
+          "scscan2776",
+          "scscan2777",
+          "scscan2778",
+          "scscan2779",
+          "scscan2780",
+          "scscan2781",
+          "scscan2782",
+          "scscan2783",
+          "scscan2784",
+          "scscan2785",
+          "scscan2786",
+          "scscan2787",
+          "scscan2788",
+          "scscan2789",
+          "scscan2790",
+          "scscan2791",
+          "scscan2792",
+          "scscan2793",
+          "scscan2794",
+          "scscan2795",
+          "scscan2796",
+          "scscan2797",
+          "scscan2798",
+          "scscan2799",
+          "scscan2800",
+          "scscan2801",
+          "scscan2802",
+          "scscan2803",
+          "scscan2804",
+          "scscan2805",
+          "scscan2806",
+          "scscan2807",
+          "scscan2808",
+          "scscan2809",
+          "scscan2810",
+          "scscan2811",
+          "scscan2812",
+          "scscan2813",
+          "scscan2814",
+          "scscan2815",
+          "scscan2816",
+          "scscan2817",
+          "scscan2818",
+          "scscan2819",
+          "scscan2820",
+          "scscan2821",
+          "scscan2822",
+          "scscan2823",
+          "scscan2824",
+          "scscan2825",
+          "scscan2826",
+          "scscan2827",
+          "scscan2828",
+          "scscan2829",
+          "scscan2830",
+          "scscan2831",
+          "scscan2832",
+          "scscan2833",
+          "scscan2834",
+          "scscan2835",
+          "scscan2836",
+          "scscan2837",
+          "scscan2838",
+          "scscan2839",
+          "scscan2840",
+          "scscan2841",
+          "scscan2842",
+          "scscan2843",
+          "scscan2844",
+          "scscan2845",
+          "scscan2846",
+          "scscan2847",
+          "scscan2848",
+          "scscan2849",
+          "scscan2850",
+          "scscan2851",
+          "scscan2852",
+          "scscan2853",
+          "scscan2854",
+          "scscan2855",
+          "scscan2856",
+          "scscan2857",
+          "scscan2858",
+          "scscan2859",
+          "scscan2860",
+          "scscan2861",
+          "scscan2862",
+          "scscan2863",
+          "scscan2864",
+          "scscan2865",
+          "scscan2866",
+          "scscan2867",
+          "scscan2868",
+          "scscan2869",
+          "scscan2870",
+          "scscan2871",
+          "scscan2872",
+          "scscan2873",
+          "scscan2874",
+          "scscan2875",
+          "scscan2876",
+          "scscan2877",
+          "scscan2878",
+          "scscan2879",
+          "scscan2880",
+          "scscan2881",
+          "scscan2882",
+          "scscan2883",
+          "scscan2884",
+          "scscan2885",
+          "scscan2886",
+          "scscan2887",
+          "scscan2888",
+          "scscan2889",
+          "scscan2890",
+          "scscan2891",
+          "scscan2892",
+          "scscan2893",
+          "scscan2894",
+          "scscan2895",
+          "scscan2896",
+          "scscan2897",
+          "scscan2898",
+          "scscan2899",
+          "scscan2900",
+          "scscan2901",
+          "scscan2902",
+          "scscan2903",
+          "scscan2904",
+          "scscan2905",
+          "scscan2906",
+          "scscan2907",
+          "scscan2908",
+          "scscan2909",
+          "scscan2910",
+          "scscan2911",
+          "scscan2912",
+          "scscan2913",
+          "scscan2914",
+          "scscan2915",
+          "scscan2916",
+          "scscan2917",
+          "scscan2918",
+          "scscan2919",
+          "scscan2920",
+          "scscan2921",
+          "scscan2922",
+          "scscan2923",
+          "scscan2924",
+          "scscan2925",
+          "scscan2926",
+          "scscan2927",
+          "scscan2928",
+          "scscan2929",
+          "scscan2930",
+          "scscan2931",
+          "scscan2932",
+          "scscan2933",
+          "scscan2934",
+          "scscan2935",
+          "scscan2936",
+          "scscan2937",
+          "scscan2938",
+          "scscan2939",
+          "scscan2940",
+          "scscan2941",
+          "scscan2942",
+          "scscan2943",
+          "scscan2944",
+          "scscan2945",
+          "scscan2946",
+          "scscan2947",
+          "scscan2948",
+          "scscan2949",
+          "scscan2950",
+          "scscan2951",
+          "scscan2952",
+          "scscan2953",
+          "scscan2954",
+          "scscan2955",
+          "scscan2956",
+          "scscan2957",
+          "scscan2958",
+          "scscan2959"
+        ],
+        "viewBox": [
+          253.375,
+          226.906,
+          116.5,
+          112.469
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan619",
+          "scscan620",
+          "scscan2715",
+          "scscan2716",
+          "scscan2740",
+          "scscan2741",
+          "scscan2742",
+          "scscan2743",
+          "scscan2744",
+          "scscan2745",
+          "scscan2746",
+          "scscan2747",
+          "scscan2748",
+          "scscan2749",
+          "scscan2750",
+          "scscan2751",
+          "scscan2752",
+          "scscan2753",
+          "scscan2754",
+          "scscan2755",
+          "scscan2756",
+          "scscan2757",
+          "scscan2758",
+          "scscan2759",
+          "scscan2760",
+          "scscan2761",
+          "scscan2762",
+          "scscan2763",
+          "scscan2764",
+          "scscan2765",
+          "scscan2766",
+          "scscan2767",
+          "scscan2768",
+          "scscan2769",
+          "scscan2770",
+          "scscan2771",
+          "scscan2772",
+          "scscan2773",
+          "scscan2774",
+          "scscan2775",
+          "scscan2776",
+          "scscan2777",
+          "scscan2778",
+          "scscan2779",
+          "scscan2780",
+          "scscan2781",
+          "scscan2782",
+          "scscan2783",
+          "scscan2784",
+          "scscan2785",
+          "scscan2786",
+          "scscan2787",
+          "scscan2788",
+          "scscan2789",
+          "scscan2790",
+          "scscan2791",
+          "scscan2792",
+          "scscan2793",
+          "scscan2794",
+          "scscan2795",
+          "scscan2796",
+          "scscan2797",
+          "scscan2798",
+          "scscan2799",
+          "scscan2800",
+          "scscan2801",
+          "scscan2802",
+          "scscan2803",
+          "scscan2804",
+          "scscan2805",
+          "scscan2806",
+          "scscan2807",
+          "scscan2808",
+          "scscan2809",
+          "scscan2810",
+          "scscan2811",
+          "scscan2812",
+          "scscan2813",
+          "scscan2814",
+          "scscan2815",
+          "scscan2816",
+          "scscan2817",
+          "scscan2818",
+          "scscan2819",
+          "scscan2820",
+          "scscan2821",
+          "scscan2822",
+          "scscan2823",
+          "scscan2824",
+          "scscan2825",
+          "scscan2826",
+          "scscan2827",
+          "scscan2828",
+          "scscan2829",
+          "scscan2830",
+          "scscan2831",
+          "scscan2832",
+          "scscan2833",
+          "scscan2834",
+          "scscan2835",
+          "scscan2836",
+          "scscan2837",
+          "scscan2838",
+          "scscan2839",
+          "scscan2840",
+          "scscan2841",
+          "scscan2842",
+          "scscan2843",
+          "scscan2844",
+          "scscan2845",
+          "scscan2846",
+          "scscan2847",
+          "scscan2848",
+          "scscan2849",
+          "scscan2850",
+          "scscan2851",
+          "scscan2852",
+          "scscan2853",
+          "scscan2854",
+          "scscan2855",
+          "scscan2856",
+          "scscan2857",
+          "scscan2858",
+          "scscan2859",
+          "scscan2860",
+          "scscan2861",
+          "scscan2862",
+          "scscan2863",
+          "scscan2864",
+          "scscan2865",
+          "scscan2866",
+          "scscan2867",
+          "scscan2868",
+          "scscan2869",
+          "scscan2870",
+          "scscan2871",
+          "scscan2872",
+          "scscan2873",
+          "scscan2874",
+          "scscan2875",
+          "scscan2876",
+          "scscan2877",
+          "scscan2878",
+          "scscan2879",
+          "scscan2880",
+          "scscan2881",
+          "scscan2882",
+          "scscan2883",
+          "scscan2884",
+          "scscan2885",
+          "scscan2886",
+          "scscan2887",
+          "scscan2888",
+          "scscan2889",
+          "scscan2890",
+          "scscan2891",
+          "scscan2892",
+          "scscan2893",
+          "scscan2894",
+          "scscan2895",
+          "scscan2896",
+          "scscan2897",
+          "scscan2898",
+          "scscan2899",
+          "scscan2900",
+          "scscan2901",
+          "scscan2902",
+          "scscan2903",
+          "scscan2904",
+          "scscan2905",
+          "scscan2906",
+          "scscan2907",
+          "scscan2908",
+          "scscan2909",
+          "scscan2910",
+          "scscan2911",
+          "scscan2912",
+          "scscan2913",
+          "scscan2914",
+          "scscan2915",
+          "scscan2916",
+          "scscan2917",
+          "scscan2918",
+          "scscan2919",
+          "scscan2920",
+          "scscan2921",
+          "scscan2922",
+          "scscan2923",
+          "scscan2924",
+          "scscan2925",
+          "scscan2926",
+          "scscan2927",
+          "scscan2928",
+          "scscan2929",
+          "scscan2930",
+          "scscan2931",
+          "scscan2932",
+          "scscan2933",
+          "scscan2934",
+          "scscan2935",
+          "scscan2936",
+          "scscan2937",
+          "scscan2938",
+          "scscan2939",
+          "scscan2940",
+          "scscan2941",
+          "scscan2942",
+          "scscan2943",
+          "scscan2944",
+          "scscan2945",
+          "scscan2946",
+          "scscan2947",
+          "scscan2948",
+          "scscan2949",
+          "scscan2950",
+          "scscan2951",
+          "scscan2952",
+          "scscan2953",
+          "scscan2954",
+          "scscan2955",
+          "scscan2956",
+          "scscan2957",
+          "scscan2958",
+          "scscan2959"
+        ],
+        "viewBox": [
+          253.375,
+          226.906,
+          116.5,
+          112.469
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "051d9785797ff9deee041489e59a3da0bf14bd3f7299e7d8ffae1a4d9c09e25f",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:plasma-stream": {
+      "system": "weapon:plasma-stream",
+      "sourceComponentId": "component-centauri-mograth-churio-plasma-stream",
+      "source": "public/images/mograth-churio-live.svg",
+      "sourceSha256": "1c84a6e4b6742c900b8cf70afb90c99e39c97ea6bcaf75d94800ff3490209722",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan719",
+          "scscan720",
+          "scscan721",
+          "scscan722",
+          "scscan723",
+          "scscan724",
+          "scscan725",
+          "scscan726",
+          "scscan727",
+          "scscan728",
+          "scscan729",
+          "scscan730",
+          "scscan731",
+          "scscan732",
+          "scscan733",
+          "scscan734",
+          "scscan735",
+          "scscan736",
+          "scscan737",
+          "scscan738"
+        ],
+        "viewBox": [
+          289.375,
+          254.683,
+          44.5,
+          46.4421
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan719",
+          "scscan720",
+          "scscan721",
+          "scscan722",
+          "scscan723",
+          "scscan724",
+          "scscan725",
+          "scscan726",
+          "scscan727",
+          "scscan728",
+          "scscan729",
+          "scscan730",
+          "scscan731",
+          "scscan732",
+          "scscan733",
+          "scscan734",
+          "scscan735",
+          "scscan736",
+          "scscan737",
+          "scscan738"
+        ],
+        "viewBox": [
+          289.375,
+          254.683,
+          44.5,
+          46.4421
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "0991415951518a7d6b7c280563c6f0a4cb1cfba59feabce4739216e9cf7fc43e",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:pulsar-mine": {
+      "system": "weapon:pulsar-mine",
+      "sourceComponentId": "component-narn-gkarith-v2-2e-sf-w-02",
+      "source": "public/images/narn-gkarith-live.svg",
+      "sourceSha256": "ebdaa8417320021cc7f403d964c2ce4ad16dcbef865fb8c0be51224047440f9b",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1461",
+          "scscan1462",
+          "scscan1463",
+          "scscan1464",
+          "scscan1465",
+          "scscan1466",
+          "scscan1467",
+          "scscan1468",
+          "scscan1469",
+          "scscan1470",
+          "scscan1471",
+          "scscan1472"
+        ],
+        "viewBox": [
+          290.0,
+          731.5,
+          36.25,
+          16.0
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1461",
+          "scscan1462",
+          "scscan1463",
+          "scscan1464",
+          "scscan1465",
+          "scscan1466",
+          "scscan1467",
+          "scscan1468",
+          "scscan1469",
+          "scscan1470",
+          "scscan1471",
+          "scscan1472"
+        ],
+        "viewBox": [
+          290.0,
+          731.5,
+          36.25,
+          16.0
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "c185f804e748730c718966d8083dba42f902efa53ca63199d7611dfee5e5f7c8",
+      "reviewFlags": [
+        "key-is-scaled-component",
+        "outline-not-established"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:railgun": {
+      "system": "weapon:railgun",
+      "sourceComponentId": "component-earth-orion-v2-2e-sf-w-16",
+      "source": "public/images/earth-orion-live.svg",
+      "sourceSha256": "7b04e93df68389acf13d5dd595380598b65b226633a130380e375b908bad5b44",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan851",
+          "scscan852",
+          "scscan853",
+          "scscan854",
+          "scscan855",
+          "scscan856",
+          "scscan857",
+          "scscan858",
+          "scscan859",
+          "scscan860",
+          "scscan861",
+          "scscan862",
+          "scscan863",
+          "scscan864",
+          "scscan865",
+          "scscan866",
+          "scscan867",
+          "scscan868",
+          "scscan869",
+          "scscan870"
+        ],
+        "viewBox": [
+          72.8447,
+          357.875,
+          54.0303,
+          31.0
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan851",
+          "scscan852",
+          "scscan853",
+          "scscan854",
+          "scscan855",
+          "scscan856",
+          "scscan857",
+          "scscan858",
+          "scscan859",
+          "scscan860",
+          "scscan861",
+          "scscan862",
+          "scscan863",
+          "scscan864",
+          "scscan865",
+          "scscan866",
+          "scscan867",
+          "scscan868",
+          "scscan869",
+          "scscan870"
+        ],
+        "viewBox": [
+          72.8447,
+          357.875,
+          54.0303,
+          31.0
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "6c7bff8338129f074b3d989f76f9628fb6358d9167bc668f225ed8a24217f2a5",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:sentinel-point-defence": {
+      "system": "weapon:sentinel-point-defence",
+      "sourceComponentId": "component-centauri-tatros-v3-2e-wcr-sentinel-4",
+      "source": "public/images/centauri-tatros-v3-2e-wcr-live.svg",
+      "sourceSha256": "5ed15ef44de1929f38cf12f45fea7d31f4758b505b3957fdab88a9a4700653e9",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan735",
+          "scscan736",
+          "scscan737",
+          "scscan738",
+          "scscan739",
+          "scscan740",
+          "scscan741",
+          "scscan742",
+          "scscan743",
+          "scscan744"
+        ],
+        "viewBox": [
+          217.565,
+          423.869,
+          25.75,
+          30.7051
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan735",
+          "scscan736",
+          "scscan737",
+          "scscan738",
+          "scscan739",
+          "scscan740",
+          "scscan741",
+          "scscan742",
+          "scscan743",
+          "scscan744"
+        ],
+        "viewBox": [
+          217.565,
+          423.869,
+          25.75,
+          30.7051
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "f000d7f546a104c6e56833c4566ba44b5b36eec8c24cd1adbde07c1ead209fa8",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:shock-cannon": {
+      "system": "weapon:shock-cannon",
+      "sourceComponentId": "component-minbari-shaveen-police-leader-v3-2e-v4-shock-2",
+      "source": "public/images/shaveen-police-leader-live.svg",
+      "sourceSha256": "f735d459100900dbc370715df813fc4dfeeb5371834c962bc73ae1cfb3c578c9",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan776",
+          "scscan777",
+          "scscan778",
+          "scscan779",
+          "scscan780",
+          "scscan781",
+          "scscan782",
+          "scscan783",
+          "scscan784",
+          "scscan785",
+          "scscan786",
+          "scscan787",
+          "scscan788",
+          "scscan789",
+          "scscan808",
+          "scscan809",
+          "scscan810",
+          "scscan811",
+          "scscan812",
+          "scscan813",
+          "scscan814",
+          "scscan815",
+          "scscan816"
+        ],
+        "viewBox": [
+          298.235,
+          300.817,
+          31.0,
+          52.1253
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan776",
+          "scscan777",
+          "scscan778",
+          "scscan779",
+          "scscan780",
+          "scscan781",
+          "scscan782",
+          "scscan783",
+          "scscan784",
+          "scscan785",
+          "scscan786",
+          "scscan787",
+          "scscan788",
+          "scscan789",
+          "scscan808",
+          "scscan809",
+          "scscan810",
+          "scscan811",
+          "scscan812",
+          "scscan813",
+          "scscan814",
+          "scscan815",
+          "scscan816"
+        ],
+        "viewBox": [
+          298.235,
+          300.817,
+          31.0,
+          52.1253
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "96f99e1e9b9307f3d4afdd93633e5e55015c40f28504008a1cd38dc86949bce1",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:standard-particle-beam": {
+      "system": "weapon:standard-particle-beam",
+      "sourceComponentId": "component-civilian-freedom-station-w-09",
+      "source": "public/images/civilian-freedom-station-live.svg",
+      "sourceSha256": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan1250",
+          "scscan1251",
+          "scscan1252",
+          "scscan1253",
+          "scscan1254",
+          "scscan1255",
+          "scscan1256",
+          "scscan1257",
+          "scscan1258",
+          "scscan1259"
+        ],
+        "viewBox": [
+          287.166,
+          205.917,
+          17.5,
+          49.0
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan1250",
+          "scscan1251",
+          "scscan1252",
+          "scscan1253",
+          "scscan1254",
+          "scscan1255",
+          "scscan1256",
+          "scscan1257",
+          "scscan1258",
+          "scscan1259"
+        ],
+        "viewBox": [
+          287.166,
+          205.917,
+          17.5,
+          49.0
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "9d11067bafb2f70c20402693928ea283a7e5a8b2eb57020d53663b438251f633",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    },
+    "weapon:vortex-disruptor": {
+      "system": "weapon:vortex-disruptor",
+      "sourceComponentId": "component-shadow-cruiser-v2-2e-sf-primordial-vortex",
+      "source": "public/images/shadow-cruiser-v2-2e-sf-primordial-live.svg",
+      "sourceSha256": "4adf9c9d37cbfdbfd1325b7dfb92d762ba0a1784ec21c68330527065ae8bab64",
+      "status": "draft-needs-visual-review",
+      "component": {
+        "elements": [
+          "scscan253",
+          "scscan254",
+          "scscan255",
+          "scscan785",
+          "scscan786",
+          "scscan787",
+          "scscan788",
+          "scscan789",
+          "scscan790",
+          "scscan791",
+          "scscan792",
+          "scscan793",
+          "scscan794"
+        ],
+        "viewBox": [
+          320.411,
+          436.5,
+          54.339,
+          40.3745
+        ],
+        "clip": true
+      },
+      "key": {
+        "elements": [
+          "scscan253",
+          "scscan254",
+          "scscan785",
+          "scscan786",
+          "scscan787",
+          "scscan788",
+          "scscan789",
+          "scscan790",
+          "scscan791",
+          "scscan792",
+          "scscan793",
+          "scscan794"
+        ],
+        "viewBox": [
+          320.411,
+          436.5,
+          54.339,
+          40.3745
+        ],
+        "clip": true
+      },
+      "originalSelectionSha256": "2162063b4764f735a34b58f84e1aed2386673100b4f94fe916d0717782dafb7c",
+      "reviewFlags": [
+        "key-is-scaled-component"
+      ],
+      "notes": [
+        "Source elements selected by connected bounding boxes. Check outline completeness, adjacent marks, and key legibility.",
+        "SVG text excluded from key; lettering converted to paths may remain."
+      ]
+    }
+  },
+  "errors": []
+}

@@ -76,7 +76,7 @@ export function magazineExplosionPlan(rackId,state,naturalRoll,section){
 // Pure reload-rack transfer lifecycle. Record on power; move only on adjust.
 // A destroyed launcher retains an intact magazine; a destroyed reload rack
 // cannot operate. A magazine explosion cancels the pending transfer.
-export function planMissileTransfers(inventory,rackIds,orders,turn,{destroyed=[],deactivated=[]}={}){
+export function planMissileTransfers(inventory,rackIds,orders,turn,{destroyed=[],deactivated=[],allowedTypes=null}={}){
  check(Array.isArray(orders)&&Number.isInteger(turn)&&turn>=1,'Invalid missile transfer declaration');
  const used=new Set();
  return orders.map(o=>{
@@ -84,17 +84,18 @@ export function planMissileTransfers(inventory,rackIds,orders,turn,{destroyed=[]
   check(reloadId!==launcherId&&!used.has(reloadId)&&!used.has(launcherId),'Each rack may participate in only one transfer per turn');
   check(rackIds[reloadId]==='reload-rack'&&rackIds[launcherId]&&rackIds[launcherId]!=='reload-rack','Transfer must use a reload rack');
   check(!destroyed.includes(reloadId)&&!deactivated.includes(reloadId)&&['load','unload'].includes(direction)&&!(direction==='load'&&destroyed.includes(launcherId)),'Reload rack or destination unavailable');
+  check(!allowedTypes||allowedTypes.includes(code),'Missile type not permitted for this faction');
   const from=direction==='load'?reloadId:launcherId,to=direction==='load'?launcherId:reloadId;
   const a=inventory[from],b=inventory[to],t=missileType(code),r=missileRack(rackIds[to]);
   check(a&&b&&!a.magazineDestroyed&&!b.magazineDestroyed&&(missileCounts(a,rackIds[from])[code]??0)>0&&b.stored+t.spaces<=r.capacity&&(!r.onlyType||r.onlyType===code),'Invalid transfer stock or destination');
   used.add(reloadId);used.add(launcherId);return {turn,reloadId,launcherId,code,direction,from,to};
  });
 }
-export function resolveMissileTransfers(inventory,rackIds,plans,turn,{destroyed=[]}={}){
+export function resolveMissileTransfers(inventory,rackIds,plans,turn,{destroyed=[],allowedTypes=null}={}){
  const result=structuredClone(inventory),completed=[],cancelled=[];
  for(const p of plans){
   const a=result[p.from],b=result[p.to],t=missileType(p.code),r=missileRack(rackIds[p.to]);
-  if(p.turn!==turn||destroyed.includes(p.reloadId)||!a||!b||a.magazineDestroyed||b.magazineDestroyed||!(missileCounts(a,rackIds[p.from])[p.code]>0)||b.stored+t.spaces>r.capacity){cancelled.push(p);continue;}
+  if(allowedTypes&&!allowedTypes.includes(p.code)||p.turn!==turn||destroyed.includes(p.reloadId)||!a||!b||a.magazineDestroyed||b.magazineDestroyed||!(missileCounts(a,rackIds[p.from])[p.code]>0)||b.stored+t.spaces>r.capacity){cancelled.push(p);continue;}
   result[p.from]=spendShipMissile(a,rackIds[p.from],p.code);
   const counts={...missileCounts(b,rackIds[p.to])};counts[p.code]=(counts[p.code]??0)+1;
   result[p.to]={...b,stored:b.stored+t.spaces,missileCounts:counts};completed.push(p);
@@ -102,14 +103,19 @@ export function resolveMissileTransfers(inventory,rackIds,plans,turn,{destroyed=
  return {inventory:result,completed,cancelled};
 }
 
+// RPP printed p. 28 restricts all TFS missile stocks, including the Freedom Base.
+export function tfsMissileTypes(hull){
+ return hull?.faction==='Tirrith Free State'||hull?.faction==='tirrith-free-state'||['civilian-freedom-station','civilian-freedom-station-2258'].includes(hull?.id)?['B','H','A']:null;
+}
 // Fleet setup deliberately exposes only source-reviewed executable payloads.
 const liveRacks=new Set(['class-s-missile-rack','class-l-missile-rack','class-a-missile-rack','class-b-missile-rack','class-r-missile-rack','class-so-missile-rack','class-lh-missile-rack']);
 export function purchaseShipMissiles(hull,loadouts={}){
  check(loadouts&&typeof loadouts==='object'&&!Array.isArray(loadouts),'Invalid ship missile loadouts');
  const mounts=[...(hull?.weaponMounts??[]).filter(m=>liveRacks.has(m.weaponId)),...(hull?.scs?.systems??hull?.systems??[]).filter(s=>s.kind==='reload-rack').map(s=>({id:s.id,weaponId:'reload-rack'}))];
- check(Object.keys(loadouts).every(id=>hull?.faction==='Earth Alliance'&&mounts.some(m=>m.id===id)),'Unknown or unsupported custom missile magazine');
+ const tfs=!!tfsMissileTypes(hull);
+ check(Object.keys(loadouts).every(id=>(hull?.faction==='Earth Alliance'||tfs)&&mounts.some(m=>m.id===id)),'Unknown or unsupported custom missile magazine');
  let points=0;const magazines={};
- for(const m of mounts){const p=purchaseMissileMagazine(m.weaponId,Object.hasOwn(loadouts,m.id)?loadouts[m.id]:null,{executableOnly:true});magazines[m.id]=p.counts;points+=p.points;}
+ for(const m of mounts){const p=purchaseMissileMagazine(m.weaponId,Object.hasOwn(loadouts,m.id)?loadouts[m.id]:null,{executableOnly:true});check(!tfs||Object.keys(p.counts).every(code=>['B','H','A'].includes(code)),'TFS missile type not permitted');magazines[m.id]=p.counts;points+=p.points;}
  return {magazines,points};
 }
 // A launch announcement includes the rack, not its selected warhead. Misses
@@ -151,7 +157,7 @@ export function missileTransferChoices(hull,trial,turn,{destroyed=[],deactivated
  for(const [reloadId,kind] of Object.entries(ids).filter(([,kind])=>kind==='reload-rack'))for(const [launcherId,weaponId] of Object.entries(ids).filter(([,kind])=>kind!=='reload-rack'))for(const direction of ['load','unload']){
  const from=direction==='load'?reloadId:launcherId;
  if(!inventory[from])continue;
- for(const code of Object.keys(missileCounts(inventory[from],ids[from]))){const o={reloadId,launcherId,code,direction};try{planMissileTransfers(inventory,ids,[o],turn,{destroyed,deactivated});out.push(o);}catch{}}
+ for(const code of Object.keys(missileCounts(inventory[from],ids[from]))){const o={reloadId,launcherId,code,direction};try{planMissileTransfers(inventory,ids,[o],turn,{destroyed,deactivated,allowedTypes:tfsMissileTypes(hull)});out.push(o);}catch{}}
  }
  return out;
 }
@@ -160,12 +166,12 @@ export function commitShipMissileTransfers(hull,trial,turn,orders,condition,allo
  if(!Array.isArray(orders))throw new RangeError('Invalid missile transfers');
  if(!orders.length)return trial.missileTransfers?.length?{...trial,missileTransfers:[]}:trial;
  if(allocation.reactorShutdown||condition.commandDisabled||trial.jump?.maintaining)throw new RangeError('Reload racks cannot transfer this turn');
- const plans=planMissileTransfers(trial.ballisticLaunchers??{},ids,orders,turn,{destroyed:condition.destroyedSystems,deactivated:allocation.deactivated});
+ const plans=planMissileTransfers(trial.ballisticLaunchers??{},ids,orders,turn,{destroyed:condition.destroyedSystems,deactivated:allocation.deactivated,allowedTypes:tfsMissileTypes(hull)});
  return {...trial,missileTransfers:plans};
 }
 export function finishShipMissileTransfers(hull,trial,turn,destroyed=[]){
  const plans=trial.missileTransfers??[];if(!plans.length)return {trial,completed:[],cancelled:[]};
- const r=resolveMissileTransfers(trial.ballisticLaunchers,shipMagazineRackIds(hull),plans,turn,{destroyed});
+ const r=resolveMissileTransfers(trial.ballisticLaunchers,shipMagazineRackIds(hull),plans,turn,{destroyed,allowedTypes:tfsMissileTypes(hull)});
  return {...r,trial:{...trial,ballisticLaunchers:r.inventory,missileTransfers:[]}};
 }
 export const missileTransferBlocks=(trial,mountId,turn)=>(trial.missileTransfers??[]).some(p=>p.turn===turn&&p.launcherId===mountId);

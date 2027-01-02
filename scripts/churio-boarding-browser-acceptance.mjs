@@ -99,17 +99,18 @@ try{
  await opponent.getByLabel('Invitation Code',{exact:true}).fill(code);await opponent.getByRole('button',{name:'Join Battle',exact:true}).click();
  const fleet=host.locator('section.panel').filter({has:host.getByRole('heading',{name:'Fleet Selection And Deployment'})});
  await fleet.waitFor();const own=fleet.locator('.fleet-columns > fieldset').first();
- await own.getByLabel(/Fleet Preset For/).selectOption('house-churio');
- assert.equal(await own.locator('.fleet-entry').count(),5);
+ // Use the January undamaged roster for a deterministic boarding scenario, independent of campaign losses.
+ await own.getByLabel(/Fleet Preset For/).selectOption('house-churio-undamaged');
+ assert.equal(await own.locator('.fleet-entry').count(),7);
  const flagship=own.locator('.fleet-entry').filter({hasText:'Varla Prido'});
  await flagship.getByText('Boarding Equipment And Marines',{exact:true}).click();
  await flagship.getByLabel('Replace Ordinary Shuttles (+10 CP Each)',{exact:true}).selectOption('2');
  await flagship.getByLabel('Additional Marine Contingents · 10 CP Each',{exact:true}).selectOption('1');
  assert.match(await flagship.innerText(),/Marine Total: 5 · Loaded In Pods: 2 · Reserve: 3/);
- // 4,522 CP preset + two 40 CP pods, two 10 CP shuttle conversions and one 10 CP marine.
+ // 5,442 CP preset + two 40 CP pods, two 10 CP shuttle conversions and one 10 CP marine.
  assert.match(await flagship.innerText(),/2131 Points/);
- assert.match(await own.innerText(),/4632 Points/);
- // Preset retains the opponent first, then appends the five Churio hulls.
+ assert.match(await own.innerText(),/5552 Points/);
+ // Preset retains the opponent first, then appends the seven Churio hulls.
  // Both are stationary, one hex apart, east-facing at the eastern board edge.
  const fields=fleet.locator('.starting-position-controls fieldset');
  for(const [i,q] of [[0,19],[1,18]]){
@@ -128,7 +129,7 @@ try{
  await opponent.getByRole('heading',{name:'Tactical Battlefield'}).waitFor();
  let s=snapshot(),a=s.ships.find(x=>x.public_state.libraryId==='centauri-primus-varla-prido'),b=s.ships.find(x=>x.owner_id!==a.owner_id);
  const owner=a.owner_id,enemy=b.owner_id,carrierId=a.id,targetId=b.id,clients=new Map([[owner,host],[enemy,opponent]]);
- assert.equal(s.ships.length,6);assert.deepEqual([a.q,a.r,a.facing,b.q,b.r,b.facing],[18,10,1,19,10,1]);
+ assert.equal(s.ships.length,8);assert.deepEqual([a.q,a.r,a.facing,b.q,b.r,b.facing],[18,10,1,19,10,1]);
  const podList=s.shuttles.filter(x=>x.carrierId===carrierId&&isBreachingPod(x)).sort((x,y)=>x.podSlotNumber-y.podSlotNumber);
  assert.equal(podList.length,2);assert.ok(podList.every(p=>p.stats.boxes===16&&p.stats.thrust===9&&p.craftType===CENTAURI_BREACHING_POD.id));
  const [survivor,casualty]=podList.map(p=>p.id);
@@ -136,7 +137,7 @@ try{
  assert.equal(s.fighterFlights.filter(f=>f.carrierId===carrierId).reduce((n,f)=>n+f.fighters.length,0),13);
  const observed=new Set(),uiDice=new Set();
  let step=0;
- while((s=snapshot()).status==='active'&&step++<750){
+ while((s=snapshot()).status==='active'&&step++<1500){
   const actor=requiredActors(s)[0],page=clients.get(actor),d=await detail(page),phase=s.phase,turn=s.turn,view=battleView(s,actor);
   assert.ok(page&&d.needsAction,'Missing required actor');
   const p=s.shuttles.find(x=>x.id===d.movingUnitId),pods=s.shuttles.filter(x=>podList.some(original=>original.id===x.id));

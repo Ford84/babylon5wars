@@ -1,3 +1,4 @@
+import {reviewedDraziOsatSource} from '../shared/drazi-osat-profile.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {constellationTestHull} from '../shared/confederation-constellation-test.mjs';
 // Limit the new import capabilities to the reviewed layout and its exact drive,
@@ -65,6 +66,7 @@ export function unknownCapabilityFields(value,schema=SHIP_SCHEMA,path='ship'){
  const findings=[];
  for(const [k,v] of Object.entries(value)){
   if(Object.hasOwn(schema.properties,k))findings.push(...unknownCapabilityFields(v,schema.properties[k],path+'.'+k));
+  else if(object(schema.additionalProperties))findings.push(...unknownCapabilityFields(v,schema.additionalProperties,path+'.'+k));
   else if(!['ship.verification','ship.source','ship.scs.source'].includes(path))findings.push(path+'.'+k);
  }
  return findings;
@@ -87,6 +89,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
   const known=rule.kind==='weapon'?!!WEAPON_CATALOG[rule.id]?.firingOptions:rule.kind==='system'?IMPORT_SYSTEM_KINDS.has(rule.id):reviewedShipMechanic(rule.id);
   if(known)check('mechanics','sourceMechanics.'+rule.id,true,'');else unsupported('mechanics','sourceMechanics.'+rule.id,rule.description+' — '+rule.sourceReference);
  }
+ if(h.valuationStatus==='unpriced')unsupported('valuation','combatPoints','Unpriced draft requires a reviewed combat valuation before fleet activation');
  try{const result=validateShipRecord(h);for(const i of [...result.issues,...result.warnings])add('structural','missing-or-invalid',i.path,i.message);}catch(e){add('structural','missing-or-invalid','ship',e.message);}
  const systems=list(h.scs?.systems),byId=new Map(systems.map(s=>[s.id,s])),sections=new Set(list(h.scs?.sections));
  const ofKind=k=>systems.filter(s=>s.kind===k);
@@ -94,7 +97,7 @@ export function shipCapabilityReport(raw,{existing=[]}={}){
  if(h.scs?.source?.sha256)check('source','scs.source.sha256',h.scs.source.sha256===h.source?.sha256,'SCS source hash differs from hull source');
  review('source','source','Original sheet transcription and rule references require human/source review');
  if((h.confederationRules||h.warpDrive||h.impulseDrive||h.regenerativeShields||h.scs?.projectionTracks||h.scs?.systems?.some(s=>s.shieldType==='confederation-em-gravitic'))&&!reviewedConstellation(h))unsupported('equipment','confederationRules','A matching reviewed Confederation installation is required');
- if(!freedomStation(h)&&!reviewedConstellation(h)&&!['Centauri Republic','Minbari','Narn Regime','Earth Alliance','Vorlon Empire'].includes(h.faction)&&!reviewedShadowPatrolProfile(h)&&!reviewedShadowDestroyerProfile(h)&&!reviewedShadowCapitalProfile(h)&&!reviewedShadowOutpostProfile(h))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
+ if(!(h.id==='civilian-freedom-station-2258'&&h.faction==='Civilian'&&isStarbase(h)&&h.source?.sha256==='dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474')&&!freedomStation(h)&&!reviewedConstellation(h)&&!(h.id==='tfs-blockade-runner-v1-2e-rpp'&&h.faction==='Tirrith Free State'&&h.source?.sha256==='5f03cc4e848d25d5b46acb89ebcf3c79194ec930315857b50b402e6536e44635'&&h.hitRouting==='side-only'&&h.compulsoryDefensiveEW?.minimum===4&&h.compulsoryDefensiveEW?.criticalLossPerReduction===2)&&!(h.id==='tfs-system-monitor-v2-2e-sf2'&&h.faction==='Tirrith Free State'&&h.source?.sha256==='bbcca36064783b0207adb8a6790b6b03eb9a1c205c6c5568d01d1c830816e14b'&&h.extraPower===-4&&h.limitedDeploymentPercent===33)&&!reviewedDraziOsatSource(h)&&!['Centauri Republic','Minbari','Narn Regime','Earth Alliance','Vorlon Empire','Raiders','Belt Alliance'].includes(h.faction)&&!reviewedShadowPatrolProfile(h)&&!reviewedShadowDestroyerProfile(h)&&!reviewedShadowCapitalProfile(h)&&!reviewedShadowOutpostProfile(h))unsupported('faction','faction','New faction needs explicit fleet/race support and its actual racial mechanics; no full battle acceptance required');
  const patrol=reviewedShadowPatrolProfile(h),destroyer=reviewedShadowDestroyerProfile(h),capital=reviewedShadowCapitalProfile(h),outpost=reviewedShadowOutpostProfile(h),shadow=patrol||destroyer||capital||outpost;
  if(outpost)safe('equipment','shadowEquipment',()=>newSpecialistDamage(h));
  if(isShadowCapitalSource(h)){check('equipment','shadowCapitalProfile',capital,'Exact printed capital configuration required');if(capital)safe('equipment','shadowEquipment',()=>newSpecialistDamage(h));}

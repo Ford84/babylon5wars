@@ -3,6 +3,6 @@ import {tacticalHullModel,tacticalFighterModel,tacticalShuttleModel,SHUTTLE_VISU
 export function mapUnitSize(unit){
  if(unit.kind==='fighter-flight')return tacticalFighterModel(unit)?.mapSize??FIGHTER_VISUAL_SIZE.mapSize;
  if(unit.kind==='shuttle')return tacticalShuttleModel(unit)?.mapSize??SHUTTLE_VISUAL_SIZE.mapSize;
- if(unit.kind==='jump-point'||unit.kind==='ballistic-marker')return 0;
+ if(unit.kind==='jump-point'||unit.kind==='ballistic-marker'||unit.kind==='patrol-marker')return 0;
  return tacticalHullModel(unit)?.mapSize??14;
 }

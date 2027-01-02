@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="262.015 498.432 116.485 35.428" width="116.485" height="35.428"><g><g data-component="aft_structure" id="g426">
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g425">
+      <rect data-damage-box-id="aft_structure:1" x="262.375" y="506.5" width="6.75" height="6.75" id="rect366" />
+      <rect data-damage-box-id="aft_structure:2" x="269.125" y="506.5" width="6.75" height="6.75" id="rect367" />
+      <rect data-damage-box-id="aft_structure:3" x="275.875" y="506.5" width="6.75" height="6.75" id="rect368" />
+      <rect data-damage-box-id="aft_structure:4" x="282.625" y="506.5" width="6.75" height="6.75" id="rect369" />
+      <rect data-damage-box-id="aft_structure:5" x="289.375" y="506.5" width="6.75" height="6.75" id="rect370" />
+      <rect data-damage-box-id="aft_structure:6" x="296.125" y="506.5" width="6.75" height="6.75" id="rect371" />
+      <rect data-damage-box-id="aft_structure:7" x="302.875" y="506.5" width="6.75" height="6.75" id="rect372" />
+      <rect data-damage-box-id="aft_structure:8" x="309.625" y="506.5" width="6.75" height="6.75" id="rect373" />
+      <rect data-damage-box-id="aft_structure:9" x="316.375" y="506.5" width="6.75" height="6.75" id="rect374" />
+      <rect data-damage-box-id="aft_structure:10" x="323.125" y="506.5" width="6.75" height="6.75" id="rect375" />
+      <rect data-damage-box-id="aft_structure:11" x="329.875" y="506.5" width="6.75" height="6.75" id="rect376" />
+      <rect data-damage-box-id="aft_structure:12" x="336.625" y="506.5" width="6.75" height="6.75" id="rect377" />
+      <rect data-damage-box-id="aft_structure:13" x="343.375" y="506.5" width="6.75" height="6.75" id="rect378" />
+      <rect data-damage-box-id="aft_structure:14" x="350.125" y="506.5" width="6.75" height="6.75" id="rect379" />
+      <rect data-damage-box-id="aft_structure:15" x="356.875" y="506.5" width="6.75" height="6.75" id="rect380" />
+      <rect data-damage-box-id="aft_structure:16" x="262.375" y="513.25" width="6.75" height="6.75" id="rect381" />
+      <rect data-damage-box-id="aft_structure:17" x="269.125" y="513.25" width="6.75" height="6.75" id="rect382" />
+      <rect data-damage-box-id="aft_structure:18" x="275.875" y="513.25" width="6.75" height="6.75" id="rect383" />
+      <rect data-damage-box-id="aft_structure:19" x="282.625" y="513.25" width="6.75" height="6.75" id="rect384" />
+      <rect data-damage-box-id="aft_structure:20" x="289.375" y="513.25" width="6.75" height="6.75" id="rect385" />
+      <rect data-damage-box-id="aft_structure:21" x="296.125" y="513.25" width="6.75" height="6.75" id="rect386" />
+      <rect data-damage-box-id="aft_structure:22" x="302.875" y="513.25" width="6.75" height="6.75" id="rect387" />
+      <rect data-damage-box-id="aft_structure:23" x="309.625" y="513.25" width="6.75" height="6.75" id="rect388" />
+      <rect data-damage-box-id="aft_structure:24" x="316.375" y="513.25" width="6.75" height="6.75" id="rect389" />
+      <rect data-damage-box-id="aft_structure:25" x="323.125" y="513.25" width="6.75" height="6.75" id="rect390" />
+      <rect data-damage-box-id="aft_structure:26" x="329.875" y="513.25" width="6.75" height="6.75" id="rect391" />
+      <rect data-damage-box-id="aft_structure:27" x="336.625" y="513.25" width="6.75" height="6.75" id="rect392" />
+      <rect data-damage-box-id="aft_structure:28" x="343.375" y="513.25" width="6.75" height="6.75" id="rect393" />
+      <rect data-damage-box-id="aft_structure:29" x="350.125" y="513.25" width="6.75" height="6.75" id="rect394" />
+      <rect data-damage-box-id="aft_structure:30" x="356.875" y="513.25" width="6.75" height="6.75" id="rect395" />
+      <rect data-damage-box-id="aft_structure:31" x="262.375" y="520.0" width="6.75" height="6.75" id="rect396" />
+      <rect data-damage-box-id="aft_structure:32" x="269.125" y="520.0" width="6.75" height="6.75" id="rect397" />
+      <rect data-damage-box-id="aft_structure:33" x="275.875" y="520.0" width="6.75" height="6.75" id="rect398" />
+      <rect data-damage-box-id="aft_structure:34" x="282.625" y="520.0" width="6.75" height="6.75" id="rect399" />
+      <rect data-damage-box-id="aft_structure:35" x="289.375" y="520.0" width="6.75" height="6.75" id="rect400" />
+      <rect data-damage-box-id="aft_structure:36" x="296.125" y="520.0" width="6.75" height="6.75" id="rect401" />
+      <rect data-damage-box-id="aft_structure:37" x="302.875" y="520.0" width="6.75" height="6.75" id="rect402" />
+      <rect data-damage-box-id="aft_structure:38" x="309.625" y="520.0" width="6.75" height="6.75" id="rect403" />
+      <rect data-damage-box-id="aft_structure:39" x="316.375" y="520.0" width="6.75" height="6.75" id="rect404" />
+      <rect data-damage-box-id="aft_structure:40" x="323.125" y="520.0" width="6.75" height="6.75" id="rect405" />
+      <rect data-damage-box-id="aft_structure:41" x="329.875" y="520.0" width="6.75" height="6.75" id="rect406" />
+      <rect data-damage-box-id="aft_structure:42" x="336.625" y="520.0" width="6.75" height="6.75" id="rect407" />
+      <rect data-damage-box-id="aft_structure:43" x="343.375" y="520.0" width="6.75" height="6.75" id="rect408" />
+      <rect data-damage-box-id="aft_structure:44" x="350.125" y="520.0" width="6.75" height="6.75" id="rect409" />
+      <rect data-damage-box-id="aft_structure:45" x="356.875" y="520.0" width="6.75" height="6.75" id="rect410" />
+      <rect data-damage-box-id="aft_structure:46" x="262.375" y="526.75" width="6.75" height="6.75" id="rect411" />
+      <rect data-damage-box-id="aft_structure:47" x="269.125" y="526.75" width="6.75" height="6.75" id="rect412" />
+      <rect data-damage-box-id="aft_structure:48" x="275.875" y="526.75" width="6.75" height="6.75" id="rect413" />
+      <rect data-damage-box-id="aft_structure:49" x="282.625" y="526.75" width="6.75" height="6.75" id="rect414" />
+      <rect data-damage-box-id="aft_structure:50" x="289.375" y="526.75" width="6.75" height="6.75" id="rect415" />
+      <rect data-damage-box-id="aft_structure:51" x="296.125" y="526.75" width="6.75" height="6.75" id="rect416" />
+      <rect data-damage-box-id="aft_structure:52" x="302.875" y="526.75" width="6.75" height="6.75" id="rect417" />
+      <rect data-damage-box-id="aft_structure:53" x="309.625" y="526.75" width="6.75" height="6.75" id="rect418" />
+      <rect data-damage-box-id="aft_structure:54" x="316.375" y="526.75" width="6.75" height="6.75" id="rect419" />
+      <rect data-damage-box-id="aft_structure:55" x="323.125" y="526.75" width="6.75" height="6.75" id="rect420" />
+      <rect data-damage-box-id="aft_structure:56" x="329.875" y="526.75" width="6.75" height="6.75" id="rect421" />
+      <rect data-damage-box-id="aft_structure:57" x="336.625" y="526.75" width="6.75" height="6.75" id="rect422" />
+      <rect data-damage-box-id="aft_structure:58" x="343.375" y="526.75" width="6.75" height="6.75" id="rect423" />
+      <rect data-damage-box-id="aft_structure:59" x="350.125" y="526.75" width="6.75" height="6.75" id="rect424" />
+      <rect data-damage-box-id="aft_structure:60" x="356.875" y="526.75" width="6.75" height="6.75" id="rect425" />
+    </g>
+    <circle cx="371.625" cy="520" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle425" />
+    <text transform="translate(369.057 522.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text425" data-field="text425">2</text>
+    <text transform="translate(289.452 503.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text426" data-field="text426">AFT STRUCTURE</text>
+  </g>
+  </g></svg>

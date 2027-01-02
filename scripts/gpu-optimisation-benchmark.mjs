@@ -34,7 +34,7 @@ try{
    const readyMs=Date.now()-start,canvas=await page.locator('.map3d-viewport canvas').elementHandle();
    const measured=await page.evaluate(async()=>{
     const next=()=>new Promise(resolve=>requestAnimationFrame(resolve)),data=()=>({...document.querySelector('.map3d-viewport').dataset});
-    const advance=async()=>{const tick=window.benchmarkTick;window.advanceFleet();while(window.benchmarkTick===tick)await next();await next();await next();};
+    const advance=async()=>{const tick=window.benchmarkTick;window.advanceFleet();const deadline=performance.now()+15000;while(window.benchmarkTick===tick){if(performance.now()>deadline)throw Error('Fleet update did not commit');await next();}const previous=window.latestSample;while(window.latestSample===previous){if(performance.now()>deadline)throw Error('No actual render after fleet update');await next();}await next();};
     for(let i=0;i<3;i++)await advance();
     const before=data();window.samples=[];window.recordSamples=true;
     const intervals=[];

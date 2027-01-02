@@ -41,8 +41,25 @@ export async function loadModelAsset({url,format,ktx2Loader,sceneLibrary=false})
 const cache=createAssetLeaseCache(loadModelAsset,disposeModelResources);
 const decoderScopes=new WeakMap();let nextScope=0;
 export function acquireModelAsset(model){
+ const hull=acquireSingle(model);
+ if(!model.deckFighter)return hull;
+ const delta=acquireSingle(model.deckFighter);
+ const ready=Promise.all([hull.ready,delta.ready]).then(([source,fighter])=>{
+  const root=source.clone(true),dock=root.getObjectByName('Dock_01');
+  const template=fighter.getObjectByProperty('isMesh',true)?.clone();
+  if(!dock||!template)throw Error('Missing carrier berths or Delta V geometry');
+  template.name='RaiderTemplate';
+  template.visible=false;
+  dock.parent.add(template);
+  return root;
+ });
+ return {ready,release(){delta.release();hull.release();}};
+}
+function acquireSingle(model){
  const decoder=model.ktx2Loader;
  if(decoder&&!decoderScopes.has(decoder))decoderScopes.set(decoder,++nextScope);
  return cache.acquire(model.format+':'+model.url+(model.sceneLibrary?':scenes':'')+(decoder?':decoder-'+decoderScopes.get(decoder):''),model);
 }
 export function modelCacheStats(){return cache.stats();}
+
+export function modelCacheAudit(){return cache.audit();}

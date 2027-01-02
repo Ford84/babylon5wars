@@ -1,0 +1,1181 @@
+{
+  "version": 1,
+  "definitions": {
+    "aegis-sensor-pod": {
+      "family": "aegis-sensor-pod",
+      "criticalProfileId": "aegis-sensor-pod",
+      "weaponRecordId": null,
+      "artworkId": "kind:aegis-sensor-pod",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "capacitor": {
+      "family": "capacitor",
+      "criticalProfileId": "capacitor",
+      "weaponRecordId": null,
+      "artworkId": "kind:capacitor",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "cargo": {
+      "family": "cargo",
+      "criticalProfileId": "cargo",
+      "weaponRecordId": null,
+      "artworkId": "kind:cargo",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "command": {
+      "family": "command",
+      "criticalProfileId": "command",
+      "weaponRecordId": null,
+      "artworkId": "kind:command",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "control": {
+      "family": "control",
+      "criticalProfileId": "control-sensor",
+      "weaponRecordId": null,
+      "artworkId": "kind:control",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "drive": {
+      "family": "drive",
+      "criticalProfileId": "engine",
+      "weaponRecordId": null,
+      "artworkId": "kind:drive",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "energy-diffuser": {
+      "family": "energy-diffuser",
+      "criticalProfileId": "energy-diffuser",
+      "weaponRecordId": null,
+      "artworkId": "kind:energy-diffuser",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "engine": {
+      "family": "engine",
+      "criticalProfileId": "engine",
+      "weaponRecordId": null,
+      "artworkId": "kind:engine",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "hangar": {
+      "family": "hangar",
+      "criticalProfileId": "hangar",
+      "weaponRecordId": null,
+      "artworkId": "kind:hangar",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "jammer": {
+      "family": "jammer",
+      "criticalProfileId": "defensive",
+      "weaponRecordId": null,
+      "artworkId": "kind:jammer",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "jump-engine": {
+      "family": "jump-engine",
+      "criticalProfileId": "jump-engine",
+      "weaponRecordId": null,
+      "artworkId": "kind:jump-engine",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "passengers": {
+      "family": "passengers",
+      "criticalProfileId": "passengers",
+      "weaponRecordId": null,
+      "artworkId": "kind:passengers",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "phasing-drive": {
+      "family": "phasing-drive",
+      "criticalProfileId": "phasing-drive",
+      "weaponRecordId": null,
+      "artworkId": "kind:phasing-drive",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "pilot": {
+      "family": "pilot",
+      "criticalProfileId": "pilot",
+      "weaponRecordId": null,
+      "artworkId": "kind:pilot",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "quarters": {
+      "family": "quarters",
+      "criticalProfileId": "quarters",
+      "weaponRecordId": null,
+      "artworkId": "kind:quarters",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "reactor": {
+      "family": "reactor",
+      "criticalProfileId": "reactor",
+      "weaponRecordId": null,
+      "artworkId": "kind:reactor",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "regenerative-generator": {
+      "family": "regenerative-generator",
+      "criticalProfileId": "unresolved",
+      "weaponRecordId": null,
+      "artworkId": "kind:regenerative-generator",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "regenerative-projector": {
+      "family": "regenerative-projector",
+      "criticalProfileId": "regenerative-projector",
+      "weaponRecordId": null,
+      "artworkId": "kind:regenerative-projector",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "regenerator": {
+      "family": "regenerator",
+      "criticalProfileId": "unresolved",
+      "weaponRecordId": null,
+      "artworkId": null,
+      "artworkParts": []
+    },
+    "reload-rack": {
+      "family": "reload-rack",
+      "criticalProfileId": "reload-rack",
+      "weaponRecordId": null,
+      "artworkId": "kind:reload-rack",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "self-repair": {
+      "family": "self-repair",
+      "criticalProfileId": "self-repair",
+      "weaponRecordId": null,
+      "artworkId": "kind:self-repair",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "sensor": {
+      "family": "sensor",
+      "criticalProfileId": "sensor",
+      "weaponRecordId": null,
+      "artworkId": "kind:sensor",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "shield": {
+      "family": "shield",
+      "criticalProfileId": "defensive",
+      "weaponRecordId": null,
+      "artworkId": "kind:shield",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "structure": {
+      "family": "structure",
+      "criticalProfileId": "structure",
+      "weaponRecordId": null,
+      "artworkId": "kind:structure",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "thruster": {
+      "family": "thruster",
+      "criticalProfileId": "thruster",
+      "weaponRecordId": null,
+      "artworkId": "kind:thruster",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "tractor": {
+      "family": "tractor",
+      "criticalProfileId": "tractor",
+      "weaponRecordId": null,
+      "artworkId": "kind:tractor",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "warp-engine": {
+      "family": "warp-engine",
+      "criticalProfileId": "warp-engine",
+      "weaponRecordId": null,
+      "artworkId": "kind:warp-engine",
+      "artworkParts": [
+        "component",
+        "icon"
+      ]
+    },
+    "weapon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-unresolved",
+      "weaponRecordId": null,
+      "artworkId": null,
+      "artworkParts": []
+    },
+    "weapon:antimatter-converter": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-antimatter",
+      "weaponRecordId": "antimatter-converter",
+      "artworkId": "weapon:antimatter-converter",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:assault-laser": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "assault-laser",
+      "artworkId": "weapon:assault-laser",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:ballistic-torpedo": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "ballistic-torpedo",
+      "artworkId": "weapon:ballistic-torpedo",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:battle-laser": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "battle-laser",
+      "artworkId": "weapon:battle-laser",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:burst-beam": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "burst-beam",
+      "artworkId": "weapon:burst-beam",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:class-a-missile-rack": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "class-a-missile-rack",
+      "artworkId": "weapon:class-a-missile-rack",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:class-b-missile-rack": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "class-b-missile-rack",
+      "artworkId": "weapon:class-b-missile-rack",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:class-l-missile-rack": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "class-l-missile-rack",
+      "artworkId": "weapon:class-l-missile-rack",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:class-lh-missile-rack": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "class-lh-missile-rack",
+      "artworkId": "weapon:class-lh-missile-rack",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:class-s-missile-rack": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "class-s-missile-rack",
+      "artworkId": "weapon:class-s-missile-rack",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:class-so-missile-rack": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "class-so-missile-rack",
+      "artworkId": "weapon:class-so-missile-rack",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:confederation-mk-viii-interceptor": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "confederation-mk-viii-interceptor",
+      "artworkId": "weapon:confederation-mk-viii-interceptor",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:confederation-mk-xii-interceptor": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "confederation-mk-xii-interceptor",
+      "artworkId": "weapon:confederation-mk-xii-interceptor",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:confederation-mk-xviii-phaser": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "confederation-mk-xviii-phaser",
+      "artworkId": "weapon:confederation-mk-xviii-phaser",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:confederation-photon-torpedo": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "confederation-photon-torpedo",
+      "artworkId": "weapon:confederation-photon-torpedo",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:discharge-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "discharge-cannon",
+      "artworkId": "weapon:discharge-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:discharge-gun": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "discharge-gun",
+      "artworkId": "weapon:discharge-gun",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:discharge-pulsar": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "discharge-pulsar",
+      "artworkId": "weapon:discharge-pulsar",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:electro-pulse-gun": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "electro-pulse-gun",
+      "artworkId": "weapon:electro-pulse-gun",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:energy-mine": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "energy-mine",
+      "artworkId": "weapon:energy-mine",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:federation-light-phaser-bank": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "federation-light-phaser-bank",
+      "artworkId": "weapon:federation-light-phaser-bank",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:federation-medium-phaser-bank": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "federation-medium-phaser-bank",
+      "artworkId": "weapon:federation-medium-phaser-bank",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:federation-photon-torpedo": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "federation-photon-torpedo",
+      "artworkId": "weapon:federation-photon-torpedo",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:flak-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "flak-cannon",
+      "artworkId": "weapon:flak-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:fusion-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "fusion-cannon",
+      "artworkId": "weapon:fusion-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:gravity-net": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "gravity-net",
+      "artworkId": "weapon:gravity-net",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:guardian-array": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "guardian-array",
+      "artworkId": "weapon:guardian-array",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-array": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-array",
+      "weaponRecordId": "heavy-array",
+      "artworkId": "weapon:heavy-array",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-blast-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-blast",
+      "weaponRecordId": "heavy-blast-cannon",
+      "artworkId": "weapon:heavy-blast-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-bolter": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-bolter",
+      "artworkId": "weapon:heavy-bolter",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-interceptor-battery": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-interceptor-battery",
+      "artworkId": "weapon:heavy-interceptor-battery",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-laser-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-laser-cannon",
+      "artworkId": "weapon:heavy-laser-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-laser-pulse-array": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-laser-pulse-array",
+      "artworkId": "weapon:heavy-laser-pulse-array",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-molecular-slicer-beam": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-molecular-slicer-beam",
+      "artworkId": "weapon:heavy-molecular-slicer-beam",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-particle-beam": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-particle-beam",
+      "artworkId": "weapon:heavy-particle-beam",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-particle-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-particle-cannon",
+      "artworkId": "weapon:heavy-particle-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-phasing-pulse-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-phasing-pulse-cannon",
+      "artworkId": "weapon:heavy-phasing-pulse-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-plasma-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-plasma-cannon",
+      "artworkId": "weapon:heavy-plasma-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:heavy-pulse-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "heavy-pulse-cannon",
+      "artworkId": "weapon:heavy-pulse-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:imperial-laser": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "imperial-laser",
+      "artworkId": "weapon:imperial-laser",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:improved-neutron-laser": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "improved-neutron-laser",
+      "artworkId": "weapon:improved-neutron-laser",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:interceptor-mk-i": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "interceptor-mk-i",
+      "artworkId": "weapon:interceptor-mk-i",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:interceptor-mk-ii": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "interceptor-mk-ii",
+      "artworkId": "weapon:interceptor-mk-ii",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:interceptor-prototype": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "interceptor-prototype",
+      "artworkId": "weapon:interceptor-prototype",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:ion-torpedo": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "ion-torpedo",
+      "artworkId": "weapon:ion-torpedo",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:laser-pulse-array": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "laser-pulse-array",
+      "artworkId": "weapon:laser-pulse-array",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:light-blast-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-blast",
+      "weaponRecordId": "light-blast-cannon",
+      "artworkId": "weapon:light-blast-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:light-bolter": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "light-bolter",
+      "artworkId": "weapon:light-bolter",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:light-laser-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "light-laser-cannon",
+      "artworkId": "weapon:light-laser-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:light-molecular-slicer-beam": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "light-molecular-slicer-beam",
+      "artworkId": "weapon:light-molecular-slicer-beam",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:light-particle-beam": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "light-particle-beam",
+      "artworkId": "weapon:light-particle-beam",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:light-plasma-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "light-plasma-cannon",
+      "artworkId": "weapon:light-plasma-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:light-pulse-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "light-pulse-cannon",
+      "artworkId": "weapon:light-pulse-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:lightning-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "lightning-cannon",
+      "artworkId": "weapon:lightning-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:lightning-gun": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "lightning-gun",
+      "artworkId": "weapon:lightning-gun",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:mag-gun": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "mag-gun",
+      "artworkId": "weapon:mag-gun",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:matter-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "matter-cannon",
+      "artworkId": "weapon:matter-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:medium-blast-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-blast",
+      "weaponRecordId": "medium-blast-cannon",
+      "artworkId": "weapon:medium-blast-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:medium-bolter": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "medium-bolter",
+      "artworkId": "weapon:medium-bolter",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:medium-laser-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "medium-laser-cannon",
+      "artworkId": "weapon:medium-laser-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:medium-phasing-pulse-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "medium-phasing-pulse-cannon",
+      "artworkId": "weapon:medium-phasing-pulse-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:medium-plasma-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "medium-plasma-cannon",
+      "artworkId": "weapon:medium-plasma-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:medium-pulse-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "medium-pulse-cannon",
+      "artworkId": "weapon:medium-pulse-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:molecular-disruptor": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "molecular-disruptor",
+      "artworkId": "weapon:molecular-disruptor",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:molecular-pulsar": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "molecular-pulsar",
+      "artworkId": "weapon:molecular-pulsar",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:molecular-slicer-beam": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "molecular-slicer-beam",
+      "artworkId": "weapon:molecular-slicer-beam",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:multiphased-cutter": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "multiphased-cutter",
+      "artworkId": "weapon:multiphased-cutter",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:neutron-laser": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "neutron-laser",
+      "artworkId": "weapon:neutron-laser",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:particle-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "particle-cannon",
+      "artworkId": "weapon:particle-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:particle-hammer": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "particle-hammer",
+      "artworkId": "weapon:particle-hammer",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:particle-projector": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "particle-projector",
+      "artworkId": "weapon:particle-projector",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:planet-cracker-beam": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "planet-cracker-beam",
+      "artworkId": "weapon:planet-cracker-beam",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:plasma-accelerator": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "plasma-accelerator",
+      "artworkId": "weapon:plasma-accelerator",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:plasma-stream": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "plasma-stream",
+      "artworkId": "weapon:plasma-stream",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:pulsar-mine": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "pulsar-mine",
+      "artworkId": "weapon:pulsar-mine",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:railgun": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "railgun",
+      "artworkId": "weapon:railgun",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:sentinel-point-defence": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "sentinel-point-defence",
+      "artworkId": "weapon:sentinel-point-defence",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:shock-cannon": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "shock-cannon",
+      "artworkId": "weapon:shock-cannon",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:standard-particle-beam": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "standard-particle-beam",
+      "artworkId": "weapon:standard-particle-beam",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:tactical-laser": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "tactical-laser",
+      "artworkId": "weapon:tactical-laser",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:twin-array": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-array",
+      "weaponRecordId": "twin-array",
+      "artworkId": "weapon:twin-array",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    },
+    "weapon:vortex-disruptor": {
+      "family": "weapon",
+      "criticalProfileId": "weapon-basic",
+      "weaponRecordId": "vortex-disruptor",
+      "artworkId": "weapon:vortex-disruptor",
+      "artworkParts": [
+        "component",
+        "icon",
+        "card"
+      ]
+    }
+  }
+}

@@ -197,7 +197,7 @@ function advanceGuidedCombatStep(s,playerId,command,die){
     r.stage='damage_result';record(s,'damage_rolled',{attackId:a.id,shipId:a.shipId,targetId:a.targetId,...r.damage});return false;
    }
    const targetHull=hullProfile(target.public_state?.libraryId??target.private_state?.trial?.libraryId);
-   r.damage=a.mode==='Pulse'?buildPulseDamage({weapon,sourceProfile:hull,rateOfFireTurns:a.rateOfFireTurns,targetNumber:a.targetNumber,attackRoll:a.roll,automaticHit:!!a.collateralFor,volleyRoll:d.volleyRoll,pulseDamageDice:d.pulseDamageDice??null,shield:a.pulseStack||targetHull?.regenerativeShields?null:a.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:(source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0)+(s.scenario?.terrainType==='nebula'?1:0)}):rollVorchanDamage({committedShot:a,libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,dice:d.damageDice,range,mode:a.mode,terrain:s.scenario?.terrainType??'clear-space',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':primaryOnlyShadow(hullProfile(target.public_state.libraryId))?'medium':hullProfile(target.public_state.libraryId).class,damageLoss:(modernShotModifiers(a,source.private_state.trial)?.damageLoss??(source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0))+(s.scenario?.terrainType==='nebula'&&weapon.id!=='mass-driver'?d.damageDice.length:0)});
+   r.damage=a.mode==='Pulse'?buildPulseDamage({weapon,ammoType:a.ammoType??'basic',sourceProfile:hull,rateOfFireTurns:a.rateOfFireTurns,targetNumber:a.targetNumber,attackRoll:a.roll,automaticHit:!!a.collateralFor,volleyRoll:d.volleyRoll,pulseDamageDice:d.pulseDamageDice??null,shield:a.pulseStack||targetHull?.regenerativeShields?null:a.breakdown?.shield,adaptiveArmour:targetAdaptive,damageLoss:(source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0)+(s.scenario?.terrainType==='nebula'?1:0)}):rollVorchanDamage({committedShot:a,libraryId:source.private_state.trial.libraryId,mountId:a.mountId,chargeTurns:a.chargeTurns||1,dice:d.damageDice,range,mode:a.mode,terrain:s.scenario?.terrainType??'clear-space',targetClass:target.kind==='fighter-flight'?'fighter':target.kind==='shuttle'?'shuttle':primaryOnlyShadow(hullProfile(target.public_state.libraryId))?'medium':hullProfile(target.public_state.libraryId).class,damageLoss:(modernShotModifiers(a,source.private_state.trial)?.damageLoss??(source.private_state.trial.condition.effects.weapons[a.mountId]?.damageLoss||0))+(s.scenario?.terrainType==='nebula'&&weapon.id!=='mass-driver'?d.damageDice.length:0)});
    return finishGuidedDamage(s,weapon,source,target,targetHull);
   }else fail('No dice are due at this step');
  }else if(command.type==='combat-ok'){
@@ -358,11 +358,14 @@ export function advanceGuidedCombat(s,playerId,command,die){
  const automaticDie=sides=>rollDice(die,sides,1,{privateTo:'server'})[0];
  automaticDie.roll=(sides,count,context={})=>rollDice(die,sides,count,{...context,privateTo:'server'});
  let completed=advanceGuidedCombatStep(s,playerId,command,die);
- while(!completed&&s.resolution?.skipDamage&&['attack_roll','attack_result'].includes(s.resolution.stage)){
+ while(!completed&&s.resolution&&(s.resolution.actorId===null&&s.fireSnapshot.some(u=>u.id===s.resolution.attack.targetId&&u.neutralInstallation)||s.resolution.skipDamage&&['attack_roll','attack_result'].includes(s.resolution.stage))){
   const r=s.resolution;
   const automatic=r.stage==='attack_roll';
   const attackId=r.attack.id,targetId=r.attack.targetId;
-  completed=advanceGuidedCombatStep(s,r.actorId,{type:automatic?'combat-roll':'combat-ok',attackId,stage:r.stage},automaticDie);
+  const neutral=r.actorId===null;
+  const choice=neutral&&r.candidates?.length>0;
+  if(neutral&&!choice)throw Error('Unsupported neutral installation combat prompt: '+r.stage);
+  completed=advanceGuidedCombatStep(s,r.actorId,{type:choice?'combat-choice':automatic?'combat-roll':'combat-ok',...(choice?{value:r.candidates[automaticDie(r.candidates.length)-1]}:{}),attackId,stage:r.stage},automaticDie);
   if(automatic&&r.states[targetId]?.shipDestroyed)(s.autoDestroyedAttacks??=[]).push({attackId,targetId,hit:s.dice.find(d=>d.attackId===attackId)?.hit??false});
  }
  if(completed&&s.autoDestroyedAttacks?.length){record(s,'destroyed_target_attacks_resolved',{attacks:s.autoDestroyedAttacks});delete s.autoDestroyedAttacks;}

@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="196.625 207.716 35.3 65.9836" width="35.3" height="65.9836"><g><g data-component="phaser_0" id="g849">
+    <path data-source-vector="962" d="M216.501 232.500L216.501 229.402L213.501 226.301L216.501 223.200L213.501 220.099L216.501 217.000L225.500 217.000L228.499 220.099L225.500 223.200L228.499 226.301L225.500 229.402L225.500 232.500L231.500 232.500L231.500 257.000L210.500 257.000L210.500 232.500L216.501 232.500Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path835" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g840">
+      <rect data-damage-box-id="phaser_0:1" x="214.25" y="233.875" width="6.75" height="6.75" id="rect835" />
+      <rect data-damage-box-id="phaser_0:2" x="221.0" y="233.875" width="6.75" height="6.75" id="rect836" />
+      <rect data-damage-box-id="phaser_0:3" x="214.25" y="240.625" width="6.75" height="6.75" id="rect837" />
+      <rect data-damage-box-id="phaser_0:4" x="221.0" y="240.625" width="6.75" height="6.75" id="rect838" />
+      <rect data-damage-box-id="phaser_0:5" x="214.25" y="247.375" width="6.75" height="6.75" id="rect839" />
+      <rect data-damage-box-id="phaser_0:6" x="221.0" y="247.375" width="6.75" height="6.75" id="rect840" />
+    </g>
+    <circle cx="203.5" cy="237" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle840" />
+    <text transform="translate(200.932 239.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text840" data-field="text840">2</text>
+    <text transform="translate(211.192 213.0) scale(1.00000 1)" font-size="7.4" font-family="Omni Black" fill="#231f20" id="text841" data-field="text841">PH 1</text>
+    <circle cx="221" cy="266.0" r="6" fill="white" stroke="#231f20" stroke-width=".6" id="circle841" />
+    <path d="M221 266.0l-4.243 -4.243A6 6 0 0 1 225.243 261.757Z" fill="#59595b" stroke="#231f20" stroke-width=".55" id="path841" />
+    <path d="M227.0 266.0L228.7 266.0" stroke="#231f20" stroke-width="0.6" id="path842" />
+    <path d="M225.2426406871193 270.24264068711926L226.4447222151364 271.44472221513644" stroke="#231f20" stroke-width="0.6" id="path843" />
+    <path d="M221.0 272.0L221.0 273.7" stroke="#231f20" stroke-width="0.6" id="path844" />
+    <path d="M216.7573593128807 270.24264068711926L215.5552777848636 271.44472221513644" stroke="#231f20" stroke-width="0.6" id="path845" />
+    <path d="M215.0 266.0L213.3 266.0" stroke="#231f20" stroke-width="0.6" id="path846" />
+    <path d="M216.7573593128807 261.75735931288074L215.5552777848636 260.55527778486356" stroke="#231f20" stroke-width="0.6" id="path847" />
+    <path d="M221.0 260.0L221.0 258.3" stroke="#231f20" stroke-width="0.6" id="path848" />
+    <path d="M225.2426406871193 261.75735931288074L226.4447222151364 260.55527778486356" stroke="#231f20" stroke-width="0.6" id="path849" />
+  </g>
+  </g></svg>

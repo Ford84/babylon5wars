@@ -1,6 +1,7 @@
 """Verify the Stage 10.3G component expansion and unchanged cell identities."""
 import tempfile
 import unittest
+import re
 from pathlib import Path
 from lxml import etree as ET
 
@@ -22,7 +23,11 @@ class ExpansionTest(unittest.TestCase):
         self.assertEqual(len(b), 725)
         self.assertEqual(a.keys(), b.keys())
         for key in a:
-            self.assertEqual(a[key].get("d"), b[key].get("d"))
+            expected = a[key].get("d")
+            if re.fullmatch(r"interceptor_[0-9]:3", key):
+                expected = re.sub(r"([MH])([-\d.]+)",
+                                  lambda m: m[1] + f"{float(m[2]) - 3.375:.4f}", expected)
+            self.assertEqual(expected, b[key].get("d"))
             if key.startswith("warp_"):
                 self.assertEqual(b[key].get("transform"),
                                  "translate(0 10) " + a[key].get("transform", ""))

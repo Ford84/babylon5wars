@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="206.125 343.425 65.5821 45.5" width="65.5821" height="45.5"><g><g data-component="sensors" id="g442">
+    <path data-source-vector="613" d="M230.001 361.894C224.000 361.894 221.000 356.697 221.000 356.697L233.001 356.697L239.556 351.500L245.000 356.697L257.000 356.697C257.000 356.697 254.667 361.894 248.667 361.894Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path434" />
+    <path data-source-vector="614" d="M248.000 361.723L257.000 361.723L257.000 388.500L221.000 388.500L221.000 361.723L230.001 361.723Z" stroke="#231f20" stroke-width="0.85" fill="white" id="path435" />
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g440">
+      <rect data-damage-box-id="sensors:1" x="228.875" y="368.25" width="6.75" height="6.75" id="rect435" />
+      <rect data-damage-box-id="sensors:2" x="235.625" y="368.25" width="6.75" height="6.75" id="rect436" />
+      <rect data-damage-box-id="sensors:3" x="242.375" y="368.25" width="6.75" height="6.75" id="rect437" />
+      <rect data-damage-box-id="sensors:4" x="228.875" y="375.0" width="6.75" height="6.75" id="rect438" />
+      <rect data-damage-box-id="sensors:5" x="235.625" y="375.0" width="6.75" height="6.75" id="rect439" />
+      <rect data-damage-box-id="sensors:6" x="242.375" y="375.0" width="6.75" height="6.75" id="rect440" />
+    </g>
+    <circle cx="213.0" cy="370" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle440" />
+    <text transform="translate(210.432 372.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text440" data-field="text440">3</text>
+    <path d="M265.0 364l6 6 -6 6 -6 -6Z" stroke="#231f20" stroke-width="1" fill="white" id="path440" />
+    <text transform="translate(262.432 372.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text441" data-field="text441">6</text>
+    <text transform="translate(222.736 348.5) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text442" data-field="text442">SENSORS 9</text>
+  </g>
+  </g></svg>

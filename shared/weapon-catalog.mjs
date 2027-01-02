@@ -33,6 +33,11 @@ export const weaponSpecialistCoverage=(id,domain='ship')=>delegatedWeaponBehavio
 export const PLANET_CRACKER_CARD=freeze({id:"planet-cracker-beam",name:"Planet-Cracker Beam",class:"Electromagnetic",modes:["Special"],powerRequired:0,printedPower:96,maximumRange:4,fireControl:[null,null,null],armingTurns:1000,firingOptions:[],intercept:null,damage:"Destroys all physical targets in forward row",scenarioOnly:true,behaviour:{},verification:{sourceReviewed:true,registeredForShipFire:false}});
 export function weaponRecord(id){if(id===PLANET_CRACKER_CARD.id)return PLANET_CRACKER_CARD;if(!Object.hasOwn(WEAPON_CATALOG,id))throw new RangeError('Unknown weapon '+id);return WEAPON_CATALOG[id];}
 export function shipWeapon(id,mounts,installation={}){return {...structuredClone(weaponRecord(id)),...(mounts===undefined?{}:{mounts}),...installation};}
+// Hull views share the immutable card's nested data. Mount counts and
+// technology origin belong to the hull; battle state is stored separately.
+export function shipWeaponForHull(id,mounts,installation={}){
+ return {...weaponRecord(id),...(mounts===undefined?{}:{mounts}),...installation};
+}
 export function fighterWeapon(id,guns,linked,installation={}){const {id:catalogueId,...record}=structuredClone(weaponRecord(id));return {...record,guns,linked,...installation};}
 
 // Immutable source records remain available for comparison, including the two

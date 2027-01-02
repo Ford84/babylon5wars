@@ -1,0 +1,1760 @@
+{
+  "sheets": {
+    "centauri-accelerator-primus-v1-2e-s5": {
+      "dataRevision": 1,
+      "original": "/images/accelerator-primus-2090-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-accelerator-primus-v1-2e-s5.svg",
+      "sourceRecordSha256": "c443a19833f4245aa7e83a042235778bc5b5cd780f5359ca495d6c79bee75d1a",
+      "svgSha256": "71c860fc4789c221002bd915c75222768cd4747f34356329466a579713284fed",
+      "transform": {
+        "scale": 0.687774846,
+        "translate": [
+          88.94591029,
+          180.806948109
+        ]
+      }
+    },
+    "centauri-accelerator-primus-v1-2e-s5-2206": {
+      "dataRevision": 1,
+      "original": "/images/accelerator-primus-2206-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-accelerator-primus-v1-2e-s5-2206.svg",
+      "sourceRecordSha256": "480185010819a6b2ede1134bc7b6ecf6f4eb60f21b6e14a59fb863d3150f9999",
+      "svgSha256": "c7f23d6ead1a4c3a4860f4fc5acfb62ec23b2217003f316d8ee33e2f95a58e43",
+      "transform": {
+        "scale": 0.687774846,
+        "translate": [
+          88.94591029,
+          180.806948109
+        ]
+      }
+    },
+    "centauri-armus-v2-2e-s8": {
+      "dataRevision": 1,
+      "original": "/images/centauri-armus-v2-2e-s8-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-armus-v2-2e-s8.svg",
+      "sourceRecordSha256": "30f786e7c7eda61bedf651a4812d54e7939c7842909f64e0c7e733d367933b54",
+      "svgSha256": "c43b4ad66f61991fc27896e0c38cf6d50faa876e4cf490a252e4328375cefeb5",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-astur-v2-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-astur-v2-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-astur-v2-2e-wcr.svg",
+      "sourceRecordSha256": "f83491dacbbd36ffe933d5ed0f1ba62f9ef48eac766605231ead010978570f46",
+      "svgSha256": "9cd15246745d16f9bb6970894f319844a7a2b97e7590cd23d100cc586da4b5dc",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-astur-v2-2e-wcr-1985": {
+      "dataRevision": 1,
+      "original": "/images/centauri-astur-v2-2e-wcr-1985-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-astur-v2-2e-wcr-1985.svg",
+      "sourceRecordSha256": "f33cf6e378661188d6f47cb50c974c9f2d056d092e7a16fb0b68d9431178b561",
+      "svgSha256": "bfa4a351fa3782f96dc2866e5bfbbc1d84335d2bd7a34641b9cd2de92f77dcdb",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-astur-v2-2e-wcr-2005": {
+      "dataRevision": 1,
+      "original": "/images/centauri-astur-v2-2e-wcr-2005-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-astur-v2-2e-wcr-2005.svg",
+      "sourceRecordSha256": "a640cccf6281eefa21c1c9105e440e3ef45be377e125db9fc19f4be77796d343",
+      "svgSha256": "106b095f7c17e760679bc261cbc59d856bba7f17ebdbbb1a8a057a18316e7ec7",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-asturias-v1-2e-v6": {
+      "dataRevision": 1,
+      "original": "/images/centauri-asturias-v1-2e-v6-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-asturias-v1-2e-v6.svg",
+      "sourceRecordSha256": "493287ec98699a6cc73ebe291852fc03937f64311aff98eaaece4d4cd6975bd2",
+      "svgSha256": "2b177576a0c1b95b86a8009554f418227ea6b48b3bb2d5a3d7aa470118b97d88",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-asturias-v1-2e-v6-2005": {
+      "dataRevision": 1,
+      "original": "/images/centauri-asturias-v1-2e-v6-2005-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-asturias-v1-2e-v6-2005.svg",
+      "sourceRecordSha256": "5a93aa46e03db7150f97b274ecb4bc8f429fd2c43238a9ed42c68e08f3eb07b9",
+      "svgSha256": "9bb7055173d66f5d55f13953c2157e77852a5386e0e161294734e22d1332aee4",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-asturias-v1-2e-v6-2012": {
+      "dataRevision": 1,
+      "original": "/images/centauri-asturias-v1-2e-v6-2012-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-asturias-v1-2e-v6-2012.svg",
+      "sourceRecordSha256": "cecf4a2d87294a4c755a33f063cce91c8b1ffbb14e9d41fd1cecefb6931f7c51",
+      "svgSha256": "5118376ce68feb5abe0ea4e5ba0419959e81387e5de265e20ee9ed4a5fe7ecf0",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-aurillia-v1-2e-v6": {
+      "dataRevision": 1,
+      "original": "/images/centauri-aurillia-v1-2e-v6-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-aurillia-v1-2e-v6.svg",
+      "sourceRecordSha256": "22b81603931eebaeec49355e3e70ffd052e33f26a036b9c8834c12f902e52bd7",
+      "svgSha256": "180944c053d51c600c711e8806e36b6145e75caa99b36b1b1cdaa057476cd839",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-aurillia-v1-2e-v6-1985": {
+      "dataRevision": 1,
+      "original": "/images/centauri-aurillia-v1-2e-v6-1985-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-aurillia-v1-2e-v6-1985.svg",
+      "sourceRecordSha256": "5525d9d0ab051035f473d2e33421ef8b941da167c01f8da3b7f5fd21b962ce1b",
+      "svgSha256": "b53bb0bff274f2cc0094c4a84640516e31721dae44a70a96193837ab6b1bf996",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-aurillia-v1-2e-v6-2010": {
+      "dataRevision": 1,
+      "original": "/images/centauri-aurillia-v1-2e-v6-2010-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-aurillia-v1-2e-v6-2010.svg",
+      "sourceRecordSha256": "ce00ecc8b26b4bdff01bbdb5ab9a6234c1208490257ffd60e76a49275f627644",
+      "svgSha256": "45dcabd80388841422573183224b958e5be1918703ebda70e7b47f2acf0862ed",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-balvarin-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/balvarin-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-balvarin-v2-2e-sf.svg",
+      "sourceRecordSha256": "0b1c288808d8994603c7a1a142705010985cbc726379bbb81191011b691c7c13",
+      "svgSha256": "dda0ec3286bbe020fb79adec77acf32bb177b406e6c0a4b38673e71940d681df",
+      "transform": {
+        "scale": 0.872580645,
+        "translate": [
+          32.545336726,
+          99.132258065
+        ]
+      }
+    },
+    "centauri-balvarix-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/balvarix-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-balvarix-v2-2e-sf.svg",
+      "sourceRecordSha256": "e2535be3cc9f78adcd59518278efaa4b329790baa0aebcd976fbff7b6fcff378",
+      "svgSha256": "1f3f899bbd1189cb73117508a9ccc4f0404f9945d4d339f0232bf20929ef6272",
+      "transform": {
+        "scale": 0.827511389,
+        "translate": [
+          45.557693152,
+          120.224670136
+        ]
+      }
+    },
+    "centauri-capit-v2-2e-s8": {
+      "dataRevision": 1,
+      "original": "/images/centauri-capit-v2-2e-s8-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-capit-v2-2e-s8.svg",
+      "sourceRecordSha256": "044081124f1481c57f089a7ed01b594c00b8ebbd65c2e088d90061c2d94ed81d",
+      "svgSha256": "3eacc16f057d4ed6e9026d3b4d4f78b88927e22052d13412f23604a5a50aea5f",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-celerian-v4-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-celerian-v4-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-celerian-v4-2e-wcr.svg",
+      "sourceRecordSha256": "25ff0ca2c0ca29514785b2438bb9a6c8cc52bb90b91ca869f218ef030cda3701",
+      "svgSha256": "9db0d8d3166403a0654451bc972a9aec0d3357474acd959da9fdb4f30bb87eb1",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-celerian-v4-2e-wcr-1975": {
+      "dataRevision": 1,
+      "original": "/images/centauri-celerian-v4-2e-wcr-1975-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-celerian-v4-2e-wcr-1975.svg",
+      "sourceRecordSha256": "44bc405bda6086341dd25618d3548aaef76f3b83b6540199af4b77a443fabf9d",
+      "svgSha256": "bc8985f58681d66afcffa3ef012325f29cff9df22be6f17aecb636f95162aa15",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-celerian-v4-2e-wcr-2007": {
+      "dataRevision": 1,
+      "original": "/images/centauri-celerian-v4-2e-wcr-2007-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-celerian-v4-2e-wcr-2007.svg",
+      "sourceRecordSha256": "8be7baba1593274e291340d8a520fda3ea5b2398cbe6b14313bbd93c3a1e83af",
+      "svgSha256": "a51e577508b7baf4e307063baafbf54338b2ef089f3895f55109803212e0883d",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-centaurum-upgraded-v1-2e-s5": {
+      "dataRevision": 1,
+      "original": "/images/centauri-centaurum-upgraded-v1-2e-s5-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-centaurum-upgraded-v1-2e-s5.svg",
+      "sourceRecordSha256": "c8e2227d05e82c0cc76b1f4e825598de2f7dd2ff628d2165b7c8d6b0f696c993",
+      "svgSha256": "6ebc4812ab5d55fd5ec7753395156824f18e172beb1c9a91684e35b3d56cd296",
+      "transform": {
+        "scale": 0.821405879,
+        "translate": [
+          50.710205065,
+          124.360977475
+        ]
+      }
+    },
+    "centauri-centaurum-v2-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-centaurum-v2-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-centaurum-v2-2e-wcr.svg",
+      "sourceRecordSha256": "d536d383be751360a1367de62f8947e1bc9ba7e99ac6919781f75350d34ca7b2",
+      "svgSha256": "80492aa7b92ea2743c91185f97d1c5f74cba239b5e216471fc530d7d78c3e0f6",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-centaurum-v2-2e-wcr-2005": {
+      "dataRevision": 1,
+      "original": "/images/centauri-centaurum-v2-2e-wcr-2005-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-centaurum-v2-2e-wcr-2005.svg",
+      "sourceRecordSha256": "af5184a7cf785d031deef2135de97ef4a0b7ca9be6c96535b37acb6eef84aa1e",
+      "svgSha256": "3ee0f486bb2cc32deab970d3bb4724b89fd8b3f74b1422d246b0443f580eea35",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-centurion-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/centurion-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-centurion-v2-2e-sf.svg",
+      "sourceRecordSha256": "a98984bf2f8cde449eb36f3d49eb446fe5df7c8a4fbda0b8963765cf0feea15f",
+      "svgSha256": "9ffb1e790f069a4a22fc0db4d133ec0e030358800722aa9ed9b215229e51cd26",
+      "transform": {
+        "scale": 0.844948676,
+        "translate": [
+          41.094003241,
+          105.307809833
+        ]
+      }
+    },
+    "centauri-covran-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/covran-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-covran-v2-2e-sf.svg",
+      "sourceRecordSha256": "e55b31b51dbcf9c512d43e566c4f760cc913076de8254a5055a16a391528152a",
+      "svgSha256": "718676c62c6f1ec15341dcf41117a233bb9776479ddd6244b97242c180f84910",
+      "transform": {
+        "scale": 0.955741738,
+        "translate": [
+          6.817256527,
+          47.639845244
+        ]
+      }
+    },
+    "centauri-dargan-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/centauri-dargan-v2-2e-sf-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-dargan-v2-2e-sf.svg",
+      "sourceRecordSha256": "d4cfc74801265175c670ccdae4cf28b1cda894630cd46d265bfea8776f21d862",
+      "svgSha256": "7c7452d82b285da487f40b960834fe6751a0bed1f11e530732573b4b81263171",
+      "transform": {
+        "scale": 0.706037943,
+        "translate": [
+          94.556010658,
+          176.84276833
+        ]
+      }
+    },
+    "centauri-decurion-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/decurion-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-decurion-v2-2e-sf.svg",
+      "sourceRecordSha256": "fbb385986982197634b56b5a41a239fc0a5b2e02f30c124767ada02cebd5ac00",
+      "svgSha256": "bdc16ce241c8353e13b083206b0c7b4db159732089c405d5d23a38f9a632a404",
+      "transform": {
+        "scale": 0.744644606,
+        "translate": [
+          53.633331664,
+          153.793812384
+        ]
+      }
+    },
+    "centauri-emperors-transport-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/emperors-transport-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-emperors-transport-v2-2e-sf.svg",
+      "sourceRecordSha256": "e942240c7ce2c48d65640ed102d506943a259367c9e3b2e47e7e0140ec342bb6",
+      "svgSha256": "daccdce9c8d4c902e3c51fe43aabf4988783f3b44e0d90ee049a6d079fa009e7",
+      "transform": {
+        "scale": 0.761363397,
+        "translate": [
+          66.096817384,
+          145.852386241
+        ]
+      }
+    },
+    "centauri-garut-v3-2e-s8": {
+      "dataRevision": 1,
+      "original": "/images/centauri-garut-v3-2e-s8-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-garut-v3-2e-s8.svg",
+      "sourceRecordSha256": "87766dda5bc4029865c5f81de1955b48b40101a1ca9a5a20658531ff1fe8f632",
+      "svgSha256": "3baf73ab37700e5768706068ee93c225a75e061e52bc5c21ca24093468414e8f",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-garut-v3-2e-s8-2006": {
+      "dataRevision": 1,
+      "original": "/images/centauri-garut-v3-2e-s8-2006-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-garut-v3-2e-s8-2006.svg",
+      "sourceRecordSha256": "c2a0c2b7d2fd8744fb111cb2db3851a40850921f4ce9cfa0c147a2720e11373a",
+      "svgSha256": "eaa0bcbf56fbfe624fbde91b57346188f9e5b5120a93effad9380dd6b43371d3",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-kasta-v3-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-kasta-v3-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-kasta-v3-2e-wcr.svg",
+      "sourceRecordSha256": "4c20afbe309cd30d9fb1326fdfb69f7e01418b891abaf1c87ba72cc81dd4e7ca",
+      "svgSha256": "5908512653b3397ef11d2985810eaaa3e26b4f7065bfb9435239835b679595c4",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-kasta-v3-2e-wcr-2007": {
+      "dataRevision": 1,
+      "original": "/images/centauri-kasta-v3-2e-wcr-2007-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-kasta-v3-2e-wcr-2007.svg",
+      "sourceRecordSha256": "a48498baafeedb1377629edede06484194fa3a4a9c61dc681b7bcbde33e74515",
+      "svgSha256": "4020aa6974cf39c88c5387a1ab2ba28ba40eb013201ddb44fdc3467ac0d70c9f",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-kendari-upgraded-v2-2e-sf2": {
+      "dataRevision": 1,
+      "original": "/images/kendari-upgraded-2193-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-kendari-upgraded-v2-2e-sf2.svg",
+      "sourceRecordSha256": "df42df9423aa4f77aaca6dd1de5a73926a591c216b0099fad214b62109b34571",
+      "svgSha256": "909197162d24a486e4e3eaa33b023ef522f4ca06d61e3092cbe3a68ff5e7a79f",
+      "transform": {
+        "scale": 0.782894692,
+        "translate": [
+          56.28533448,
+          148.344241599
+        ]
+      }
+    },
+    "centauri-kendari-upgraded-v2-2e-sf2-2196": {
+      "dataRevision": 1,
+      "original": "/images/kendari-upgraded-2196-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-kendari-upgraded-v2-2e-sf2-2196.svg",
+      "sourceRecordSha256": "fbb0ee9a4529406a0c41e26141a146cf7e79b709ec92b866b01230145dba255a",
+      "svgSha256": "65fda9d146ac0df8fd39d663f033bd7b4f15701e9c1bf537abdbde5fbb98f29b",
+      "transform": {
+        "scale": 0.782894692,
+        "translate": [
+          56.28533448,
+          148.344241599
+        ]
+      }
+    },
+    "centauri-lias-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/lias-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-lias-v2-2e-sf.svg",
+      "sourceRecordSha256": "40e2f93d7291320f652552a72be247fea5ed9329af3676314a4f71e7bad76a99",
+      "svgSha256": "c4e9a4b436bca59d7318ee158a011072872b509a98d764235b53093b8eb053dc",
+      "transform": {
+        "scale": 0.731182796,
+        "translate": [
+          74.64516129,
+          164.853666667
+        ]
+      }
+    },
+    "centauri-nalor-v3-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-nalor-v3-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-nalor-v3-2e-wcr.svg",
+      "sourceRecordSha256": "aaa5f609d92e411e47f5d5129cd811a9de83795da9e86c17b27c40380b04e8ef",
+      "svgSha256": "76b03719fab5a80421f8e1aeec6728fcf7a4d798ba59c7da3357663eabd8e933",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-nalor-v3-2e-wcr-1975": {
+      "dataRevision": 1,
+      "original": "/images/centauri-nalor-v3-2e-wcr-1975-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-nalor-v3-2e-wcr-1975.svg",
+      "sourceRecordSha256": "62a38b2a32d039a57ead722bb0f3171e539a8dd4ccd50f7efd8536b141643b2b",
+      "svgSha256": "37abc1ff05cf32a18d9d3cc4a7fd337285b22c892712b9e3efa661b541896ea0",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-octurion-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/octurion-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-octurion-v2-2e-sf.svg",
+      "sourceRecordSha256": "faf654dcab065caeb9879c0513c8fb5fb129861393d60cfc51294a9b1121c249",
+      "svgSha256": "dcc56fb3c61b3ae037209f2c61e36ab50cd666313bd7abbf32eacd19e0fda677",
+      "transform": {
+        "scale": 0.691422847,
+        "translate": [
+          87.294448874,
+          189.618173448
+        ]
+      }
+    },
+    "centauri-optine-upgraded-v1-2e-s5": {
+      "dataRevision": 1,
+      "original": "/images/centauri-optine-upgraded-v1-2e-s5-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-optine-upgraded-v1-2e-s5.svg",
+      "sourceRecordSha256": "346eb897d4f7a8c4bdd299a5dc52bb012e64acc40b286415fb6f3d792e794433",
+      "svgSha256": "be3a79c03971b8340567400f4ca057dcfbae2d44d704b36c12b068acd77237c5",
+      "transform": {
+        "scale": 0.728911753,
+        "translate": [
+          68.344424785,
+          166.824504801
+        ]
+      }
+    },
+    "centauri-optine-v3-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-optine-v3-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-optine-v3-2e-wcr.svg",
+      "sourceRecordSha256": "34c667eec8bcf119de0e2530e77c3cc9c182138195bdfb13fbfb147e5e62ea32",
+      "svgSha256": "42987683a393bdfe2bc5d03db2e277e8f4972a262200bc65d02e16e8c215c16d",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-optine-v3-2e-wcr-1966": {
+      "dataRevision": 1,
+      "original": "/images/centauri-optine-v3-2e-wcr-1966-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-optine-v3-2e-wcr-1966.svg",
+      "sourceRecordSha256": "539f9eccdf0c2c75db316696ac28804ad1571f64ccd8716c6bd353db6e6f4737",
+      "svgSha256": "ed85f8ac0b37da62195ee6f31e36e66d07e3ed6c43076a96d1896b31c12644c3",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-optine-v3-2e-wcr-2005": {
+      "dataRevision": 1,
+      "original": "/images/centauri-optine-v3-2e-wcr-2005-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-optine-v3-2e-wcr-2005.svg",
+      "sourceRecordSha256": "f678e3dda9bdff53c0d9ac3aafa7c23e314fa68a9e2f60f232dcf6856719caf0",
+      "svgSha256": "8b6e73397aff4bda31ea99544846c575fddd21e0755d0094fe8879e474e0c3ea",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-orto-v3-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-orto-v3-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-orto-v3-2e-wcr.svg",
+      "sourceRecordSha256": "dc3393b455ebf17b44cf185e9ef1538b2c54362c78f76bb67c8f4f8852926b64",
+      "svgSha256": "f319b31185d559ac2e20b850da97b3790885f8055780a92327761f4afabebdaf",
+      "transform": {
+        "scale": 0.857715712,
+        "translate": [
+          -16.200569471,
+          98.610709162
+        ]
+      }
+    },
+    "centauri-primus-maximus-v2-2e-v4": {
+      "dataRevision": 1,
+      "original": "/images/primus-maximus-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-primus-maximus-v2-2e-v4.svg",
+      "sourceRecordSha256": "31596daa552ed50cabf8cc1086a77ee4d83e7d83678dd7ffe2b99d81dba443f1",
+      "svgSha256": "d75eef7dfdd7021fe6aa23596fdaf6a717a96c49bc306aa35b3eb60bc6a3a3df",
+      "transform": {
+        "scale": 0.701345291,
+        "translate": [
+          84.030941704,
+          174.360986547
+        ]
+      }
+    },
+    "centauri-privateer-dux-v1-2e-v6": {
+      "dataRevision": 1,
+      "original": "/images/centauri-privateer-dux-v1-2e-v6-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-privateer-dux-v1-2e-v6.svg",
+      "sourceRecordSha256": "37bc7f751ebffc041535a825bd4b93a503c0020f65f949326f7dec684e0f1002",
+      "svgSha256": "1c275ed4222c2b79bba5cdde1e69778aba8414af14b2826723548b297a62cd15",
+      "transform": {
+        "scale": 0.909303299,
+        "translate": [
+          21.501184111,
+          88.6226156
+        ]
+      }
+    },
+    "centauri-privateer-lessara-v1-2e-rp2": {
+      "dataRevision": 1,
+      "original": "/images/centauri-privateer-lessara-v1-2e-rp2-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-privateer-lessara-v1-2e-rp2.svg",
+      "sourceRecordSha256": "4567a98399cd5a45d647ff074947f830d4f9882c12ec2a3ba2bb37f8bd5acd77",
+      "svgSha256": "221164a2f94b2b3261b0892eff9a3720eec5f615f7ca10992560d152cd50621d",
+      "transform": {
+        "scale": 0.731182796,
+        "translate": [
+          74.64516129,
+          166.865516129
+        ]
+      }
+    },
+    "centauri-privateer-pillum-v1-2e-v6": {
+      "dataRevision": 1,
+      "original": "/images/centauri-privateer-pillum-v1-2e-v6-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-privateer-pillum-v1-2e-v6.svg",
+      "sourceRecordSha256": "a801839a5f26696d07ee8ce02502d507d07a3a3e91ccd02710787fc122f4e187",
+      "svgSha256": "ed0ca46b1ce7ec5ae932135d6dcc303573a85f480ed3215abfdf3580ad6a2d47",
+      "transform": {
+        "scale": 0.897469352,
+        "translate": [
+          29.575531419,
+          88.481386801
+        ]
+      }
+    },
+    "centauri-sakar-v3-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-sakar-v3-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-sakar-v3-2e-wcr.svg",
+      "sourceRecordSha256": "54fa4c1fed3490ae92a962f665e1c3d6384b50b2d44de3792b3669b8626bd3b1",
+      "svgSha256": "9994ca07ef2ac2e75a289937330f6dcde05a3c0649c00d6ab2348897b878cc90",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-sakar-v3-2e-wcr-1980": {
+      "dataRevision": 1,
+      "original": "/images/centauri-sakar-v3-2e-wcr-1980-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-sakar-v3-2e-wcr-1980.svg",
+      "sourceRecordSha256": "9bb8b2715ef6ccf14880692d8460ee834d22fc79c7a4e2ff497f43286b418953",
+      "svgSha256": "01578efa930363c3a8d2c561410d7dfe4dadede70913ec2099d2f0874434475f",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-talvan-upgraded-v1-2e-s5": {
+      "dataRevision": 1,
+      "original": "/images/centauri-talvan-upgraded-v1-2e-s5-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-talvan-upgraded-v1-2e-s5.svg",
+      "sourceRecordSha256": "e70dd328f1dbfba1e6cb0536bd1fc4ceb0ad3db34d44e7c4d8f9e16f99fec26c",
+      "svgSha256": "5f5ac07145ef0ddd764151eb7bec9503b605e6e51f4eac2a2aa233eb487877fb",
+      "transform": {
+        "scale": 0.877631983,
+        "translate": [
+          21.28213881,
+          98.334146616
+        ]
+      }
+    },
+    "centauri-talvan-v2-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-talvan-v2-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-talvan-v2-2e-wcr.svg",
+      "sourceRecordSha256": "b1de951e3c825045a53c08bf99a1117363cade29866bd7cef95aa7510a675185",
+      "svgSha256": "9af69e1a5185e1083fd0470aaf8e25d226b5c4272f4bc839a2a74a1cf7dc0ade",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-talvan-v2-2e-wcr-1990": {
+      "dataRevision": 1,
+      "original": "/images/centauri-talvan-v2-2e-wcr-1990-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-talvan-v2-2e-wcr-1990.svg",
+      "sourceRecordSha256": "da913d1fa030624964a5cced0c3f0ad6b56540f442637dedcd32eb7ee2d52db5",
+      "svgSha256": "76daf4414f4fc811fce70546aa96ddc98c47c5d0da3e635fcfc69336c797411d",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-talvan-v2-2e-wcr-2006": {
+      "dataRevision": 1,
+      "original": "/images/centauri-talvan-v2-2e-wcr-2006-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-talvan-v2-2e-wcr-2006.svg",
+      "sourceRecordSha256": "3d4fc7045dfc370e6824d021307d95baccd7ee5e754d1ad063ec3f163e093297",
+      "svgSha256": "d3d114d34ba9b3bde7f6a8660de55e41f65be6355ff539aff5fb510cce1e5217",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-valtor-v3-2e-wcr": {
+      "dataRevision": 1,
+      "original": "/images/centauri-valtor-v3-2e-wcr-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-valtor-v3-2e-wcr.svg",
+      "sourceRecordSha256": "18539c5a129ee01b383b706840151126f05bb95b47f0a7cbc51bb25940ac0c11",
+      "svgSha256": "ec131cd2d865242e84ba02b2168ff967730c485781e5c1108c478680537e9de2",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-valtor-v3-2e-wcr-1966": {
+      "dataRevision": 1,
+      "original": "/images/centauri-valtor-v3-2e-wcr-1966-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-valtor-v3-2e-wcr-1966.svg",
+      "sourceRecordSha256": "a59118ed9fd2175ec4d9b638bdb3feea0ca3f2fbc2a2dd95e3f96e8ce64e580d",
+      "svgSha256": "1ac010578f878d4075f28cb8437604c52a33ee74a3e5f171438013568c1b84ae",
+      "transform": {
+        "scale": 0.638888889,
+        "translate": [
+          107.0,
+          254.5
+        ]
+      }
+    },
+    "centauri-virlisi-v3-2e-s8": {
+      "dataRevision": 1,
+      "original": "/images/centauri-virlisi-v3-2e-s8-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/centauri-virlisi-v3-2e-s8.svg",
+      "sourceRecordSha256": "33ace8650ded0a4c462e07928c28f51da8fb5c1e18dd2083ea1fd719d0b8fa52",
+      "svgSha256": "e76aaa04f015ad86e64406aaf9054ec60fb79e60ffe62a5320bdcce5d58d58db",
+      "transform": {
+        "scale": 0.777317903,
+        "translate": [
+          33.358223278,
+          163.731157247
+        ]
+      }
+    },
+    "earth-apollo-v2-2e-sf2": {
+      "dataRevision": 1,
+      "original": "/images/earth-apollo-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-apollo-v2-2e-sf2.svg",
+      "sourceRecordSha256": "9b7bf43564f81468e97e2ac59bd125c0f367c7ece07cbe5cd98959d4a2b55a09",
+      "svgSha256": "73b16ceb40b59537b4d7915a32a125a0ef19817f5df75fb2b44d85c4aedc747d",
+      "transform": {
+        "scale": 0.677789816,
+        "translate": [
+          95.053954496,
+          195.589599133
+        ]
+      }
+    },
+    "earth-avenger-beta-v2-2e-sf2": {
+      "dataRevision": 1,
+      "original": "/images/earth-avenger-beta-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-avenger-beta-v2-2e-sf2.svg",
+      "sourceRecordSha256": "7491af179ead3bad0098476c44cba157d2586842a3bafba7857b97e04127d6a2",
+      "svgSha256": "d3c13d5d6cc3c02b2308921ea8f8dd551758260eabc2bd4dc692b82cda8b68e4",
+      "transform": {
+        "scale": 0.760531267,
+        "translate": [
+          47.575357075,
+          160.944154345
+        ]
+      }
+    },
+    "earth-avenger-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-avenger-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-avenger-v2-2e-sf.svg",
+      "sourceRecordSha256": "904256de5198c36029d9347c75c96dabc779817905ebc511182686ced429dfe3",
+      "svgSha256": "c4b9c364f202ec878183e6aa2888be6a81d5cad27b8b4055ca3357ac293c7a42",
+      "transform": {
+        "scale": 0.781511555,
+        "translate": [
+          35.149781387,
+          151.383940537
+        ]
+      }
+    },
+    "earth-delphi-v1-2e-s3": {
+      "dataRevision": 1,
+      "original": "/images/earth-delphi-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-delphi-v1-2e-s3.svg",
+      "sourceRecordSha256": "3162c1ec549b397de6a3086f1f7d32c7ba3a6f734b5012fd2880ccfc9dfc22cb",
+      "svgSha256": "b4ee082304fcd90963f5365ad133f730bcde50a880b892ef0149e1197f70143f",
+      "transform": {
+        "scale": 0.878960195,
+        "translate": [
+          29.093586271,
+          98.124289196
+        ]
+      }
+    },
+    "earth-hecate-alpha-v1-2e-v3": {
+      "dataRevision": 1,
+      "original": "/images/earth-hecate-alpha-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hecate-alpha-v1-2e-v3.svg",
+      "sourceRecordSha256": "ab51a40c625e69fab6da872ec1d0afbc3aecedab0b40d2ba70ddd479de689cfd",
+      "svgSha256": "ec4cd6e47542510fef248b491221891e218220b95a9ec082db1f6547ed5b838c",
+      "transform": {
+        "scale": 0.86028442,
+        "translate": [
+          31.510472313,
+          104.886891576
+        ]
+      }
+    },
+    "earth-hecate-beta-v1-2e-v3": {
+      "dataRevision": 1,
+      "original": "/images/earth-hecate-beta-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hecate-beta-v1-2e-v3.svg",
+      "sourceRecordSha256": "31d0dccbfb9fa702449208609f0894ca7d757000256fa5450f4be1344a57e08a",
+      "svgSha256": "57b5bbb032a1768292d8b2eac5f957234b6aeebc351285651f4fdf88106b7f19",
+      "transform": {
+        "scale": 0.872580645,
+        "translate": [
+          29.236973387,
+          99.132258065
+        ]
+      }
+    },
+    "earth-hyperion-aegis-cruiser-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-hyperion-aegis-cruiser-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hyperion-aegis-cruiser-v2-2e-sf.svg",
+      "sourceRecordSha256": "01b8c288ed783ca538a8fa71901216da8d08b6ce4f1d3fab36f7740e66cdcbee",
+      "svgSha256": "953a9ce749f7da71c09d887f262e19cdba4dc84a3f71798ca6ae873aa3afbacd",
+      "transform": {
+        "scale": 0.869425472,
+        "translate": [
+          31.565461149,
+          99.630775412
+        ]
+      }
+    },
+    "earth-hyperion-alpha-v1-2e-dw": {
+      "dataRevision": 1,
+      "original": "/images/earth-hyperion-alpha-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hyperion-alpha-v1-2e-dw.svg",
+      "sourceRecordSha256": "c72eba9ebd9960baa25806a6d0e2e4d179ef5c2456a6e0ab8bb563a275d5ffca",
+      "svgSha256": "72b46dbfdf6601c138e50fcfc57e3544d241515e2955220b54b64bc7fc770343",
+      "transform": {
+        "scale": 0.857168208,
+        "translate": [
+          40.019537177,
+          111.123134352
+        ]
+      }
+    },
+    "earth-hyperion-command-cruiser-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-hyperion-command-cruiser-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hyperion-command-cruiser-v2-2e-sf.svg",
+      "sourceRecordSha256": "e1d41000d6451d451bc53de2874c37ad15588265ded2505703d1443f5aa8123d",
+      "svgSha256": "102922423cbef48a77b3e1aa75e9b262e3666dd00562597f74a5d723a2d3eb19",
+      "transform": {
+        "scale": 0.854123316,
+        "translate": [
+          40.951938355,
+          111.570282824
+        ]
+      }
+    },
+    "earth-hyperion-missile-cruiser-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-hyperion-missile-cruiser-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hyperion-missile-cruiser-v2-2e-sf.svg",
+      "sourceRecordSha256": "a0204178d81ceae4fd83d171b6220446829e9123dc1ce8ffd3bee58687d6a10a",
+      "svgSha256": "81896e9053756b23acd21262ea36aa2e25c1a14a7359bccd98013ee7de197b6d",
+      "transform": {
+        "scale": 0.791565275,
+        "translate": [
+          25.633422275,
+          137.047451403
+        ]
+      }
+    },
+    "earth-hyperion-patrol-cruiser-v2-2e-v4": {
+      "dataRevision": 1,
+      "original": "/images/earth-hyperion-patrol-cruiser-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hyperion-patrol-cruiser-v2-2e-v4.svg",
+      "sourceRecordSha256": "9060e22e79ecda97f44576e8f4c4b65868b06a85ea5ef06dd305ef8af6b764bc",
+      "svgSha256": "ccedfa426fda3db513ff5616399c214fb528b2ff2f609b553e91143bce736770",
+      "transform": {
+        "scale": 0.854123316,
+        "translate": [
+          40.951938355,
+          111.570282824
+        ]
+      }
+    },
+    "earth-hyperion-pulse-cruiser-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-hyperion-pulse-cruiser-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hyperion-pulse-cruiser-v2-2e-sf.svg",
+      "sourceRecordSha256": "60c93a9d2e73afa7e099367db7102ecf21e7352577101fe4bf454103ad8bcfeb",
+      "svgSha256": "a0c12166b71828b5d2168df0dced261460e5538f9c236bf423a467e9d760b6fc",
+      "transform": {
+        "scale": 0.854123316,
+        "translate": [
+          38.301081232,
+          111.570282824
+        ]
+      }
+    },
+    "earth-hyperion-rail-cruiser-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-hyperion-rail-cruiser-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hyperion-rail-cruiser-v2-2e-sf.svg",
+      "sourceRecordSha256": "8cf0272da86df9460751391958ee02531b8c293dd255cae2ad8ac24ac07c40b9",
+      "svgSha256": "24c3001fe044e97593c5999cd0201e75c210b2575c3b2860ed9436c5bcfc5ffb",
+      "transform": {
+        "scale": 0.869425472,
+        "translate": [
+          33.544751708,
+          99.630775412
+        ]
+      }
+    },
+    "earth-hyperion-v3-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-hyperion-v3-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-hyperion-v3-2e-sf.svg",
+      "sourceRecordSha256": "83268e3995bf2f4ee6ea90053310012a51f4a7efbb3c07f950f4ecde7a2001bb",
+      "svgSha256": "c4bdd2ec3cce8b22fa97e51437f1d9a8053d8476596e1024d9126489372ee438",
+      "transform": {
+        "scale": 0.854123316,
+        "translate": [
+          38.301081232,
+          111.570282824
+        ]
+      }
+    },
+    "earth-nova-alpha-v2-2e-sf2": {
+      "dataRevision": 1,
+      "original": "/images/earth-nova-alpha-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-nova-alpha-v2-2e-sf2.svg",
+      "sourceRecordSha256": "f0cd93c9458f5ee8ed8287275e19053932d07a3fac4f9a1b24b131656288a12f",
+      "svgSha256": "1ea834a5d017fb39ad71cd50133d1536312e0071e95b7b966d544b13633d7162",
+      "transform": {
+        "scale": 0.712610286,
+        "translate": [
+          73.596392843,
+          182.956039964
+        ]
+      }
+    },
+    "earth-nova-v3-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-nova-v3-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-nova-v3-2e-sf.svg",
+      "sourceRecordSha256": "1c1cbf1c2f3af0181f20ccd385abe75a43d196def212d8e25fb4b5197b159c4b",
+      "svgSha256": "ea41498ba84ed6d20d04638cde1c24fc86eddf363715b6e75c9c0f5dcf6f5393",
+      "transform": {
+        "scale": 0.710049415,
+        "translate": [
+          75.314044868,
+          184.122053045
+        ]
+      }
+    },
+    "earth-omega-command-destroyer-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-omega-command-destroyer-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-omega-command-destroyer-v2-2e-sf.svg",
+      "sourceRecordSha256": "86f054f2255918f38deb6baba3df4fb3e4a13efc0b3106e1730b213cdbe69796",
+      "svgSha256": "89ab5df4e7235fd0496424ef2e17f9eff5a0947c42128252af0cf88a13e58699",
+      "transform": {
+        "scale": 0.734574683,
+        "translate": [
+          63.03959846,
+          173.687226742
+        ]
+      }
+    },
+    "earth-omega-pulse-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-omega-pulse-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-omega-pulse-v2-2e-sf.svg",
+      "sourceRecordSha256": "c4128bd6f66819001b6d9100b0330a63df2dba52991e3545ab39b50897a78f2a",
+      "svgSha256": "27ce27335562961d0840962d440af8536a7d3d26fa52819b378e0345c2dac46f",
+      "transform": {
+        "scale": 0.719371119,
+        "translate": [
+          94.321084032,
+          180.596182494
+        ]
+      }
+    },
+    "earth-omega-v3-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-omega-v3-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-omega-v3-2e-sf.svg",
+      "sourceRecordSha256": "31ab1466483339a01562d5b7ee4805c65cb21fc57814acaf0d70bd0b60e8ac23",
+      "svgSha256": "7d397e634b574cd2043cd0cad835acc5000335e13d018e2cd43903840d74ae8e",
+      "transform": {
+        "scale": 0.77995558,
+        "translate": [
+          60.323792276,
+          153.064785584
+        ]
+      }
+    },
+    "earth-oracle-light-cruiser-v1-2e-v3": {
+      "dataRevision": 1,
+      "original": "/images/earth-oracle-light-cruiser-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-oracle-light-cruiser-v1-2e-v3.svg",
+      "sourceRecordSha256": "82d8115fde0258092af99fac53c949aa727768a5cfdcd4e7a5c0253ab79f277b",
+      "svgSha256": "6e5d61b4434f7930256f19b399753a0edfb23cadab2379c2dffa8076a98c79aa",
+      "transform": {
+        "scale": 0.806652927,
+        "translate": [
+          20.259804134,
+          136.297682781
+        ]
+      }
+    },
+    "earth-oracle-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-oracle-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-oracle-v2-2e-sf.svg",
+      "sourceRecordSha256": "52a774d6a8c134d0cc8b1bdba62fdbe35cc6e471e7b9e323720b179c060818a7",
+      "svgSha256": "1329e6ae4fb99ba5d43c30f1874b3070a3d5f3d1bca9092fb7959dd975ff03a5",
+      "transform": {
+        "scale": 0.806652927,
+        "translate": [
+          20.259804134,
+          125.46151069
+        ]
+      }
+    },
+    "earth-orestes-gamma-v2-2e-sf2": {
+      "dataRevision": 1,
+      "original": "/images/earth-orestes-gamma-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-orestes-gamma-v2-2e-sf2.svg",
+      "sourceRecordSha256": "72d8c1a3cda2ef65632f97646b4de024320e2b1ed915ef29b045886482c5c3f1",
+      "svgSha256": "dba05d90ae7eb78b10407b1fa5a4618731f3e7727b2e34bbe3abe3230a4005a5",
+      "transform": {
+        "scale": 0.756973253,
+        "translate": [
+          49.776834024,
+          158.819195293
+        ]
+      }
+    },
+    "earth-orestes-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-orestes-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-orestes-v2-2e-sf.svg",
+      "sourceRecordSha256": "040dccecfa8dae8c17d497850cb0a9745ca0c63f40516a95f1406a6812245d1c",
+      "svgSha256": "c2fe43a5fa8840ef2e18240d7acc6fe05962f9c78538c50317231b001dadeaaa",
+      "transform": {
+        "scale": 0.756973253,
+        "translate": [
+          49.776834024,
+          158.819195293
+        ]
+      }
+    },
+    "earth-poseidon-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-poseidon-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-poseidon-v2-2e-sf.svg",
+      "sourceRecordSha256": "372971b42db2c84de47f58755cf3b00fad6663ac49d92232bda5cd648f45f9e9",
+      "svgSha256": "8e80ef9b6dac025a6dd85dd809103ccd56d964715ee415ba16aa7e2b25ef3ecf",
+      "transform": {
+        "scale": 0.679833529,
+        "translate": [
+          95.368592178,
+          189.415069319
+        ]
+      }
+    },
+    "earth-sagittarius-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/earth-sagittarius-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-sagittarius-v2-2e-sf.svg",
+      "sourceRecordSha256": "d7b5cf9e05e60d8084a25ababb57bc2e537a2c6a7a70799f6380a094792dfab7",
+      "svgSha256": "1489696abe45aab3e208de20233c8c31151556d5d8c7f83b357dfd00b6a62537",
+      "transform": {
+        "scale": 0.75025621,
+        "translate": [
+          50.284606911,
+          156.458120545
+        ]
+      }
+    },
+    "earth-warlock-v1-2e-s3": {
+      "dataRevision": 1,
+      "original": "/images/earth-warlock-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/earth-warlock-v1-2e-s3.svg",
+      "sourceRecordSha256": "dbf68d808677b780663dea01cb585c278ffee8f0d4dbe5bd984530789a867f37",
+      "svgSha256": "a431e1e611a02d9627edfe8798fdbf7edc143cfe9d30f6d33073122f83f78e82",
+      "transform": {
+        "scale": 0.680591227,
+        "translate": [
+          95.00457963,
+          197.935462632
+        ]
+      }
+    },
+    "minbari-drala-fi-v1-r1": {
+      "dataRevision": 1,
+      "original": "/images/minbari-drala-fi-v1-r1-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-drala-fi-v1-r1.svg",
+      "sourceRecordSha256": "baabde20a95aa3e7bae76e52a13e887a6bbaab03bff3f7aad5f8639f7699f23c",
+      "svgSha256": "12582907ae5f3b816ab2c27fedf40870cddf290cb79c04b03fc3514352f3f747",
+      "transform": {
+        "scale": 0.670605689,
+        "translate": [
+          97.024740376,
+          203.092630198
+        ]
+      }
+    },
+    "minbari-grey-sharlin-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/grey-sharlin-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-grey-sharlin-v2-2e-sf.svg",
+      "sourceRecordSha256": "32a9cf7e0e498e9aafae3e58bbe64a722af67cdc0cd08cc40036820e1ad24492",
+      "svgSha256": "771c57e1a44db327a150315ab0e09d48ebf842b17387f976345740c017d37c91",
+      "transform": {
+        "scale": 0.670959319,
+        "translate": [
+          97.019480128,
+          196.195675676
+        ]
+      }
+    },
+    "minbari-leshath-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/leshath-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-leshath-v2-2e-sf.svg",
+      "sourceRecordSha256": "a1754bf56b5e9d7ff93ec693762a5277f02a29914bf7bc21e8dd3486ec2ea51a",
+      "svgSha256": "991d409fca37070a44e0ec112eb93729219ce917b908ee601fa19e01ba489345",
+      "transform": {
+        "scale": 0.74796748,
+        "translate": [
+          70.256097561,
+          159.696243902
+        ]
+      }
+    },
+    "minbari-neshatan-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/neshatan-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-neshatan-v2-2e-sf.svg",
+      "sourceRecordSha256": "abe676094d225f75d67e89daf8f1e80155a42f3b309633829fe56aadfb7bac9b",
+      "svgSha256": "8858b9eef6d48e66dd038db3d1580d6408b092be30c307bb47115068f785359e",
+      "transform": {
+        "scale": 0.743872941,
+        "translate": [
+          54.093822354,
+          170.026790841
+        ]
+      }
+    },
+    "minbari-neshati-v1-r1": {
+      "dataRevision": 1,
+      "original": "/images/minbari-neshati-v1-r1-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-neshati-v1-r1.svg",
+      "sourceRecordSha256": "84ee673b1955be2763f6186c6804f8f1d729f10ef62e98a44c91e1ca222de7e4",
+      "svgSha256": "e67504cb7c9d9eda3030692a7bf99818b8653b18416d8a55ea2a10e5e55aaad5",
+      "transform": {
+        "scale": 0.74721876,
+        "translate": [
+          53.778447153,
+          168.508891521
+        ]
+      }
+    },
+    "minbari-sharaal-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/sharaal-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-sharaal-v2-2e-sf.svg",
+      "sourceRecordSha256": "d4a48775da543d1eb28cf97999cb5609e175154d479ac1e0191141690c09ba7a",
+      "svgSha256": "fbe5e463664a138626aa79e8d55bb6caa35c3a98de707ba5da204b3fff13dfbe",
+      "transform": {
+        "scale": 0.670959319,
+        "translate": [
+          97.019480128,
+          196.195675676
+        ]
+      }
+    },
+    "minbari-shargoti-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/shargoti-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-shargoti-v2-2e-sf.svg",
+      "sourceRecordSha256": "3da80ac3d544c34f2306b61cdaeb80c2b0f09f00d4e06acd0683bb320269f2aa",
+      "svgSha256": "ff111d65724a499f0391088bbcf305c27b60e5c4e21fface429ebbda99d2e112",
+      "transform": {
+        "scale": 0.670984881,
+        "translate": [
+          97.019099902,
+          202.920504165
+        ]
+      }
+    },
+    "minbari-sharlin-v3-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/sharlin-v3-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-sharlin-v3-2e-sf.svg",
+      "sourceRecordSha256": "e911c04c381fcdf5a70504b59fe981778a80f20081565345d352b702067015f7",
+      "svgSha256": "0512d1835d3323ebee37d71a0e532cd76ec2f8dd1c8c855b6ce261a627bf0f94",
+      "transform": {
+        "scale": 0.670959319,
+        "translate": [
+          97.019480128,
+          196.195675676
+        ]
+      }
+    },
+    "minbari-sharzha-v1-2e-babcom": {
+      "dataRevision": 1,
+      "original": "/images/minbari-sharzha-v1-2e-babcom-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-sharzha-v1-2e-babcom.svg",
+      "sourceRecordSha256": "550ae17061fdd5b206268c93ddc6f4b1a2855aa15ccf4cfb0bfd38cb7b61071b",
+      "svgSha256": "c8af7acc0b9ca82c4269e6190b40dc54a25f4646c5c860498ca32c220e9be9dd",
+      "transform": {
+        "scale": 0.670959319,
+        "translate": [
+          97.019480128,
+          196.500962166
+        ]
+      }
+    },
+    "minbari-tigara-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/tigara-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-tigara-v2-2e-sf.svg",
+      "sourceRecordSha256": "914d518608ee3cba6109e3af331f47770d39ecd6e722ce79085e17d814508a53",
+      "svgSha256": "499f464a241879b8ff5c88233a657cb529dd3d1bb6e2603ab0620499c8c2cdd5",
+      "transform": {
+        "scale": 0.745231756,
+        "translate": [
+          70.390490004,
+          160.968351475
+        ]
+      }
+    },
+    "minbari-tigarin-v4-2e-v4": {
+      "dataRevision": 1,
+      "original": "/images/tigarin-v4-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-tigarin-v4-2e-v4.svg",
+      "sourceRecordSha256": "cb191a8929a9f242863bfbc779e0ecbf6fb4f88a3d11dfa58589e0826828deb3",
+      "svgSha256": "70519fc4fb6e94e3921a9c7c306446f449c3262ee09918884dfad3c7731ea6d6",
+      "transform": {
+        "scale": 0.733335559,
+        "translate": [
+          75.042116343,
+          168.495471137
+        ]
+      }
+    },
+    "minbari-trolata-v4-2e-v4": {
+      "dataRevision": 1,
+      "original": "/images/trolata-v4-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-trolata-v4-2e-v4.svg",
+      "sourceRecordSha256": "1146517de6b4617d44f7a555ba7ff98e7c2adcf4886dae5037e8c68bf3ec353f",
+      "svgSha256": "05e6724fd812e0adb621330cc4efadf3b86d53c539ac8778c1cead91466f7f62",
+      "transform": {
+        "scale": 0.695172904,
+        "translate": [
+          94.747577562,
+          189.154258156
+        ]
+      }
+    },
+    "minbari-troligan-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/troligan-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/minbari-troligan-v2-2e-sf.svg",
+      "sourceRecordSha256": "b7340aa5fccb303298456b46a0bf1eff790bdc9f74f9537a6ce49471148239d2",
+      "svgSha256": "e322427f04641827d0834176d39850aca9b8c1e1fea0fe1f370b1075ef22dcea",
+      "transform": {
+        "scale": 0.796664523,
+        "translate": [
+          56.747437583,
+          129.131355004
+        ]
+      }
+    },
+    "narn-arcismus-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-arcismus-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-arcismus-v2-2e-sf.svg",
+      "sourceRecordSha256": "fbdfb56f2fe66dc4dc1f16693e862b55ee7091ce2571f01d99d88c7e957eb758",
+      "svgSha256": "3c5d6f8975a89d1fc7250c262f9a43505de1b7c1dcc84802f65e1ff8089ee648",
+      "transform": {
+        "scale": 0.802051282,
+        "translate": [
+          51.658461538,
+          134.044871795
+        ]
+      }
+    },
+    "narn-bintak-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-bintak-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-bintak-v2-2e-sf.svg",
+      "sourceRecordSha256": "0d522d3510cb4436916b77ec79d75bfb1cd093d86e4614d378084be7b637cc4f",
+      "svgSha256": "6bbc561e99d91bdc2b2c15f1a4fe03d578cc3cdcd18956f06ce6b64390c773e0",
+      "transform": {
+        "scale": 0.680789123,
+        "translate": [
+          95.0010917,
+          194.788026034
+        ]
+      }
+    },
+    "narn-gkarith-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-gkarith-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-gkarith-v2-2e-sf.svg",
+      "sourceRecordSha256": "c10ee4f65456840f18207e880ca68ce798fbfd2762bd65a3318d627608225a74",
+      "svgSha256": "ce2f7a277df4bfcf787c7e103d38ef26d37491b1182516cf3e58f51251b670c3",
+      "transform": {
+        "scale": 0.869643355,
+        "translate": [
+          33.454087171,
+          99.596349973
+        ]
+      }
+    },
+    "narn-glan-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-glan-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-glan-v2-2e-sf.svg",
+      "sourceRecordSha256": "91f29e0e95cf047036f5579ccdbb1cf03b6cf6b9707bbc9b9d87b8e79c8d5bbb",
+      "svgSha256": "4f826a92afba11de4cb58d10383408b32cd9ad42b9b74809f2e2867f510dded6",
+      "transform": {
+        "scale": 0.690775741,
+        "translate": [
+          94.825077562,
+          184.34647359
+        ]
+      }
+    },
+    "narn-gquan-v3-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-gquan-v3-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-gquan-v3-2e-sf.svg",
+      "sourceRecordSha256": "a38dfa4722cce3f75b9bb344923cab447faa70665494bed6b29e2ed7aa7978bd",
+      "svgSha256": "67e549dbfe9d1116f317f33ac6d989052db880064ca8a986d76d74d382fc1e01",
+      "transform": {
+        "scale": 0.690775741,
+        "translate": [
+          94.825077562,
+          184.34647359
+        ]
+      }
+    },
+    "narn-gquonth-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-gquonth-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-gquonth-v2-2e-sf.svg",
+      "sourceRecordSha256": "5af18ed00f711b5bc8b98d7dd35a50615fc54fdccd15f9aafbafef740c6a1e49",
+      "svgSha256": "9606dba4818976069d619de1510c01adcab0d7d910b9c8b599b8961056f33d08",
+      "transform": {
+        "scale": 0.690775741,
+        "translate": [
+          94.825077562,
+          184.34647359
+        ]
+      }
+    },
+    "narn-gsten-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-gsten-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-gsten-v2-2e-sf.svg",
+      "sourceRecordSha256": "45fc50bf9598a599d76cdd546e03de56107a6c58545549597283705708d0e80a",
+      "svgSha256": "a74fb02f7a5e22c24e020534c480453027823767239bf07176a803ade643ea78",
+      "transform": {
+        "scale": 0.877293978,
+        "translate": [
+          31.087175616,
+          98.387551507
+        ]
+      }
+    },
+    "narn-gstor-v2-2e-sf2": {
+      "dataRevision": 1,
+      "original": "/images/narn-gstor-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-gstor-v2-2e-sf2.svg",
+      "sourceRecordSha256": "789616b98ab8d6787fff9aaef692b964266656d1f8f845212fbfd9c02d0881e8",
+      "svgSha256": "b3f9d04677ca155d4729130cec65ca36619edd55b500368238346c4233f2fa98",
+      "transform": {
+        "scale": 0.690775741,
+        "translate": [
+          94.825077562,
+          184.34647359
+        ]
+      }
+    },
+    "narn-gtal-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-gtal-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-gtal-v2-2e-sf.svg",
+      "sourceRecordSha256": "df88bf910dd2a82cfbba08b2ff0c2372ecaf8981a712b00971e625a79e942c49",
+      "svgSha256": "1afda439672b063dbefe338ae0f3dccb1b0523699a4d062e2af100317e7bb997",
+      "transform": {
+        "scale": 0.690775741,
+        "translate": [
+          94.825077562,
+          184.34647359
+        ]
+      }
+    },
+    "narn-lkarus-v1-2e-rpp2": {
+      "dataRevision": 1,
+      "original": "/images/narn-lkarus-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-lkarus-v1-2e-rpp2.svg",
+      "sourceRecordSha256": "4347bfb310a2d1ddff1b5ff44170a07acbc40be08b656451e09d947d966f59c4",
+      "svgSha256": "8d33c6a032f52842d347a5d3a0e95f4ab39ba40e84c2472e1113a1201c128ae6",
+      "transform": {
+        "scale": 0.883896661,
+        "translate": [
+          29.04447054,
+          97.344327581
+        ]
+      }
+    },
+    "narn-privateer-lkarus-early-v1-2e-rp2": {
+      "dataRevision": 1,
+      "original": "/images/narn-privateer-lkarus-early-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-privateer-lkarus-early-v1-2e-rp2.svg",
+      "sourceRecordSha256": "63091671e74182554686eb6721be6b640ce7a27b123ba41439bbbc5411f78089",
+      "svgSha256": "42943e2b01ebc7f894973db1987e7812949a40d573fa6e0056db00382cecdcbb",
+      "transform": {
+        "scale": 0.939134209,
+        "translate": [
+          6.975125529,
+          90.49506347
+        ]
+      }
+    },
+    "narn-privateer-lkarus-v1-2e-rp2": {
+      "dataRevision": 1,
+      "original": "/images/narn-privateer-lkarus-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-privateer-lkarus-v1-2e-rp2.svg",
+      "sourceRecordSha256": "eae3b5a403224b2b08c0e20a172cd7f1792a326a1e649430ee3cd9cc70b56bba",
+      "svgSha256": "f389d235173887e0ae1c2e10260d30a5eec9ca7dbe1a5816eee57549f51192dc",
+      "transform": {
+        "scale": 0.947422433,
+        "translate": [
+          4.367003606,
+          89.202100441
+        ]
+      }
+    },
+    "narn-shokar-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-shokar-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-shokar-v2-2e-sf.svg",
+      "sourceRecordSha256": "4101ae0df8ec00bdef102c72b864b330f1d10c140052e6480bdff3dc49d8dc1b",
+      "svgSha256": "b95a91bb342cde27fd745569bb079b76a07c475af832caf0c3d76dbc2e14bb9b",
+      "transform": {
+        "scale": 0.882996026,
+        "translate": [
+          30.316475035,
+          98.00308755
+        ]
+      }
+    },
+    "narn-tlos-early-v1-2e-rp2": {
+      "dataRevision": 1,
+      "original": "/images/narn-tlos-early-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-tlos-early-v1-2e-rp2.svg",
+      "sourceRecordSha256": "71ee1a91daf7b9f5677851c71d02dd8ab2fa853f0465f7037286baaa52da118c",
+      "svgSha256": "e22a268896550057e2fc8393ebfec0bfb786418740e520b40c99eb4585ff2b42",
+      "transform": {
+        "scale": 0.696121694,
+        "translate": [
+          94.195816006,
+          186.664124309
+        ]
+      }
+    },
+    "narn-tlos-v1-2e-rp2": {
+      "dataRevision": 1,
+      "original": "/images/narn-tlos-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-tlos-v1-2e-rp2.svg",
+      "sourceRecordSha256": "63f48b1be27e9a18455bc1bfe59980b499ff68df51599eeac56686c79b788a48",
+      "svgSha256": "a22f8e1ebfc9163c66a567f822f212f8523341bc2e06baff7f2b007a1c335928",
+      "transform": {
+        "scale": 0.696121694,
+        "translate": [
+          94.195816006,
+          186.664124309
+        ]
+      }
+    },
+    "narn-tloth-v3-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-tloth-v3-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-tloth-v3-2e-sf.svg",
+      "sourceRecordSha256": "8fde02f75d054a541443e5ab77da7f720a69f15e3cf9f23d9e4b0a39bbe5e55d",
+      "svgSha256": "6dcee3d750dbd1c1d19b02fe424cea65cf24991e4443ae038b41ccb1e4809bd5",
+      "transform": {
+        "scale": 0.779078456,
+        "translate": [
+          33.084931507,
+          142.89128269
+        ]
+      }
+    },
+    "narn-tnarr-v2-2e-sf2": {
+      "dataRevision": 1,
+      "original": "/images/narn-tnarr-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-tnarr-v2-2e-sf2.svg",
+      "sourceRecordSha256": "6f496741ba4a274ba590394824125dbfbcad38eb3bdfe7b4bedc5710a13c8bb1",
+      "svgSha256": "8294a222b963fd0dab0dc3d0c13eddebd5f9b35889f45dc7a041348a05fea3b8",
+      "transform": {
+        "scale": 0.872580645,
+        "translate": [
+          33.527016129,
+          99.132258065
+        ]
+      }
+    },
+    "narn-trann-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-trann-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-trann-v2-2e-sf.svg",
+      "sourceRecordSha256": "e72edde25afc2a2b01ceeac09dc95a10e78da7c302884fd40563a261e70cb331",
+      "svgSha256": "1e6fb551c775c712f50b5e3cbd41f052bec11e968f7ee1727cddb6481f2552ac",
+      "transform": {
+        "scale": 0.872580645,
+        "translate": [
+          33.527016129,
+          99.132258065
+        ]
+      }
+    },
+    "narn-vakar-v2-2e-v4": {
+      "dataRevision": 1,
+      "original": "/images/narn-vakar-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-vakar-v2-2e-v4.svg",
+      "sourceRecordSha256": "84958d85028364bbfdbac037b2b8ebd423702e7ed3826da2a03849a10b360055",
+      "svgSha256": "de574fd9cf7d3fb3e199266d003cd8acb5a500209409d2424aef16608781cdcf",
+      "transform": {
+        "scale": 0.809523977,
+        "translate": [
+          45.67847778,
+          127.669204693
+        ]
+      }
+    },
+    "narn-varloth-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-varloth-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-varloth-v2-2e-sf.svg",
+      "sourceRecordSha256": "bdb4119d200779e2fe357177d306c9202887e5502e665fa44ec169d5a8fa7807",
+      "svgSha256": "e3b701e622f722237bb5c6139c0732dc1bfa55d3c8260fb95cca561be54d6bd2",
+      "transform": {
+        "scale": 0.75047999,
+        "translate": [
+          50.151065672,
+          155.298239501
+        ]
+      }
+    },
+    "narn-varnic-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/narn-varnic-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/narn-varnic-v2-2e-sf.svg",
+      "sourceRecordSha256": "91147b985b13032b8f1186af4e33dacf6d27e4cfefb4a28b6abae7d75729496b",
+      "svgSha256": "aeef8d4755eeb7f29b28efa3f589baed111cb5eb079a9a2174c5a64bb861b58f",
+      "transform": {
+        "scale": 0.722568723,
+        "translate": [
+          94.264726265,
+          168.468840564
+        ]
+      }
+    },
+    "raider-strike-carrier-v3-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/raider-strike-carrier-v3-2e-sf-v3-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/raider-strike-carrier-v3-2e-sf.svg",
+      "sourceRecordSha256": "d6d167b8e682e0e49f5a4263c14bc55324cd8199e8bb90265cc3d28a8cdc0ac5",
+      "svgSha256": "469215ff633980e4baaa4b470503e42ec4f34d9773f8e1d7d4e6c54076caec16",
+      "transform": {
+        "scale": 0.713006627,
+        "translate": [
+          81.11158499,
+          193.755587073
+        ]
+      }
+    },
+    "tfs-system-monitor-v2-2e-sf2": {
+      "dataRevision": 1,
+      "original": "/images/tfs-system-monitor-v2-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/tfs-system-monitor-v2-2e-sf2.svg",
+      "sourceRecordSha256": "85c4baa4e4c6d34ba3deb716586c03b1c8971a926cc799de8a17793821ad9fc0",
+      "svgSha256": "9d29b6ff6ce478b8e8992c8cb4bb43b9b07e52b392ffba54bfaaa330fe5af764",
+      "transform": {
+        "scale": 0.797638826,
+        "translate": [
+          59.374182165,
+          135.202277432
+        ]
+      }
+    },
+    "vorlon-planet-killer-v2-2e-sf": {
+      "dataRevision": 1,
+      "original": "/images/vorlon-planet-killer-v1-schematic.svg",
+      "reviewBasis": "five-points-per-edge-2x-v1",
+      "sheet": "/images/scs-migrated/vorlon-planet-killer-v2-2e-sf.svg",
+      "sourceRecordSha256": "3664da1b7cb85640f034d41afb51702fee63c59a1967e4511b54767402db7d53",
+      "svgSha256": "7e3730e507eba182c769cff392767b7183607a11fdf00c87179490de1299a3c9",
+      "transform": {
+        "scale": 0.680592411,
+        "translate": [
+          95.004558751,
+          189.748417971
+        ]
+      }
+    }
+  },
+  "version": 1
+}

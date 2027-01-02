@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="222.075 552.037 37.85 82.888" width="37.85" height="82.888"><metadata>{"source": "public/images/confederation-constellation-live.svg", "sourceComponentId": "component-confederation-constellation-v1-2e-st-warp-2", "sourceSha256": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf", "status": "draft-needs-visual-review", "system": "kind:warp-engine"}</metadata><defs><clipPath id="scs-catalogue-crop" clipPathUnits="userSpaceOnUse"><rect x="222.075" y="552.037" width="37.85" height="82.888" /></clipPath></defs><g clip-path="url(#scs-catalogue-crop)"><g data-component="warp_2" id="scscan671"><path data-source-vector="289" d="M259.000 634.000L259.000 560.910L223.000 560.910L223.000 634.000L259.000 634.000Z" stroke="#231f20" stroke-width="0.85" fill="white" id="scscan672" />
+<path data-source-vector="291" d="M259.000 560.819L241.000 553.000L223.000 560.819Z" stroke="#231f20" stroke-width="0.85" fill="white" id="scscan673" />
+<g stroke="#231f20" stroke-width=".72" fill="white" id="scscan674"><rect data-damage-box-id="warp_2:1" x="224.125" y="568.625" width="6.75" height="6.75" id="scscan675" />
+<rect data-damage-box-id="warp_2:2" x="230.875" y="568.625" width="6.75" height="6.75" id="scscan676" />
+<rect data-damage-box-id="warp_2:3" x="237.625" y="568.625" width="6.75" height="6.75" id="scscan677" />
+<rect data-damage-box-id="warp_2:4" x="244.375" y="568.625" width="6.75" height="6.75" id="scscan678" />
+<rect data-damage-box-id="warp_2:5" x="251.125" y="568.625" width="6.75" height="6.75" id="scscan679" />
+<rect data-damage-box-id="warp_2:6" x="224.125" y="575.375" width="6.75" height="6.75" id="scscan680" />
+<rect data-damage-box-id="warp_2:7" x="230.875" y="575.375" width="6.75" height="6.75" id="scscan681" />
+<rect data-damage-box-id="warp_2:8" x="237.625" y="575.375" width="6.75" height="6.75" id="scscan682" />
+<rect data-damage-box-id="warp_2:9" x="244.375" y="575.375" width="6.75" height="6.75" id="scscan683" />
+<rect data-damage-box-id="warp_2:10" x="251.125" y="575.375" width="6.75" height="6.75" id="scscan684" />
+<rect data-damage-box-id="warp_2:11" x="224.125" y="582.125" width="6.75" height="6.75" id="scscan685" />
+<rect data-damage-box-id="warp_2:12" x="230.875" y="582.125" width="6.75" height="6.75" id="scscan686" />
+<rect data-damage-box-id="warp_2:13" x="237.625" y="582.125" width="6.75" height="6.75" id="scscan687" />
+<rect data-damage-box-id="warp_2:14" x="244.375" y="582.125" width="6.75" height="6.75" id="scscan688" />
+<rect data-damage-box-id="warp_2:15" x="251.125" y="582.125" width="6.75" height="6.75" id="scscan689" />
+<rect data-damage-box-id="warp_2:16" x="224.125" y="588.875" width="6.75" height="6.75" id="scscan690" />
+<rect data-damage-box-id="warp_2:17" x="230.875" y="588.875" width="6.75" height="6.75" id="scscan691" />
+<rect data-damage-box-id="warp_2:18" x="237.625" y="588.875" width="6.75" height="6.75" id="scscan692" />
+<rect data-damage-box-id="warp_2:19" x="244.375" y="588.875" width="6.75" height="6.75" id="scscan693" />
+<rect data-damage-box-id="warp_2:20" x="251.125" y="588.875" width="6.75" height="6.75" id="scscan694" />
+<rect data-damage-box-id="warp_2:21" x="224.125" y="595.625" width="6.75" height="6.75" id="scscan695" />
+<rect data-damage-box-id="warp_2:22" x="230.875" y="595.625" width="6.75" height="6.75" id="scscan696" />
+<rect data-damage-box-id="warp_2:23" x="237.625" y="595.625" width="6.75" height="6.75" id="scscan697" />
+<rect data-damage-box-id="warp_2:24" x="244.375" y="595.625" width="6.75" height="6.75" id="scscan698" />
+<rect data-damage-box-id="warp_2:25" x="251.125" y="595.625" width="6.75" height="6.75" id="scscan699" />
+<rect data-damage-box-id="warp_2:26" x="224.125" y="602.375" width="6.75" height="6.75" id="scscan700" />
+<rect data-damage-box-id="warp_2:27" x="230.875" y="602.375" width="6.75" height="6.75" id="scscan701" />
+<rect data-damage-box-id="warp_2:28" x="237.625" y="602.375" width="6.75" height="6.75" id="scscan702" />
+<rect data-damage-box-id="warp_2:29" x="244.375" y="602.375" width="6.75" height="6.75" id="scscan703" />
+<rect data-damage-box-id="warp_2:30" x="251.125" y="602.375" width="6.75" height="6.75" id="scscan704" />
+<rect data-damage-box-id="warp_2:31" x="224.125" y="609.125" width="6.75" height="6.75" id="scscan705" />
+<rect data-damage-box-id="warp_2:32" x="230.875" y="609.125" width="6.75" height="6.75" id="scscan706" />
+<rect data-damage-box-id="warp_2:33" x="237.625" y="609.125" width="6.75" height="6.75" id="scscan707" />
+<rect data-damage-box-id="warp_2:34" x="244.375" y="609.125" width="6.75" height="6.75" id="scscan708" />
+<rect data-damage-box-id="warp_2:35" x="251.125" y="609.125" width="6.75" height="6.75" id="scscan709" />
+<rect data-damage-box-id="warp_2:36" x="224.125" y="615.875" width="6.75" height="6.75" id="scscan710" />
+<rect data-damage-box-id="warp_2:37" x="230.875" y="615.875" width="6.75" height="6.75" id="scscan711" />
+<rect data-damage-box-id="warp_2:38" x="237.625" y="615.875" width="6.75" height="6.75" id="scscan712" />
+<rect data-damage-box-id="warp_2:39" x="244.375" y="615.875" width="6.75" height="6.75" id="scscan713" />
+<rect data-damage-box-id="warp_2:40" x="251.125" y="615.875" width="6.75" height="6.75" id="scscan714" />
+<rect data-damage-box-id="warp_2:41" x="224.125" y="622.625" width="6.75" height="6.75" id="scscan715" />
+<rect data-damage-box-id="warp_2:42" x="230.875" y="622.625" width="6.75" height="6.75" id="scscan716" />
+<rect data-damage-box-id="warp_2:43" x="237.625" y="622.625" width="6.75" height="6.75" id="scscan717" />
+<rect data-damage-box-id="warp_2:44" x="244.375" y="622.625" width="6.75" height="6.75" id="scscan718" />
+<rect data-damage-box-id="warp_2:45" x="251.125" y="622.625" width="6.75" height="6.75" id="scscan719" />
+</g></g></g></svg>

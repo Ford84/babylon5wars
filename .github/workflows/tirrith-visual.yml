@@ -1,0 +1,32 @@
+name: Tirrith visual inspection
+on:
+  push:
+    branches: [tirrith-map-t1]
+  workflow_dispatch:
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          node scripts/dev.mjs > /tmp/tirrith-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/tirrith-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tirrith-visual-inspection
+          path: |
+            browser-screens/
+            /tmp/tirrith-server.log

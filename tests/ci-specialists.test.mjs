@@ -114,3 +114,7 @@ test('integrated rendering benchmark runs through the existing tactical gate',()
 });
 
 test('unit-test maintenance does not schedule unrelated specialist browser jobs',()=>{for(const path of ['tests/shadow-patrol-source-acceptance.test.mjs','tests/planet-killer-stage5.test.mjs','tests/earth-sketchfab-materials.test.mjs']){const p=specialistPlan([path]);assert.deepEqual(p.jobs,[]);assert.deepEqual(p.groups,[]);assert.deepEqual(p.tests,[]);}});
+test('blast rule changes include focused specialist coverage',()=>{
+ const plan=specialistPlan(['shared/freedom-refit-weapon-rules.mjs']);
+ for(const suite of ['blast-cannons','blast-ui-render','freedom-refit-weapon-rules','battle-ai-combat'])assert.ok(plan.tests.includes('tests/'+suite+'.test.mjs'));
+});

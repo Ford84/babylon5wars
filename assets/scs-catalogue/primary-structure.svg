@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="258.64 442.682 123.235 48.928" width="123.235" height="48.928"><g><g data-component="primary_structure" id="g366">
+    <g stroke="#231f20" stroke-width=".72" fill="white" id="g365">
+      <rect data-damage-box-id="primary_structure:1" x="259.0" y="450.75" width="6.75" height="6.75" id="rect270" />
+      <rect data-damage-box-id="primary_structure:2" x="265.75" y="450.75" width="6.75" height="6.75" id="rect271" />
+      <rect data-damage-box-id="primary_structure:3" x="272.5" y="450.75" width="6.75" height="6.75" id="rect272" />
+      <rect data-damage-box-id="primary_structure:4" x="279.25" y="450.75" width="6.75" height="6.75" id="rect273" />
+      <rect data-damage-box-id="primary_structure:5" x="286.0" y="450.75" width="6.75" height="6.75" id="rect274" />
+      <rect data-damage-box-id="primary_structure:6" x="292.75" y="450.75" width="6.75" height="6.75" id="rect275" />
+      <rect data-damage-box-id="primary_structure:7" x="299.5" y="450.75" width="6.75" height="6.75" id="rect276" />
+      <rect data-damage-box-id="primary_structure:8" x="306.25" y="450.75" width="6.75" height="6.75" id="rect277" />
+      <rect data-damage-box-id="primary_structure:9" x="313.0" y="450.75" width="6.75" height="6.75" id="rect278" />
+      <rect data-damage-box-id="primary_structure:10" x="319.75" y="450.75" width="6.75" height="6.75" id="rect279" />
+      <rect data-damage-box-id="primary_structure:11" x="326.5" y="450.75" width="6.75" height="6.75" id="rect280" />
+      <rect data-damage-box-id="primary_structure:12" x="333.25" y="450.75" width="6.75" height="6.75" id="rect281" />
+      <rect data-damage-box-id="primary_structure:13" x="340.0" y="450.75" width="6.75" height="6.75" id="rect282" />
+      <rect data-damage-box-id="primary_structure:14" x="346.75" y="450.75" width="6.75" height="6.75" id="rect283" />
+      <rect data-damage-box-id="primary_structure:15" x="353.5" y="450.75" width="6.75" height="6.75" id="rect284" />
+      <rect data-damage-box-id="primary_structure:16" x="360.25" y="450.75" width="6.75" height="6.75" id="rect285" />
+      <rect data-damage-box-id="primary_structure:17" x="259.0" y="457.5" width="6.75" height="6.75" id="rect286" />
+      <rect data-damage-box-id="primary_structure:18" x="265.75" y="457.5" width="6.75" height="6.75" id="rect287" />
+      <rect data-damage-box-id="primary_structure:19" x="272.5" y="457.5" width="6.75" height="6.75" id="rect288" />
+      <rect data-damage-box-id="primary_structure:20" x="279.25" y="457.5" width="6.75" height="6.75" id="rect289" />
+      <rect data-damage-box-id="primary_structure:21" x="286.0" y="457.5" width="6.75" height="6.75" id="rect290" />
+      <rect data-damage-box-id="primary_structure:22" x="292.75" y="457.5" width="6.75" height="6.75" id="rect291" />
+      <rect data-damage-box-id="primary_structure:23" x="299.5" y="457.5" width="6.75" height="6.75" id="rect292" />
+      <rect data-damage-box-id="primary_structure:24" x="306.25" y="457.5" width="6.75" height="6.75" id="rect293" />
+      <rect data-damage-box-id="primary_structure:25" x="313.0" y="457.5" width="6.75" height="6.75" id="rect294" />
+      <rect data-damage-box-id="primary_structure:26" x="319.75" y="457.5" width="6.75" height="6.75" id="rect295" />
+      <rect data-damage-box-id="primary_structure:27" x="326.5" y="457.5" width="6.75" height="6.75" id="rect296" />
+      <rect data-damage-box-id="primary_structure:28" x="333.25" y="457.5" width="6.75" height="6.75" id="rect297" />
+      <rect data-damage-box-id="primary_structure:29" x="340.0" y="457.5" width="6.75" height="6.75" id="rect298" />
+      <rect data-damage-box-id="primary_structure:30" x="346.75" y="457.5" width="6.75" height="6.75" id="rect299" />
+      <rect data-damage-box-id="primary_structure:31" x="353.5" y="457.5" width="6.75" height="6.75" id="rect300" />
+      <rect data-damage-box-id="primary_structure:32" x="360.25" y="457.5" width="6.75" height="6.75" id="rect301" />
+      <rect data-damage-box-id="primary_structure:33" x="259.0" y="464.25" width="6.75" height="6.75" id="rect302" />
+      <rect data-damage-box-id="primary_structure:34" x="265.75" y="464.25" width="6.75" height="6.75" id="rect303" />
+      <rect data-damage-box-id="primary_structure:35" x="272.5" y="464.25" width="6.75" height="6.75" id="rect304" />
+      <rect data-damage-box-id="primary_structure:36" x="279.25" y="464.25" width="6.75" height="6.75" id="rect305" />
+      <rect data-damage-box-id="primary_structure:37" x="286.0" y="464.25" width="6.75" height="6.75" id="rect306" />
+      <rect data-damage-box-id="primary_structure:38" x="292.75" y="464.25" width="6.75" height="6.75" id="rect307" />
+      <rect data-damage-box-id="primary_structure:39" x="299.5" y="464.25" width="6.75" height="6.75" id="rect308" />
+      <rect data-damage-box-id="primary_structure:40" x="306.25" y="464.25" width="6.75" height="6.75" id="rect309" />
+      <rect data-damage-box-id="primary_structure:41" x="313.0" y="464.25" width="6.75" height="6.75" id="rect310" />
+      <rect data-damage-box-id="primary_structure:42" x="319.75" y="464.25" width="6.75" height="6.75" id="rect311" />
+      <rect data-damage-box-id="primary_structure:43" x="326.5" y="464.25" width="6.75" height="6.75" id="rect312" />
+      <rect data-damage-box-id="primary_structure:44" x="333.25" y="464.25" width="6.75" height="6.75" id="rect313" />
+      <rect data-damage-box-id="primary_structure:45" x="340.0" y="464.25" width="6.75" height="6.75" id="rect314" />
+      <rect data-damage-box-id="primary_structure:46" x="346.75" y="464.25" width="6.75" height="6.75" id="rect315" />
+      <rect data-damage-box-id="primary_structure:47" x="353.5" y="464.25" width="6.75" height="6.75" id="rect316" />
+      <rect data-damage-box-id="primary_structure:48" x="360.25" y="464.25" width="6.75" height="6.75" id="rect317" />
+      <rect data-damage-box-id="primary_structure:49" x="259.0" y="471.0" width="6.75" height="6.75" id="rect318" />
+      <rect data-damage-box-id="primary_structure:50" x="265.75" y="471.0" width="6.75" height="6.75" id="rect319" />
+      <rect data-damage-box-id="primary_structure:51" x="272.5" y="471.0" width="6.75" height="6.75" id="rect320" />
+      <rect data-damage-box-id="primary_structure:52" x="279.25" y="471.0" width="6.75" height="6.75" id="rect321" />
+      <rect data-damage-box-id="primary_structure:53" x="286.0" y="471.0" width="6.75" height="6.75" id="rect322" />
+      <rect data-damage-box-id="primary_structure:54" x="292.75" y="471.0" width="6.75" height="6.75" id="rect323" />
+      <rect data-damage-box-id="primary_structure:55" x="299.5" y="471.0" width="6.75" height="6.75" id="rect324" />
+      <rect data-damage-box-id="primary_structure:56" x="306.25" y="471.0" width="6.75" height="6.75" id="rect325" />
+      <rect data-damage-box-id="primary_structure:57" x="313.0" y="471.0" width="6.75" height="6.75" id="rect326" />
+      <rect data-damage-box-id="primary_structure:58" x="319.75" y="471.0" width="6.75" height="6.75" id="rect327" />
+      <rect data-damage-box-id="primary_structure:59" x="326.5" y="471.0" width="6.75" height="6.75" id="rect328" />
+      <rect data-damage-box-id="primary_structure:60" x="333.25" y="471.0" width="6.75" height="6.75" id="rect329" />
+      <rect data-damage-box-id="primary_structure:61" x="340.0" y="471.0" width="6.75" height="6.75" id="rect330" />
+      <rect data-damage-box-id="primary_structure:62" x="346.75" y="471.0" width="6.75" height="6.75" id="rect331" />
+      <rect data-damage-box-id="primary_structure:63" x="353.5" y="471.0" width="6.75" height="6.75" id="rect332" />
+      <rect data-damage-box-id="primary_structure:64" x="360.25" y="471.0" width="6.75" height="6.75" id="rect333" />
+      <rect data-damage-box-id="primary_structure:65" x="259.0" y="477.75" width="6.75" height="6.75" id="rect334" />
+      <rect data-damage-box-id="primary_structure:66" x="265.75" y="477.75" width="6.75" height="6.75" id="rect335" />
+      <rect data-damage-box-id="primary_structure:67" x="272.5" y="477.75" width="6.75" height="6.75" id="rect336" />
+      <rect data-damage-box-id="primary_structure:68" x="279.25" y="477.75" width="6.75" height="6.75" id="rect337" />
+      <rect data-damage-box-id="primary_structure:69" x="286.0" y="477.75" width="6.75" height="6.75" id="rect338" />
+      <rect data-damage-box-id="primary_structure:70" x="292.75" y="477.75" width="6.75" height="6.75" id="rect339" />
+      <rect data-damage-box-id="primary_structure:71" x="299.5" y="477.75" width="6.75" height="6.75" id="rect340" />
+      <rect data-damage-box-id="primary_structure:72" x="306.25" y="477.75" width="6.75" height="6.75" id="rect341" />
+      <rect data-damage-box-id="primary_structure:73" x="313.0" y="477.75" width="6.75" height="6.75" id="rect342" />
+      <rect data-damage-box-id="primary_structure:74" x="319.75" y="477.75" width="6.75" height="6.75" id="rect343" />
+      <rect data-damage-box-id="primary_structure:75" x="326.5" y="477.75" width="6.75" height="6.75" id="rect344" />
+      <rect data-damage-box-id="primary_structure:76" x="333.25" y="477.75" width="6.75" height="6.75" id="rect345" />
+      <rect data-damage-box-id="primary_structure:77" x="340.0" y="477.75" width="6.75" height="6.75" id="rect346" />
+      <rect data-damage-box-id="primary_structure:78" x="346.75" y="477.75" width="6.75" height="6.75" id="rect347" />
+      <rect data-damage-box-id="primary_structure:79" x="353.5" y="477.75" width="6.75" height="6.75" id="rect348" />
+      <rect data-damage-box-id="primary_structure:80" x="360.25" y="477.75" width="6.75" height="6.75" id="rect349" />
+      <rect data-damage-box-id="primary_structure:81" x="259.0" y="484.5" width="6.75" height="6.75" id="rect350" />
+      <rect data-damage-box-id="primary_structure:82" x="265.75" y="484.5" width="6.75" height="6.75" id="rect351" />
+      <rect data-damage-box-id="primary_structure:83" x="272.5" y="484.5" width="6.75" height="6.75" id="rect352" />
+      <rect data-damage-box-id="primary_structure:84" x="279.25" y="484.5" width="6.75" height="6.75" id="rect353" />
+      <rect data-damage-box-id="primary_structure:85" x="286.0" y="484.5" width="6.75" height="6.75" id="rect354" />
+      <rect data-damage-box-id="primary_structure:86" x="292.75" y="484.5" width="6.75" height="6.75" id="rect355" />
+      <rect data-damage-box-id="primary_structure:87" x="299.5" y="484.5" width="6.75" height="6.75" id="rect356" />
+      <rect data-damage-box-id="primary_structure:88" x="306.25" y="484.5" width="6.75" height="6.75" id="rect357" />
+      <rect data-damage-box-id="primary_structure:89" x="313.0" y="484.5" width="6.75" height="6.75" id="rect358" />
+      <rect data-damage-box-id="primary_structure:90" x="319.75" y="484.5" width="6.75" height="6.75" id="rect359" />
+      <rect data-damage-box-id="primary_structure:91" x="326.5" y="484.5" width="6.75" height="6.75" id="rect360" />
+      <rect data-damage-box-id="primary_structure:92" x="333.25" y="484.5" width="6.75" height="6.75" id="rect361" />
+      <rect data-damage-box-id="primary_structure:93" x="340.0" y="484.5" width="6.75" height="6.75" id="rect362" />
+      <rect data-damage-box-id="primary_structure:94" x="346.75" y="484.5" width="6.75" height="6.75" id="rect363" />
+      <rect data-damage-box-id="primary_structure:95" x="353.5" y="484.5" width="6.75" height="6.75" id="rect364" />
+      <rect data-damage-box-id="primary_structure:96" x="360.25" y="484.5" width="6.75" height="6.75" id="rect365" />
+    </g>
+    <circle cx="375.0" cy="471" r="6.25" stroke="#231f20" stroke-width="1.25" fill="white" id="circle365" />
+    <text transform="translate(372.432 473.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text365" data-field="text365">3</text>
+    <text transform="translate(281.577 447.75) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text366" data-field="text366">PRIMARY STRUCTURE</text>
+  </g>
+  </g></svg>

@@ -1,0 +1,1777 @@
+{
+  "method": "five-points-per-edge-2x-v1",
+  "sheets": {
+    "centauri-accelerator-primus-v1-2e-s5": {
+      "migrated": {
+        "cells": 541,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 541,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "c443a19833f4245aa7e83a042235778bc5b5cd780f5359ca495d6c79bee75d1a",
+      "sourceSha256": "b9c005572cfe459e9fed7f4d48871cb5c70d924764ccb1f28acceda22a5968bb",
+      "svgSha256": "71c860fc4789c221002bd915c75222768cd4747f34356329466a579713284fed"
+    },
+    "centauri-accelerator-primus-v1-2e-s5-2206": {
+      "migrated": {
+        "cells": 541,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 541,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "480185010819a6b2ede1134bc7b6ecf6f4eb60f21b6e14a59fb863d3150f9999",
+      "sourceSha256": "b30d8ba311d0e27c6f8df4a5ab1cbc8345949d209a32f965bc663a57d208c43e",
+      "svgSha256": "c7f23d6ead1a4c3a4860f4fc5acfb62ec23b2217003f316d8ee33e2f95a58e43"
+    },
+    "centauri-armus-v2-2e-s8": {
+      "migrated": {
+        "cells": 410,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 410,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "30f786e7c7eda61bedf651a4812d54e7939c7842909f64e0c7e733d367933b54",
+      "sourceSha256": "f7fd5bf7973fc52a8c7a881c75d744c653b64fc9d78d1d7f791b3c7c69aeb79a",
+      "svgSha256": "c43b4ad66f61991fc27896e0c38cf6d50faa876e4cf490a252e4328375cefeb5"
+    },
+    "centauri-astur-v2-2e-wcr": {
+      "migrated": {
+        "cells": 714,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 714,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "f83491dacbbd36ffe933d5ed0f1ba62f9ef48eac766605231ead010978570f46",
+      "sourceSha256": "34b0985b09672385a0191c934650c061962643f4842e594f2153aad258e6f6a7",
+      "svgSha256": "9cd15246745d16f9bb6970894f319844a7a2b97e7590cd23d100cc586da4b5dc"
+    },
+    "centauri-astur-v2-2e-wcr-1985": {
+      "migrated": {
+        "cells": 710,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 710,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "f33cf6e378661188d6f47cb50c974c9f2d056d092e7a16fb0b68d9431178b561",
+      "sourceSha256": "ef6e89ecda282c702da0e1315fe2c14a22321435bb036698639adca957878b1d",
+      "svgSha256": "bfa4a351fa3782f96dc2866e5bfbbc1d84335d2bd7a34641b9cd2de92f77dcdb"
+    },
+    "centauri-astur-v2-2e-wcr-2005": {
+      "migrated": {
+        "cells": 702,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 702,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "a640cccf6281eefa21c1c9105e440e3ef45be377e125db9fc19f4be77796d343",
+      "sourceSha256": "9b07d7f5872cbf495086d23e07ae979dd2b6db7ac412a6b0dcc798a151283945",
+      "svgSha256": "106b095f7c17e760679bc261cbc59d856bba7f17ebdbbb1a8a057a18316e7ec7"
+    },
+    "centauri-asturias-v1-2e-v6": {
+      "migrated": {
+        "cells": 489,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 489,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "493287ec98699a6cc73ebe291852fc03937f64311aff98eaaece4d4cd6975bd2",
+      "sourceSha256": "a9b6af2a7617f54f121ee077f414ea6660202cdc0d39c2ad77729a89a5a75b7e",
+      "svgSha256": "2b177576a0c1b95b86a8009554f418227ea6b48b3bb2d5a3d7aa470118b97d88"
+    },
+    "centauri-asturias-v1-2e-v6-2005": {
+      "migrated": {
+        "cells": 477,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 477,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "5a93aa46e03db7150f97b274ecb4bc8f429fd2c43238a9ed42c68e08f3eb07b9",
+      "sourceSha256": "1ef12fd84cc594e01e733f19f69bdb191ac6a0c7f06929ab26b2e20f47d7d366",
+      "svgSha256": "9bb7055173d66f5d55f13953c2157e77852a5386e0e161294734e22d1332aee4"
+    },
+    "centauri-asturias-v1-2e-v6-2012": {
+      "migrated": {
+        "cells": 465,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 465,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "cecf4a2d87294a4c755a33f063cce91c8b1ffbb14e9d41fd1cecefb6931f7c51",
+      "sourceSha256": "425e99fd6d76feeca411962634062034d781350f0728a94f8ce02908a8f71a17",
+      "svgSha256": "5118376ce68feb5abe0ea4e5ba0419959e81387e5de265e20ee9ed4a5fe7ecf0"
+    },
+    "centauri-aurillia-v1-2e-v6": {
+      "migrated": {
+        "cells": 484,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 484,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "22b81603931eebaeec49355e3e70ffd052e33f26a036b9c8834c12f902e52bd7",
+      "sourceSha256": "66591abc61bfb0d39703cce8d29ea6c532886639a4027b402f7e44ccaa530929",
+      "svgSha256": "180944c053d51c600c711e8806e36b6145e75caa99b36b1b1cdaa057476cd839"
+    },
+    "centauri-aurillia-v1-2e-v6-1985": {
+      "migrated": {
+        "cells": 476,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 476,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "5525d9d0ab051035f473d2e33421ef8b941da167c01f8da3b7f5fd21b962ce1b",
+      "sourceSha256": "40e59baafd73cebb6f01225ee047cf21fe3c093082c2736d6524e048ae6f2a1c",
+      "svgSha256": "b53bb0bff274f2cc0094c4a84640516e31721dae44a70a96193837ab6b1bf996"
+    },
+    "centauri-aurillia-v1-2e-v6-2010": {
+      "migrated": {
+        "cells": 468,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 468,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "ce00ecc8b26b4bdff01bbdb5ab9a6234c1208490257ffd60e76a49275f627644",
+      "sourceSha256": "ff25947700ab3fde1610be283a1f7b6b5a9d7e0968bbfb713f8ec84209556f51",
+      "svgSha256": "45dcabd80388841422573183224b958e5be1918703ebda70e7b47f2acf0862ed"
+    },
+    "centauri-balvarin-v2-2e-sf": {
+      "migrated": {
+        "cells": 508,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 508,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "0b1c288808d8994603c7a1a142705010985cbc726379bbb81191011b691c7c13",
+      "sourceSha256": "d2dc4c9398b21ba5e7926c8aed57ba8feb75facaa043f3a00308d360895a8183",
+      "svgSha256": "dda0ec3286bbe020fb79adec77acf32bb177b406e6c0a4b38673e71940d681df"
+    },
+    "centauri-balvarix-v2-2e-sf": {
+      "migrated": {
+        "cells": 519,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 519,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "e2535be3cc9f78adcd59518278efaa4b329790baa0aebcd976fbff7b6fcff378",
+      "sourceSha256": "cfbf6be1830216d12c43ca56dc644ebbad5fe1a88a122126e6153b99dd7a7ac0",
+      "svgSha256": "1f3f899bbd1189cb73117508a9ccc4f0404f9945d4d339f0232bf20929ef6272"
+    },
+    "centauri-capit-v2-2e-s8": {
+      "migrated": {
+        "cells": 380,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 380,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "044081124f1481c57f089a7ed01b594c00b8ebbd65c2e088d90061c2d94ed81d",
+      "sourceSha256": "fcef132158ab188633828c3bac4574ace4edc5f58e4306b8d0dac90fdfc717f1",
+      "svgSha256": "3eacc16f057d4ed6e9026d3b4d4f78b88927e22052d13412f23604a5a50aea5f"
+    },
+    "centauri-celerian-v4-2e-wcr": {
+      "migrated": {
+        "cells": 437,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 437,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "25ff0ca2c0ca29514785b2438bb9a6c8cc52bb90b91ca869f218ef030cda3701",
+      "sourceSha256": "53edb2eaf39f22898d7913ac8dbc70097cb965071b65095e19e2cde31a0203f9",
+      "svgSha256": "9db0d8d3166403a0654451bc972a9aec0d3357474acd959da9fdb4f30bb87eb1"
+    },
+    "centauri-celerian-v4-2e-wcr-1975": {
+      "migrated": {
+        "cells": 433,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 433,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "44bc405bda6086341dd25618d3548aaef76f3b83b6540199af4b77a443fabf9d",
+      "sourceSha256": "f217bfd091e38300c1a296962ca26c037e39b40a04dc61e5e9d48a612b561751",
+      "svgSha256": "bc8985f58681d66afcffa3ef012325f29cff9df22be6f17aecb636f95162aa15"
+    },
+    "centauri-celerian-v4-2e-wcr-2007": {
+      "migrated": {
+        "cells": 428,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 428,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "8be7baba1593274e291340d8a520fda3ea5b2398cbe6b14313bbd93c3a1e83af",
+      "sourceSha256": "9ab88b49e1728d74bae71cc14fa28272c027744a6c9615d9348e66c1c350c186",
+      "svgSha256": "a51e577508b7baf4e307063baafbf54338b2ef089f3895f55109803212e0883d"
+    },
+    "centauri-centaurum-upgraded-v1-2e-s5": {
+      "migrated": {
+        "cells": 684,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 684,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "c8e2227d05e82c0cc76b1f4e825598de2f7dd2ff628d2165b7c8d6b0f696c993",
+      "sourceSha256": "28e71f073c335a9232c9f35cbe8031a3f0af141f534ed3f78dd8b0e6f2ab459f",
+      "svgSha256": "6ebc4812ab5d55fd5ec7753395156824f18e172beb1c9a91684e35b3d56cd296"
+    },
+    "centauri-centaurum-v2-2e-wcr": {
+      "migrated": {
+        "cells": 684,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 684,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "d536d383be751360a1367de62f8947e1bc9ba7e99ac6919781f75350d34ca7b2",
+      "sourceSha256": "6360b532dea0011c56178ea2d0375135834907c6bda3598b8f01ee069b14ff86",
+      "svgSha256": "80492aa7b92ea2743c91185f97d1c5f74cba239b5e216471fc530d7d78c3e0f6"
+    },
+    "centauri-centaurum-v2-2e-wcr-2005": {
+      "migrated": {
+        "cells": 658,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 658,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "af5184a7cf785d031deef2135de97ef4a0b7ca9be6c96535b37acb6eef84aa1e",
+      "sourceSha256": "389b7304de8d05a2435c43ae88eec874e63c35a46f1a254fdc65f71c03930fa9",
+      "svgSha256": "3ee0f486bb2cc32deab970d3bb4724b89fd8b3f74b1422d246b0443f580eea35"
+    },
+    "centauri-centurion-v2-2e-sf": {
+      "migrated": {
+        "cells": 485,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 485,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "a98984bf2f8cde449eb36f3d49eb446fe5df7c8a4fbda0b8963765cf0feea15f",
+      "sourceSha256": "62446675ad416503c949f3a9b40bb8e5f33fddbb91291221b0f67cb9c5c31afe",
+      "svgSha256": "9ffb1e790f069a4a22fc0db4d133ec0e030358800722aa9ed9b215229e51cd26"
+    },
+    "centauri-covran-v2-2e-sf": {
+      "migrated": {
+        "cells": 399,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 399,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "e55b31b51dbcf9c512d43e566c4f760cc913076de8254a5055a16a391528152a",
+      "sourceSha256": "79a3b722d0240506024c6b1e5c688c5e94603e29ac00ea3e8e6885b749477863",
+      "svgSha256": "718676c62c6f1ec15341dcf41117a233bb9776479ddd6244b97242c180f84910"
+    },
+    "centauri-dargan-v2-2e-sf": {
+      "migrated": {
+        "cells": 499,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 499,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "d4cfc74801265175c670ccdae4cf28b1cda894630cd46d265bfea8776f21d862",
+      "sourceSha256": "9ddfc8d91a4bdc9873491d8ac2bfbd59f84a5ce84ab90e74fcfacf6504da388d",
+      "svgSha256": "7c7452d82b285da487f40b960834fe6751a0bed1f11e530732573b4b81263171"
+    },
+    "centauri-decurion-v2-2e-sf": {
+      "migrated": {
+        "cells": 761,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 761,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "fbb385986982197634b56b5a41a239fc0a5b2e02f30c124767ada02cebd5ac00",
+      "sourceSha256": "cb9cdb97610c4676d2c1646746911a59daa4c26bf62b899d0e6ef5d357c12b3c",
+      "svgSha256": "bdc16ce241c8353e13b083206b0c7b4db159732089c405d5d23a38f9a632a404"
+    },
+    "centauri-emperors-transport-v2-2e-sf": {
+      "migrated": {
+        "cells": 521,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 521,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "e942240c7ce2c48d65640ed102d506943a259367c9e3b2e47e7e0140ec342bb6",
+      "sourceSha256": "713c6c5efd8f5f81bdcc5145145293baa41d15fd2ae3dbe34b762497df8595e2",
+      "svgSha256": "daccdce9c8d4c902e3c51fe43aabf4988783f3b44e0d90ee049a6d079fa009e7"
+    },
+    "centauri-garut-v3-2e-s8": {
+      "migrated": {
+        "cells": 1178,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 1178,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "87766dda5bc4029865c5f81de1955b48b40101a1ca9a5a20658531ff1fe8f632",
+      "sourceSha256": "add9d1cb2179e1d23d858a7c219d550a76dfebc168a2726b95b5ca90f47d9cd4",
+      "svgSha256": "3baf73ab37700e5768706068ee93c225a75e061e52bc5c21ca24093468414e8f"
+    },
+    "centauri-garut-v3-2e-s8-2006": {
+      "migrated": {
+        "cells": 1180,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 1180,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "c2a0c2b7d2fd8744fb111cb2db3851a40850921f4ce9cfa0c147a2720e11373a",
+      "sourceSha256": "856c7f105667bfb683d0095b934540f52207116b1cd05b65e34e45081ddbb666",
+      "svgSha256": "eaa0bcbf56fbfe624fbde91b57346188f9e5b5120a93effad9380dd6b43371d3"
+    },
+    "centauri-kasta-v3-2e-wcr": {
+      "migrated": {
+        "cells": 422,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 422,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "4c20afbe309cd30d9fb1326fdfb69f7e01418b891abaf1c87ba72cc81dd4e7ca",
+      "sourceSha256": "aaaf0277019b1a2796350af93e215806145aa8518a080cfc3169e558ce82ba8a",
+      "svgSha256": "5908512653b3397ef11d2985810eaaa3e26b4f7065bfb9435239835b679595c4"
+    },
+    "centauri-kasta-v3-2e-wcr-2007": {
+      "migrated": {
+        "cells": 422,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 422,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "a48498baafeedb1377629edede06484194fa3a4a9c61dc681b7bcbde33e74515",
+      "sourceSha256": "ac68aa60959a74bb9cf648cb18db89bfd1a5c288bac4e5a4df6b8ad81aef327f",
+      "svgSha256": "4020aa6974cf39c88c5387a1ab2ba28ba40eb013201ddb44fdc3467ac0d70c9f"
+    },
+    "centauri-kendari-upgraded-v2-2e-sf2": {
+      "migrated": {
+        "cells": 437,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 437,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "df42df9423aa4f77aaca6dd1de5a73926a591c216b0099fad214b62109b34571",
+      "sourceSha256": "7ec258a2bc7badc01f48860eaa2a682eb27e9e9028ac9d83eee6780c3bdd2c88",
+      "svgSha256": "909197162d24a486e4e3eaa33b023ef522f4ca06d61e3092cbe3a68ff5e7a79f"
+    },
+    "centauri-kendari-upgraded-v2-2e-sf2-2196": {
+      "migrated": {
+        "cells": 437,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 437,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "fbb0ee9a4529406a0c41e26141a146cf7e79b709ec92b866b01230145dba255a",
+      "sourceSha256": "395cc90b7da92c69674cdc934f588b32bd4bfecfa6cfcbe9f95846fa5d4e4253",
+      "svgSha256": "65fda9d146ac0df8fd39d663f033bd7b4f15701e9c1bf537abdbde5fbb98f29b"
+    },
+    "centauri-lias-v2-2e-sf": {
+      "migrated": {
+        "cells": 542,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 542,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "40e2f93d7291320f652552a72be247fea5ed9329af3676314a4f71e7bad76a99",
+      "sourceSha256": "ec69af023870bc6a5be3f05a3562b86b424d5f0d91bf470fdcfa777a35e3315e",
+      "svgSha256": "c4e9a4b436bca59d7318ee158a011072872b509a98d764235b53093b8eb053dc"
+    },
+    "centauri-nalor-v3-2e-wcr": {
+      "migrated": {
+        "cells": 417,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 417,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "aaa5f609d92e411e47f5d5129cd811a9de83795da9e86c17b27c40380b04e8ef",
+      "sourceSha256": "c4635fe137509da7f3196807049e21e21c018805fd0e0d36cfa1c5b367cf60cb",
+      "svgSha256": "76b03719fab5a80421f8e1aeec6728fcf7a4d798ba59c7da3357663eabd8e933"
+    },
+    "centauri-nalor-v3-2e-wcr-1975": {
+      "migrated": {
+        "cells": 413,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 413,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "62a38b2a32d039a57ead722bb0f3171e539a8dd4ccd50f7efd8536b141643b2b",
+      "sourceSha256": "cfe5558e35fc7b34b5667d850cd38890e84caba84633feafef60084ec309a538",
+      "svgSha256": "37abc1ff05cf32a18d9d3cc4a7fd337285b22c892712b9e3efa661b541896ea0"
+    },
+    "centauri-octurion-v2-2e-sf": {
+      "migrated": {
+        "cells": 803,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 803,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "faf654dcab065caeb9879c0513c8fb5fb129861393d60cfc51294a9b1121c249",
+      "sourceSha256": "4d5c814ac9d93ab9754dc73a68ee8420e014735d7a82cfd22c2868eae146041c",
+      "svgSha256": "dcc56fb3c61b3ae037209f2c61e36ab50cd666313bd7abbf32eacd19e0fda677"
+    },
+    "centauri-optine-upgraded-v1-2e-s5": {
+      "migrated": {
+        "cells": 495,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 495,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "346eb897d4f7a8c4bdd299a5dc52bb012e64acc40b286415fb6f3d792e794433",
+      "sourceSha256": "b82ad0fa49ef1d45d33107a3df5d7adc88f35e0a8110ee709c796861bbc916e5",
+      "svgSha256": "be3a79c03971b8340567400f4ca057dcfbae2d44d704b36c12b068acd77237c5"
+    },
+    "centauri-optine-v3-2e-wcr": {
+      "migrated": {
+        "cells": 517,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 517,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "34c667eec8bcf119de0e2530e77c3cc9c182138195bdfb13fbfb147e5e62ea32",
+      "sourceSha256": "44e14de9c917e1b7b46dfa2ce217e44ac0f6bd4b921190cb50f3cbe9f4a852d4",
+      "svgSha256": "42987683a393bdfe2bc5d03db2e277e8f4972a262200bc65d02e16e8c215c16d"
+    },
+    "centauri-optine-v3-2e-wcr-1966": {
+      "migrated": {
+        "cells": 505,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 505,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "539f9eccdf0c2c75db316696ac28804ad1571f64ccd8716c6bd353db6e6f4737",
+      "sourceSha256": "8f2d059ef681595be3471ba457859e39110e1f44dd1b4f24863f26ef11416d61",
+      "svgSha256": "ed85f8ac0b37da62195ee6f31e36e66d07e3ed6c43076a96d1896b31c12644c3"
+    },
+    "centauri-optine-v3-2e-wcr-2005": {
+      "migrated": {
+        "cells": 489,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 489,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "f678e3dda9bdff53c0d9ac3aafa7c23e314fa68a9e2f60f232dcf6856719caf0",
+      "sourceSha256": "0b34c20886de27d4e4930c9c80a48529f286ba1fe2d587e1730a291e98facb26",
+      "svgSha256": "8b6e73397aff4bda31ea99544846c575fddd21e0755d0094fe8879e474e0c3ea"
+    },
+    "centauri-orto-v3-2e-wcr": {
+      "migrated": {
+        "cells": 631,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 631,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "dc3393b455ebf17b44cf185e9ef1538b2c54362c78f76bb67c8f4f8852926b64",
+      "sourceSha256": "02416ebf75248dbbf566a1cd0b81ce83741202c7f4e8e1d59fcdcdb338a04163",
+      "svgSha256": "f319b31185d559ac2e20b850da97b3790885f8055780a92327761f4afabebdaf"
+    },
+    "centauri-primus-maximus-v2-2e-v4": {
+      "migrated": {
+        "cells": 535,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 535,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "31596daa552ed50cabf8cc1086a77ee4d83e7d83678dd7ffe2b99d81dba443f1",
+      "sourceSha256": "106bcabd46a662b4dab8be13df02996450a9b12723f7fb3ab45967a1648b4b6d",
+      "svgSha256": "d75eef7dfdd7021fe6aa23596fdaf6a717a96c49bc306aa35b3eb60bc6a3a3df"
+    },
+    "centauri-privateer-dux-v1-2e-v6": {
+      "migrated": {
+        "cells": 446,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 446,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "37bc7f751ebffc041535a825bd4b93a503c0020f65f949326f7dec684e0f1002",
+      "sourceSha256": "3b11b117bfc67de389d133c86d8e0ebb7a40e8672dabe8be1448b12b63f0bd20",
+      "svgSha256": "1c275ed4222c2b79bba5cdde1e69778aba8414af14b2826723548b297a62cd15"
+    },
+    "centauri-privateer-lessara-v1-2e-rp2": {
+      "migrated": {
+        "cells": 507,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 507,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "4567a98399cd5a45d647ff074947f830d4f9882c12ec2a3ba2bb37f8bd5acd77",
+      "sourceSha256": "f780e299bcbd6508e4edc5a93c14cc57265558d3ce4d7fe42c2bed2c2cfc8c2f",
+      "svgSha256": "221164a2f94b2b3261b0892eff9a3720eec5f615f7ca10992560d152cd50621d"
+    },
+    "centauri-privateer-pillum-v1-2e-v6": {
+      "migrated": {
+        "cells": 412,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 412,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "a801839a5f26696d07ee8ce02502d507d07a3a3e91ccd02710787fc122f4e187",
+      "sourceSha256": "a53821158b7ec5eefc14f308c5e32f6d285d8500c9ba73b4a22af9533eb8e508",
+      "svgSha256": "ed0ca46b1ce7ec5ae932135d6dcc303573a85f480ed3215abfdf3580ad6a2d47"
+    },
+    "centauri-sakar-v3-2e-wcr": {
+      "migrated": {
+        "cells": 581,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 581,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "54fa4c1fed3490ae92a962f665e1c3d6384b50b2d44de3792b3669b8626bd3b1",
+      "sourceSha256": "5214cd8d6a91c1c514e88994039b084b0630e8726b1c98615f02c7e0b31796c9",
+      "svgSha256": "9994ca07ef2ac2e75a289937330f6dcde05a3c0649c00d6ab2348897b878cc90"
+    },
+    "centauri-sakar-v3-2e-wcr-1980": {
+      "migrated": {
+        "cells": 563,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 563,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "9bb8b2715ef6ccf14880692d8460ee834d22fc79c7a4e2ff497f43286b418953",
+      "sourceSha256": "b97094c9308ddfa07b8c63efd924fbc2520ca12c73c29069ad48f15fcbcab7a4",
+      "svgSha256": "01578efa930363c3a8d2c561410d7dfe4dadede70913ec2099d2f0874434475f"
+    },
+    "centauri-talvan-upgraded-v1-2e-s5": {
+      "migrated": {
+        "cells": 485,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 485,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "e70dd328f1dbfba1e6cb0536bd1fc4ceb0ad3db34d44e7c4d8f9e16f99fec26c",
+      "sourceSha256": "a0d8b3359f026ed3051361fc93dfe2408976316b9adf9d8de3b5452f70a7cd50",
+      "svgSha256": "5f5ac07145ef0ddd764151eb7bec9503b605e6e51f4eac2a2aa233eb487877fb"
+    },
+    "centauri-talvan-v2-2e-wcr": {
+      "migrated": {
+        "cells": 482,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 482,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "b1de951e3c825045a53c08bf99a1117363cade29866bd7cef95aa7510a675185",
+      "sourceSha256": "3ff24a871037266170da9b2f7968ff5a34661ffaa18791b30e36ee4723784f8f",
+      "svgSha256": "9af69e1a5185e1083fd0470aaf8e25d226b5c4272f4bc839a2a74a1cf7dc0ade"
+    },
+    "centauri-talvan-v2-2e-wcr-1990": {
+      "migrated": {
+        "cells": 470,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 470,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "da913d1fa030624964a5cced0c3f0ad6b56540f442637dedcd32eb7ee2d52db5",
+      "sourceSha256": "d42bba7e71d2c377ada0f0e31059bbb832f78f6671d36ea11bc3b1e89de137e9",
+      "svgSha256": "76daf4414f4fc811fce70546aa96ddc98c47c5d0da3e635fcfc69336c797411d"
+    },
+    "centauri-talvan-v2-2e-wcr-2006": {
+      "migrated": {
+        "cells": 470,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 470,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "3d4fc7045dfc370e6824d021307d95baccd7ee5e754d1ad063ec3f163e093297",
+      "sourceSha256": "61347cb1f43f4331445ea3c6be0d03752ee82b0975a00a49386b2b5fe0ea8aeb",
+      "svgSha256": "d3d114d34ba9b3bde7f6a8660de55e41f65be6355ff539aff5fb510cce1e5217"
+    },
+    "centauri-valtor-v3-2e-wcr": {
+      "migrated": {
+        "cells": 517,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 517,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "18539c5a129ee01b383b706840151126f05bb95b47f0a7cbc51bb25940ac0c11",
+      "sourceSha256": "33aa09d281661bccc9b0a7314906eb347fb9d9313089b8fd1577091cfe40f5f0",
+      "svgSha256": "ec131cd2d865242e84ba02b2168ff967730c485781e5c1108c478680537e9de2"
+    },
+    "centauri-valtor-v3-2e-wcr-1966": {
+      "migrated": {
+        "cells": 505,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 505,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "a59118ed9fd2175ec4d9b638bdb3feea0ca3f2fbc2a2dd95e3f96e8ce64e580d",
+      "sourceSha256": "ad7b331fe66b5178e42e57693e7cabe25a272b5208ea27bef3a2cfb063afe32d",
+      "svgSha256": "1ac010578f878d4075f28cb8437604c52a33ee74a3e5f171438013568c1b84ae"
+    },
+    "centauri-virlisi-v3-2e-s8": {
+      "migrated": {
+        "cells": 658,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 658,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "33ace8650ded0a4c462e07928c28f51da8fb5c1e18dd2083ea1fd719d0b8fa52",
+      "sourceSha256": "5b05c4cbab7611e861679fb4ccd97b82fd304b14c9108dd9748017810dc8bdea",
+      "svgSha256": "e76aaa04f015ad86e64406aaf9054ec60fb79e60ffe62a5320bdcce5d58d58db"
+    },
+    "death-four-horsemen-draft": {
+      "migrated": {
+        "cells": 570,
+        "minimum": 0.5,
+        "poor": 24
+      },
+      "source": {
+        "cells": 570,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "ec80a4613cadfa23f9836051f946b0e49ea1ef472d356cddd793c9ba369f9d6e",
+      "sourceSha256": "e31d0085351f671eafae43736967c873b48fbfb8dbb05512b5ff016cbe508612",
+      "svgSha256": "746479f82aa3c1bbbd23eeb9cf6f6de60fc4792524c6aea19fc516c0b277256b"
+    },
+    "earth-apollo-v2-2e-sf2": {
+      "migrated": {
+        "cells": 599,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 599,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "9b7bf43564f81468e97e2ac59bd125c0f367c7ece07cbe5cd98959d4a2b55a09",
+      "sourceSha256": "dd8c666e960e4523a27a11948bc501a6f9a284db1a587eeb58a11be3a0d85e0f",
+      "svgSha256": "73b16ceb40b59537b4d7915a32a125a0ef19817f5df75fb2b44d85c4aedc747d"
+    },
+    "earth-avenger-beta-v2-2e-sf2": {
+      "migrated": {
+        "cells": 532,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 532,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "7491af179ead3bad0098476c44cba157d2586842a3bafba7857b97e04127d6a2",
+      "sourceSha256": "5cdc77e51e04eb3da9c0c21721139948afc1c6536553dc5b90a5de26e4af39d8",
+      "svgSha256": "d3c13d5d6cc3c02b2308921ea8f8dd551758260eabc2bd4dc692b82cda8b68e4"
+    },
+    "earth-avenger-v2-2e-sf": {
+      "migrated": {
+        "cells": 555,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 555,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "904256de5198c36029d9347c75c96dabc779817905ebc511182686ced429dfe3",
+      "sourceSha256": "577ae8f2f8689993ba3f822512dfd7df02a6bccdcc5f59267c881615a0a3aa87",
+      "svgSha256": "c4b9c364f202ec878183e6aa2888be6a81d5cad27b8b4055ca3357ac293c7a42"
+    },
+    "earth-delphi-v1-2e-s3": {
+      "migrated": {
+        "cells": 564,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 564,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "3162c1ec549b397de6a3086f1f7d32c7ba3a6f734b5012fd2880ccfc9dfc22cb",
+      "sourceSha256": "5fd247b62bfffd3ebcd7a1e6aee38fc23f738ac5a90c2c9fa35fc153ad70cc09",
+      "svgSha256": "b4ee082304fcd90963f5365ad133f730bcde50a880b892ef0149e1197f70143f"
+    },
+    "earth-hecate-alpha-v1-2e-v3": {
+      "migrated": {
+        "cells": 516,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 516,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "ab51a40c625e69fab6da872ec1d0afbc3aecedab0b40d2ba70ddd479de689cfd",
+      "sourceSha256": "852a1768ae9cd2a2857396364f5404913e174a262488b908f979ded187cbaedd",
+      "svgSha256": "ec4cd6e47542510fef248b491221891e218220b95a9ec082db1f6547ed5b838c"
+    },
+    "earth-hecate-beta-v1-2e-v3": {
+      "migrated": {
+        "cells": 548,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 548,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "31d0dccbfb9fa702449208609f0894ca7d757000256fa5450f4be1344a57e08a",
+      "sourceSha256": "c0f6122fac138d378c57fd1697da67d834585860b6407ce155fa3a82c35c8008",
+      "svgSha256": "57b5bbb032a1768292d8b2eac5f957234b6aeebc351285651f4fdf88106b7f19"
+    },
+    "earth-hyperion-aegis-cruiser-v2-2e-sf": {
+      "migrated": {
+        "cells": 535,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 535,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "01b8c288ed783ca538a8fa71901216da8d08b6ce4f1d3fab36f7740e66cdcbee",
+      "sourceSha256": "3c33ed408c30a0ecd587254da494aac6d479fd1cd410944da16c74c77726bd08",
+      "svgSha256": "953a9ce749f7da71c09d887f262e19cdba4dc84a3f71798ca6ae873aa3afbacd"
+    },
+    "earth-hyperion-alpha-v1-2e-dw": {
+      "migrated": {
+        "cells": 519,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 519,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "c72eba9ebd9960baa25806a6d0e2e4d179ef5c2456a6e0ab8bb563a275d5ffca",
+      "sourceSha256": "1c90317bd9f41b5a11055f0474d8c75482e256866d26c42d69ecf6ac91c89412",
+      "svgSha256": "72b46dbfdf6601c138e50fcfc57e3544d241515e2955220b54b64bc7fc770343"
+    },
+    "earth-hyperion-command-cruiser-v2-2e-sf": {
+      "migrated": {
+        "cells": 541,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 541,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "e1d41000d6451d451bc53de2874c37ad15588265ded2505703d1443f5aa8123d",
+      "sourceSha256": "bf15c6ce98897c2fa006b383706cee8bc572abe7f88794554775a7eb1adf42ed",
+      "svgSha256": "102922423cbef48a77b3e1aa75e9b262e3666dd00562597f74a5d723a2d3eb19"
+    },
+    "earth-hyperion-missile-cruiser-v2-2e-sf": {
+      "migrated": {
+        "cells": 514,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 514,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "a0204178d81ceae4fd83d171b6220446829e9123dc1ce8ffd3bee58687d6a10a",
+      "sourceSha256": "9072180f24d526a8fa8c41438c13ca3481cf52cafb71684da51b947506d98f35",
+      "svgSha256": "81896e9053756b23acd21262ea36aa2e25c1a14a7359bccd98013ee7de197b6d"
+    },
+    "earth-hyperion-patrol-cruiser-v2-2e-v4": {
+      "migrated": {
+        "cells": 553,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 553,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "9060e22e79ecda97f44576e8f4c4b65868b06a85ea5ef06dd305ef8af6b764bc",
+      "sourceSha256": "3f1fcd79d629056ae6ca5f6cc0cf990409207b08909d0356686a5b286b186e23",
+      "svgSha256": "ccedfa426fda3db513ff5616399c214fb528b2ff2f609b553e91143bce736770"
+    },
+    "earth-hyperion-pulse-cruiser-v2-2e-sf": {
+      "migrated": {
+        "cells": 539,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 539,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "60c93a9d2e73afa7e099367db7102ecf21e7352577101fe4bf454103ad8bcfeb",
+      "sourceSha256": "5ddd2b444b572746737cd34413afcfad53648882654447195d92d3e54db73bc9",
+      "svgSha256": "a0c12166b71828b5d2168df0dced261460e5538f9c236bf423a467e9d760b6fc"
+    },
+    "earth-hyperion-rail-cruiser-v2-2e-sf": {
+      "migrated": {
+        "cells": 544,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 544,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "8cf0272da86df9460751391958ee02531b8c293dd255cae2ad8ac24ac07c40b9",
+      "sourceSha256": "7505c79d738fe32462959e86498ddce4b38a257652ef405a2149ae4077ea5ece",
+      "svgSha256": "24c3001fe044e97593c5999cd0201e75c210b2575c3b2860ed9436c5bcfc5ffb"
+    },
+    "earth-hyperion-v3-2e-sf": {
+      "migrated": {
+        "cells": 549,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 549,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "83268e3995bf2f4ee6ea90053310012a51f4a7efbb3c07f950f4ecde7a2001bb",
+      "sourceSha256": "4a22c7b9f10788f3dffc95ab9011d67b006057797cafa2636555e370b26d920b",
+      "svgSha256": "c4bdd2ec3cce8b22fa97e51437f1d9a8053d8476596e1024d9126489372ee438"
+    },
+    "earth-nova-alpha-v2-2e-sf2": {
+      "migrated": {
+        "cells": 629,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 629,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "f0cd93c9458f5ee8ed8287275e19053932d07a3fac4f9a1b24b131656288a12f",
+      "sourceSha256": "d83a667591779feaaafa0801731f1cf210e4db9138b984d1f7d51fc6551f13ee",
+      "svgSha256": "1ea834a5d017fb39ad71cd50133d1536312e0071e95b7b966d544b13633d7162"
+    },
+    "earth-nova-v3-2e-sf": {
+      "migrated": {
+        "cells": 711,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 711,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "1c1cbf1c2f3af0181f20ccd385abe75a43d196def212d8e25fb4b5197b159c4b",
+      "sourceSha256": "c2d88a2fcaaf42f8d946f529fe41f374689ed36931c09a9ac3af50652ee19553",
+      "svgSha256": "ea41498ba84ed6d20d04638cde1c24fc86eddf363715b6e75c9c0f5dcf6f5393"
+    },
+    "earth-omega-command-destroyer-v2-2e-sf": {
+      "migrated": {
+        "cells": 679,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 679,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "86f054f2255918f38deb6baba3df4fb3e4a13efc0b3106e1730b213cdbe69796",
+      "sourceSha256": "6a230a6a55500a3eb55cb0071139eb09334ab98b02e22cbe05ba10d9f475be04",
+      "svgSha256": "89ab5df4e7235fd0496424ef2e17f9eff5a0947c42128252af0cf88a13e58699"
+    },
+    "earth-omega-pulse-v2-2e-sf": {
+      "migrated": {
+        "cells": 663,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 663,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "c4128bd6f66819001b6d9100b0330a63df2dba52991e3545ab39b50897a78f2a",
+      "sourceSha256": "64ab7819f1aee58827da253adc8369bea5d8c91bdacee6b8fa6da3609967ff1c",
+      "svgSha256": "27ce27335562961d0840962d440af8536a7d3d26fa52819b378e0345c2dac46f"
+    },
+    "earth-omega-v3-2e-sf": {
+      "migrated": {
+        "cells": 659,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 659,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "31ab1466483339a01562d5b7ee4805c65cb21fc57814acaf0d70bd0b60e8ac23",
+      "sourceSha256": "914ec82a0781d9fc9f2fc8e8d7041c439bd64716130c1b69acd57d3fddc10084",
+      "svgSha256": "7d397e634b574cd2043cd0cad835acc5000335e13d018e2cd43903840d74ae8e"
+    },
+    "earth-oracle-light-cruiser-v1-2e-v3": {
+      "migrated": {
+        "cells": 519,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 519,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "82d8115fde0258092af99fac53c949aa727768a5cfdcd4e7a5c0253ab79f277b",
+      "sourceSha256": "e89939eed06dd1a1c5d01bea20a59eeb1ff5c3ebaa76b4a937e46cb482ef07ac",
+      "svgSha256": "6e5d61b4434f7930256f19b399753a0edfb23cadab2379c2dffa8076a98c79aa"
+    },
+    "earth-oracle-v2-2e-sf": {
+      "migrated": {
+        "cells": 526,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 526,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "52a774d6a8c134d0cc8b1bdba62fdbe35cc6e471e7b9e323720b179c060818a7",
+      "sourceSha256": "2110f9935ba15a17b0cbf5a22fddc48e34c29fa01a860dd2f464c14b13ca06f8",
+      "svgSha256": "1329e6ae4fb99ba5d43c30f1874b3070a3d5f3d1bca9092fb7959dd975ff03a5"
+    },
+    "earth-orestes-gamma-v2-2e-sf2": {
+      "migrated": {
+        "cells": 513,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 513,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "72d8c1a3cda2ef65632f97646b4de024320e2b1ed915ef29b045886482c5c3f1",
+      "sourceSha256": "ef826314b948daf1e9713af8b9018c03ad786d5c32a7ed8723b891793fb9e48c",
+      "svgSha256": "dba05d90ae7eb78b10407b1fa5a4618731f3e7727b2e34bbe3abe3230a4005a5"
+    },
+    "earth-orestes-v2-2e-sf": {
+      "migrated": {
+        "cells": 515,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 515,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "040dccecfa8dae8c17d497850cb0a9745ca0c63f40516a95f1406a6812245d1c",
+      "sourceSha256": "53bd0384296e604b0f1ca6c13d26b3daa9c49fdae1fe9cc98c48f2257a7d16ac",
+      "svgSha256": "c2fe43a5fa8840ef2e18240d7acc6fe05962f9c78538c50317231b001dadeaaa"
+    },
+    "earth-poseidon-v2-2e-sf": {
+      "migrated": {
+        "cells": 830,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 830,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "372971b42db2c84de47f58755cf3b00fad6663ac49d92232bda5cd648f45f9e9",
+      "sourceSha256": "8be24a5a95c7636b15dfd38dbce8c5581bd49aeb7c6c839a19d28af9679a5e23",
+      "svgSha256": "8e80ef9b6dac025a6dd85dd809103ccd56d964715ee415ba16aa7e2b25ef3ecf"
+    },
+    "earth-sagittarius-v2-2e-sf": {
+      "migrated": {
+        "cells": 455,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 455,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "d7b5cf9e05e60d8084a25ababb57bc2e537a2c6a7a70799f6380a094792dfab7",
+      "sourceSha256": "f126ce59d6af913ab565741a7dcc17f8cd2d66b9f4d8887b9a9f66ffaab674cd",
+      "svgSha256": "1489696abe45aab3e208de20233c8c31151556d5d8c7f83b357dfd00b6a62537"
+    },
+    "earth-warlock-v1-2e-s3": {
+      "migrated": {
+        "cells": 857,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 857,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "dbf68d808677b780663dea01cb585c278ffee8f0d4dbe5bd984530789a867f37",
+      "sourceSha256": "b1a61c2f5a7e116a6e64947c99d76ffc52c94e02e1405cbbce604303c310b887",
+      "svgSha256": "a431e1e611a02d9627edfe8798fdbf7edc143cfe9d30f6d33073122f83f78e82"
+    },
+    "minbari-drala-fi-v1-r1": {
+      "migrated": {
+        "cells": 1094,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 1094,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "baabde20a95aa3e7bae76e52a13e887a6bbaab03bff3f7aad5f8639f7699f23c",
+      "sourceSha256": "765ef3ece5931a91f8444f7844f219c15bd951c0765b96498124534868cfd7e3",
+      "svgSha256": "12582907ae5f3b816ab2c27fedf40870cddf290cb79c04b03fc3514352f3f747"
+    },
+    "minbari-grey-sharlin-v2-2e-sf": {
+      "migrated": {
+        "cells": 943,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 943,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "32a9cf7e0e498e9aafae3e58bbe64a722af67cdc0cd08cc40036820e1ad24492",
+      "sourceSha256": "09ea1aa146a96d39a3b8c5807d9ee7527bb38a2ff5a24a5e58a9d3936adc6d38",
+      "svgSha256": "771c57e1a44db327a150315ab0e09d48ebf842b17387f976345740c017d37c91"
+    },
+    "minbari-leshath-v2-2e-sf": {
+      "migrated": {
+        "cells": 662,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 662,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "a1754bf56b5e9d7ff93ec693762a5277f02a29914bf7bc21e8dd3486ec2ea51a",
+      "sourceSha256": "5b8b91c408e3a2fef947f112cfe4043d5278524e3c92ce37f42ea6beaf834bcc",
+      "svgSha256": "991d409fca37070a44e0ec112eb93729219ce917b908ee601fa19e01ba489345"
+    },
+    "minbari-neshatan-v2-2e-sf": {
+      "migrated": {
+        "cells": 743,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 743,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "abe676094d225f75d67e89daf8f1e80155a42f3b309633829fe56aadfb7bac9b",
+      "sourceSha256": "1a0358bd92044029dd3600d69e566d98c98a248b7f8a9e429de9d6b7376ef244",
+      "svgSha256": "8858b9eef6d48e66dd038db3d1580d6408b092be30c307bb47115068f785359e"
+    },
+    "minbari-neshati-v1-r1": {
+      "migrated": {
+        "cells": 729,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 729,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "84ee673b1955be2763f6186c6804f8f1d729f10ef62e98a44c91e1ca222de7e4",
+      "sourceSha256": "6072ddeb497b82387f7b1a0b07bb2c8127d692b1702c7b6661b1822e9ed09964",
+      "svgSha256": "e67504cb7c9d9eda3030692a7bf99818b8653b18416d8a55ea2a10e5e55aaad5"
+    },
+    "minbari-sharaal-v2-2e-sf": {
+      "migrated": {
+        "cells": 820,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 820,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "d4a48775da543d1eb28cf97999cb5609e175154d479ac1e0191141690c09ba7a",
+      "sourceSha256": "4622db9bdf76e1f505c30927ca4449527f77beb6f2cd1beae775c7c12d87b2be",
+      "svgSha256": "fbe5e463664a138626aa79e8d55bb6caa35c3a98de707ba5da204b3fff13dfbe"
+    },
+    "minbari-shargoti-v2-2e-sf": {
+      "migrated": {
+        "cells": 1090,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 1090,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "3da80ac3d544c34f2306b61cdaeb80c2b0f09f00d4e06acd0683bb320269f2aa",
+      "sourceSha256": "1e14d021fed7047d2d8bd900b7b731a81d230195441244256460fa8a7dff151f",
+      "svgSha256": "ff111d65724a499f0391088bbcf305c27b60e5c4e21fface429ebbda99d2e112"
+    },
+    "minbari-sharlin-v3-2e-sf": {
+      "migrated": {
+        "cells": 927,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 927,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "e911c04c381fcdf5a70504b59fe981778a80f20081565345d352b702067015f7",
+      "sourceSha256": "8c16d3ab0e43d7887eac64a3cf5e2d5dd20f33c9b10d753ffdb18f52ea9d33be",
+      "svgSha256": "0512d1835d3323ebee37d71a0e532cd76ec2f8dd1c8c855b6ce261a627bf0f94"
+    },
+    "minbari-sharzha-v1-2e-babcom": {
+      "migrated": {
+        "cells": 936,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 936,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "550ae17061fdd5b206268c93ddc6f4b1a2855aa15ccf4cfb0bfd38cb7b61071b",
+      "sourceSha256": "6b4deef25f2c86c0c6a9ddcd630cbbe604b3e10fbc99d6a18de83654207ed252",
+      "svgSha256": "c8af7acc0b9ca82c4269e6190b40dc54a25f4646c5c860498ca32c220e9be9dd"
+    },
+    "minbari-tigara-v2-2e-sf": {
+      "migrated": {
+        "cells": 645,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 645,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "914d518608ee3cba6109e3af331f47770d39ecd6e722ce79085e17d814508a53",
+      "sourceSha256": "523e52eb7ee51a99fd61e7d75e347907fbbf6966f4cb874c14bfc4c27accd579",
+      "svgSha256": "499f464a241879b8ff5c88233a657cb529dd3d1bb6e2603ab0620499c8c2cdd5"
+    },
+    "minbari-tigarin-v4-2e-v4": {
+      "migrated": {
+        "cells": 683,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 683,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "cb191a8929a9f242863bfbc779e0ecbf6fb4f88a3d11dfa58589e0826828deb3",
+      "sourceSha256": "1b38ed6f8b8505bd0d15e9bbdd4c1c07ff9bacbf0710674786ec7b98af562e3d",
+      "svgSha256": "70519fc4fb6e94e3921a9c7c306446f449c3262ee09918884dfad3c7731ea6d6"
+    },
+    "minbari-trolata-v4-2e-v4": {
+      "migrated": {
+        "cells": 560,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 560,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "1146517de6b4617d44f7a555ba7ff98e7c2adcf4886dae5037e8c68bf3ec353f",
+      "sourceSha256": "af25705bed77f39f62ef0e5614700b33e2fe9e6abb4d3bd45d15a3a06a4c8228",
+      "svgSha256": "05e6724fd812e0adb621330cc4efadf3b86d53c539ac8778c1cead91466f7f62"
+    },
+    "minbari-troligan-v2-2e-sf": {
+      "migrated": {
+        "cells": 542,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 542,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "b7340aa5fccb303298456b46a0bf1eff790bdc9f74f9537a6ce49471148239d2",
+      "sourceSha256": "1bbc33c2fc4403165470291091278a654f7819d91229d4a7f0cbe04e68b2216f",
+      "svgSha256": "e322427f04641827d0834176d39850aca9b8c1e1fea0fe1f370b1075ef22dcea"
+    },
+    "narn-arcismus-v2-2e-sf": {
+      "migrated": {
+        "cells": 436,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 436,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "fbdfb56f2fe66dc4dc1f16693e862b55ee7091ce2571f01d99d88c7e957eb758",
+      "sourceSha256": "15ae5e878243a6d02db1a15ef89809b59e758f72fccd17a64bd869567529e699",
+      "svgSha256": "3c5d6f8975a89d1fc7250c262f9a43505de1b7c1dcc84802f65e1ff8089ee648"
+    },
+    "narn-bintak-v2-2e-sf": {
+      "migrated": {
+        "cells": 906,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 906,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "0d522d3510cb4436916b77ec79d75bfb1cd093d86e4614d378084be7b637cc4f",
+      "sourceSha256": "c826f9b2d74cb5f032c7543a03fa7291e71aaaf403d65f3ded2614e3dec713b2",
+      "svgSha256": "6bbc561e99d91bdc2b2c15f1a4fe03d578cc3cdcd18956f06ce6b64390c773e0"
+    },
+    "narn-gkarith-v2-2e-sf": {
+      "migrated": {
+        "cells": 518,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 518,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "c10ee4f65456840f18207e880ca68ce798fbfd2762bd65a3318d627608225a74",
+      "sourceSha256": "ebdaa8417320021cc7f403d964c2ce4ad16dcbef865fb8c0be51224047440f9b",
+      "svgSha256": "ce2f7a277df4bfcf787c7e103d38ef26d37491b1182516cf3e58f51251b670c3"
+    },
+    "narn-glan-v2-2e-sf": {
+      "migrated": {
+        "cells": 616,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 616,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "91f29e0e95cf047036f5579ccdbb1cf03b6cf6b9707bbc9b9d87b8e79c8d5bbb",
+      "sourceSha256": "b0d7cf0a9374c973259fb6738274a8ce0d7d3d80993d1281d8abd924e524e08d",
+      "svgSha256": "4f826a92afba11de4cb58d10383408b32cd9ad42b9b74809f2e2867f510dded6"
+    },
+    "narn-gquan-v3-2e-sf": {
+      "migrated": {
+        "cells": 608,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 608,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "a38dfa4722cce3f75b9bb344923cab447faa70665494bed6b29e2ed7aa7978bd",
+      "sourceSha256": "eab678f9034a6e4140039bdd22e6f3fcdc18aa3b9f77b3914f22f7337bcfab02",
+      "svgSha256": "67e549dbfe9d1116f317f33ac6d989052db880064ca8a986d76d74d382fc1e01"
+    },
+    "narn-gquonth-v2-2e-sf": {
+      "migrated": {
+        "cells": 615,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 615,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "5af18ed00f711b5bc8b98d7dd35a50615fc54fdccd15f9aafbafef740c6a1e49",
+      "sourceSha256": "969d259d424f9422dbc9339eb5186d364096e4621fd161ad0d48daf3d98c22bf",
+      "svgSha256": "9606dba4818976069d619de1510c01adcab0d7d910b9c8b599b8961056f33d08"
+    },
+    "narn-gsten-v2-2e-sf": {
+      "migrated": {
+        "cells": 516,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 516,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "45fc50bf9598a599d76cdd546e03de56107a6c58545549597283705708d0e80a",
+      "sourceSha256": "c5d0e096e58a7e6767ae6aa1ccee634f00946ef1048d11f6018da21d671d8f91",
+      "svgSha256": "a74fb02f7a5e22c24e020534c480453027823767239bf07176a803ade643ea78"
+    },
+    "narn-gstor-v2-2e-sf2": {
+      "migrated": {
+        "cells": 610,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 610,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "789616b98ab8d6787fff9aaef692b964266656d1f8f845212fbfd9c02d0881e8",
+      "sourceSha256": "61e43b29f00c6a78ca5987facb8108dd0f2026f920e8010d1af7eb44b8e3d6ec",
+      "svgSha256": "b3f9d04677ca155d4729130cec65ca36619edd55b500368238346c4233f2fa98"
+    },
+    "narn-gtal-v2-2e-sf": {
+      "migrated": {
+        "cells": 652,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 652,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "df88bf910dd2a82cfbba08b2ff0c2372ecaf8981a712b00971e625a79e942c49",
+      "sourceSha256": "9eae51b1efb6c5da4710b82d3def4acd4b2d925c1fa1ec711515d1baecc8cade",
+      "svgSha256": "1afda439672b063dbefe338ae0f3dccb1b0523699a4d062e2af100317e7bb997"
+    },
+    "narn-lkarus-v1-2e-rpp2": {
+      "migrated": {
+        "cells": 512,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 512,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "4347bfb310a2d1ddff1b5ff44170a07acbc40be08b656451e09d947d966f59c4",
+      "sourceSha256": "c4b2484fec4c30a3d96c998f5c8516e98d65bf488c8f1ac1d0e4b8838f06fd76",
+      "svgSha256": "8d33c6a032f52842d347a5d3a0e95f4ab39ba40e84c2472e1113a1201c128ae6"
+    },
+    "narn-privateer-lkarus-early-v1-2e-rp2": {
+      "migrated": {
+        "cells": 483,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 483,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "63091671e74182554686eb6721be6b640ce7a27b123ba41439bbbc5411f78089",
+      "sourceSha256": "aa3bc45297b4940e0edd1974cbe8da38f43a88bdd4019851d4596c53fcfd8cf4",
+      "svgSha256": "42943e2b01ebc7f894973db1987e7812949a40d573fa6e0056db00382cecdcbb"
+    },
+    "narn-privateer-lkarus-v1-2e-rp2": {
+      "migrated": {
+        "cells": 491,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 491,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "eae3b5a403224b2b08c0e20a172cd7f1792a326a1e649430ee3cd9cc70b56bba",
+      "sourceSha256": "200fd0becf9ebffaf64338f32aa1a960fc9e104338483afbafe57a46783be403",
+      "svgSha256": "f389d235173887e0ae1c2e10260d30a5eec9ca7dbe1a5816eee57549f51192dc"
+    },
+    "narn-shokar-v2-2e-sf": {
+      "migrated": {
+        "cells": 438,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 438,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "4101ae0df8ec00bdef102c72b864b330f1d10c140052e6480bdff3dc49d8dc1b",
+      "sourceSha256": "909f214cdec3e9987fa292d1a2acd61758daee55fd5cade9c3b1cc7613feef2a",
+      "svgSha256": "b95a91bb342cde27fd745569bb079b76a07c475af832caf0c3d76dbc2e14bb9b"
+    },
+    "narn-tlos-early-v1-2e-rp2": {
+      "migrated": {
+        "cells": 713,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 713,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "71ee1a91daf7b9f5677851c71d02dd8ab2fa853f0465f7037286baaa52da118c",
+      "sourceSha256": "e76b56d461bbe417b1465f07190c427413a0acff171dd4859cb113b1bd1d9bd6",
+      "svgSha256": "e22a268896550057e2fc8393ebfec0bfb786418740e520b40c99eb4585ff2b42"
+    },
+    "narn-tlos-v1-2e-rp2": {
+      "migrated": {
+        "cells": 721,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 721,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "63f48b1be27e9a18455bc1bfe59980b499ff68df51599eeac56686c79b788a48",
+      "sourceSha256": "a6b28044bbc54a5cd5cace0e9e22f342b87280f913b1fd8441c76c5502fb103c",
+      "svgSha256": "a22f8e1ebfc9163c66a567f822f212f8523341bc2e06baff7f2b007a1c335928"
+    },
+    "narn-tloth-v3-2e-sf": {
+      "migrated": {
+        "cells": 647,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 647,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "8fde02f75d054a541443e5ab77da7f720a69f15e3cf9f23d9e4b0a39bbe5e55d",
+      "sourceSha256": "5c67cca2b845f1e73f51897dd46e6f5a41e016ce78b2c5f12316a72942a194d2",
+      "svgSha256": "6dcee3d750dbd1c1d19b02fe424cea65cf24991e4443ae038b41ccb1e4809bd5"
+    },
+    "narn-tnarr-v2-2e-sf2": {
+      "migrated": {
+        "cells": 543,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 543,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "6f496741ba4a274ba590394824125dbfbcad38eb3bdfe7b4bedc5710a13c8bb1",
+      "sourceSha256": "b86bca74322923e290cccb10c4976791389b1961f152557b816091fe6ba4f85c",
+      "svgSha256": "8294a222b963fd0dab0dc3d0c13eddebd5f9b35889f45dc7a041348a05fea3b8"
+    },
+    "narn-trann-v2-2e-sf": {
+      "migrated": {
+        "cells": 546,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 546,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "e72edde25afc2a2b01ceeac09dc95a10e78da7c302884fd40563a261e70cb331",
+      "sourceSha256": "5a16f1278ae8c10970a070303a2bd0f194b84216d6299584b595aabaa1f2bf45",
+      "svgSha256": "1e6fb551c775c712f50b5e3cbd41f052bec11e968f7ee1727cddb6481f2552ac"
+    },
+    "narn-vakar-v2-2e-v4": {
+      "migrated": {
+        "cells": 426,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 426,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "84958d85028364bbfdbac037b2b8ebd423702e7ed3826da2a03849a10b360055",
+      "sourceSha256": "c723d1c988c943fcfb8c4aa3c64fe2f8937aa745b4f4bea6e8af49cf476488d9",
+      "svgSha256": "de574fd9cf7d3fb3e199266d003cd8acb5a500209409d2424aef16608781cdcf"
+    },
+    "narn-varloth-v2-2e-sf": {
+      "migrated": {
+        "cells": 467,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 467,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "bdb4119d200779e2fe357177d306c9202887e5502e665fa44ec169d5a8fa7807",
+      "sourceSha256": "d8a485346994a434c88a6dc14a407966fdbbeee8946e9d467b1388d8801cc45e",
+      "svgSha256": "e3b701e622f722237bb5c6139c0732dc1bfa55d3c8260fb95cca561be54d6bd2"
+    },
+    "narn-varnic-v2-2e-sf": {
+      "migrated": {
+        "cells": 423,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 423,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "91147b985b13032b8f1186af4e33dacf6d27e4cfefb4a28b6abae7d75729496b",
+      "sourceSha256": "6f3f940f3259e52e0247d6bfafbeb2781fd1bb809ce80ca86dffaf95ba2df1db",
+      "svgSha256": "aeef8d4755eeb7f29b28efa3f589baed111cb5eb079a9a2174c5a64bb861b58f"
+    },
+    "raider-strike-carrier-v3-2e-sf": {
+      "migrated": {
+        "cells": 489,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 489,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "d6d167b8e682e0e49f5a4263c14bc55324cd8199e8bb90265cc3d28a8cdc0ac5",
+      "sourceSha256": "7abdcd13134c1740367b5eac71340f91d20b21dbfeff38f0e7eddd8cbf037647",
+      "svgSha256": "469215ff633980e4baaa4b470503e42ec4f34d9773f8e1d7d4e6c54076caec16"
+    },
+    "tfs-system-monitor-v2-2e-sf2": {
+      "migrated": {
+        "cells": 505,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 505,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "85c4baa4e4c6d34ba3deb716586c03b1c8971a926cc799de8a17793821ad9fc0",
+      "sourceSha256": "95491ce2d161fabcd03bd38ee0279ecf81e6f730b15ca8a5a8e31bffebd8f55a",
+      "svgSha256": "9d29b6ff6ce478b8e8992c8cb4bb43b9b07e52b392ffba54bfaaa330fe5af764"
+    },
+    "vorlon-planet-killer-v2-2e-sf": {
+      "migrated": {
+        "cells": 1310,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "source": {
+        "cells": 1310,
+        "minimum": 1.0,
+        "poor": 0
+      },
+      "sourceRecordSha256": "3664da1b7cb85640f034d41afb51702fee63c59a1967e4511b54767402db7d53",
+      "sourceSha256": "20f21ae7d7bbefdfafe2e4122bbaec2fbc9e6ae64583873e55f53ef978e2eb2e",
+      "svgSha256": "7e3730e507eba182c769cff392767b7183607a11fdf00c87179490de1299a3c9"
+    }
+  },
+  "threshold": 0.8,
+  "version": 1
+}

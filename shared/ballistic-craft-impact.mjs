@@ -30,8 +30,9 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const defence=(flight?data.defence:shuttleDefence(target)??{forward:8,aft:8,port:10,starboard:10})[incoming];
  if(isExplosiveMineSalvo(salvo)){
   const ew=elintAttackEffects({shooter:source,target,units,initial,disruptions,baseDefence:defence,turn}),shield=flight?shieldForAttack({attacker:{...source,...salvo.origin,kind:'ballistic'},target,turn,range:0}):null;
-  const targetNumber=defence+ballisticSalvoProfile(salvo).missileAttackBonus-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+(flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0)-(shield?.strength??0)+ballisticInterception(intercepts).total+fighterModifier;
-  const preview={direction:incoming,targetNumber,defenderId:target.owner_id,...(shield?{shield,turn}:{})};
+  const interception=ballisticInterception(intercepts),breakdown={baseDefence:defence,accuracy:ballisticSalvoProfile(salvo).missileAttackBonus,elintDefensive:-ew.defensive,defensiveEW:-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0),jinking:flight?fighterEWModifiers({attacker:source,target,range:99,ballistic:true}).targetJinking:0,shield:-(shield?.strength??0),interception:interception.total+fighterModifier};
+  const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
+  const preview={direction:incoming,targetNumber,breakdown,interception,defenderId:target.owner_id,...(shield?{shield,turn}:{})};
   const intercepted=automaticBallisticCount(salvo.count,intercepts);
   if(intercepted===salvo.count)return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true,automaticInterceptionCount:intercepted},volleys:[],craft:true};
   const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:'Captor Mine Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
@@ -43,9 +44,10 @@ export function prepareBallisticCraftAttack({salvo,source,target,units,turn,init
  const stealth=stealthDefenceModifier({stealth:!sensorBypasses(source,target)&&data?.specialRules?.stealth===true,lockedOn:guidance&&(light||ew.ownOffensive>0)&&!jammerBlocksLink(source,target,turn)});
  const warheadModifier=flight?(ballisticSalvoProfile(salvo).missileFighterModifier??0):0;
  const shield=flight?shieldForAttack({attacker:{...source,kind:'ballistic'},target,turn,range:0}):null;
- const targetNumber=defence-(sensorBypasses(source,target)?0:shield?.strength??0)+missile+warheadModifier+(light?guide:guidance?ballisticSalvoProfile(salvo).fireControl[2]+(missile?0:ew.ownOffensive+ew.offensive)+c.fireModifier:0)-ew.defensive-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0)+jinking+stealth+ballisticInterception(intercepts).total+fighterModifier;
+ const interception=ballisticInterception(intercepts),breakdown={baseDefence:defence,shield:-(sensorBypasses(source,target)?0:shield?.strength??0),missileOffensive:missile,warheadModifier,fireControl:!light&&guidance?ballisticSalvoProfile(salvo).fireControl[2]:0,offensiveEW:light?guide:guidance&&!missile?ew.ownOffensive:0,elintOffensive:!light&&guidance&&!missile?ew.offensive:0,condition:!light&&guidance?c.fireModifier:0,elintDefensive:-ew.defensive,defensiveEW:-(target.ewAllocation?.defensive??target.public_state?.ew?.defensive??0),jinking,stealth,interception:interception.total+fighterModifier};
+ const targetNumber=Object.values(breakdown).reduce((a,b)=>a+b,0);
  const intercepted=automaticBallisticCount(salvo.count,intercepts);
- const preview={direction:incoming,targetNumber,defenderId:target.owner_id,...(shield?{shield,turn}:{})};
+ const preview={direction:incoming,targetNumber,breakdown,interception,defenderId:target.owner_id,...(shield?{shield,turn}:{})};
  if(intercepted===salvo.count)return {salvo,preview,result:{roll:null,hits:0,automaticallyIntercepted:true,automaticInterceptionCount:intercepted},volleys:[],craft:true};
  const [roll]=rollDice(die,20,1,{actorId:salvo.ownerId,label:ballisticSalvoProfile(salvo).magazine?'Ship Missile Attack':ballisticSalvoProfile(salvo).id==='basic-fighter-missile'?'Basic Fighter Missile Attack':'Ballistic Torpedo Attack',unitId:source.id,targetId:target.id,attackId:salvo.id});
  return {salvo,preview,result:{roll,hits:saturationHits({count:salvo.count-intercepted,targetNumber,roll}),...(intercepted?{automaticInterceptionCount:intercepted}:{})},volleys:[],craft:true};

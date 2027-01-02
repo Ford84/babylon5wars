@@ -1,0 +1,149 @@
+{
+  "status": "Game role standard established from existing repository typography review; imported glyph mappings are role-based candidates for reconstruction, not proof of outline identity. Visual and font loading acceptance required.",
+  "stylesheet": "src/style.css",
+  "fonts": {
+    "City": {
+      "400": "public/fonts/city-regular.ttf",
+      "500": "public/fonts/city-medium.ttf"
+    },
+    "Omni Black": {
+      "400": "public/fonts/OmniBlackRegular.ttf"
+    },
+    "Engravers Gothic BT": {
+      "400": "public/fonts/EngraversGothic BT Regular.ttf"
+    },
+    "Badloc ICG": {
+      "400": "public/fonts/Badloc ICG.ttf"
+    },
+    "OCR-A BT": {
+      "400": "public/fonts/OCR-a___.ttf"
+    },
+    "City Medium Italic": {
+      "400": "public/fonts/City MediumItalic.ttf"
+    }
+  },
+  "maps": {
+    "original": {
+      "1": "City",
+      "2": "Badloc ICG",
+      "3": "Engravers Gothic BT",
+      "4": "Omni Black",
+      "7": "City"
+    },
+    "oracle": {
+      "2": "City",
+      "3": "Engravers Gothic BT",
+      "4": "Badloc ICG",
+      "5": "Omni Black",
+      "6": "OCR-A BT"
+    },
+    "mogorta": {
+      "3": "City",
+      "4": "City",
+      "5": "Engravers Gothic BT",
+      "6": "Badloc ICG",
+      "7": "Omni Black",
+      "8": "OCR-A BT"
+    },
+    "yi": {
+      "3": "OCR-A BT",
+      "4": "Engravers Gothic BT",
+      "5": "Omni Black",
+      "6": "City",
+      "7": "Badloc ICG",
+      "8": "City"
+    },
+    "varnic": {
+      "3": "City",
+      "4": "Engravers Gothic BT",
+      "5": "Badloc ICG",
+      "6": "Omni Black",
+      "7": "OCR-A BT"
+    },
+    "kobukson": {
+      "3": "Omni Black",
+      "4": "City",
+      "5": "Badloc ICG",
+      "8": "Engravers Gothic BT",
+      "9": "OCR-A BT",
+      "10": "City"
+    },
+    "legendSystems": {
+      "3": "City",
+      "4": "Badloc ICG",
+      "5": "Engravers Gothic BT",
+      "6": "Omni Black"
+    },
+    "blastLegend": {
+      "3": "City"
+    }
+  },
+  "prefixes": {
+    "original": [
+      ""
+    ],
+    "oracle": [
+      "refit-medium-laser-cannon",
+      "refit-standard-particle-beam"
+    ],
+    "mogorta": [
+      "refit-flak-cannon",
+      "flak",
+      "legend-flak"
+    ],
+    "yi": [
+      "refit-medium-blast-cannon",
+      "refit-ammo"
+    ],
+    "varnic": [
+      "heading",
+      "medium-laser",
+      "heavy-pulse",
+      "standard-particle",
+      "legend-heavy-pulse",
+      "legend-medium-laser",
+      "legend-standard-particle"
+    ],
+    "kobukson": [
+      "medium-blast",
+      "legend-medium-blast"
+    ],
+    "legendSystems": [
+      "legend-systems"
+    ],
+    "blastLegend": [
+      "blast-standard-heavy-pulse"
+    ]
+  },
+  "originalReference": {
+    "path": "public/images/civilian-freedom-station-live.svg",
+    "verifiedNativeText": true,
+    "title": "Badloc ICG 32",
+    "nameCounter": "Badloc ICG 12",
+    "weaponAndSection": "Omni Black 11.25",
+    "armour": "Engravers Gothic BT 9 / 11.25 / 6.75",
+    "hitHeading": "City 9.75",
+    "hitEntry": "City 6.75",
+    "statisticsHeading": "City 13",
+    "statisticsEntry": "City 9",
+    "hangarHeading": "City 12",
+    "legend": "City 7.5937",
+    "damageTrack": "City 5",
+    "badlocBlob": "7b60d01a69079cc931e64728ebcdf22af9146e69"
+  },
+  "authority": {
+    "reference": "docs/historical-scs/typography/centauri-accelerator-primus-v1-2e-s5.json",
+    "stylesheet": "src/style.css",
+    "policy": "Use developer-established role mapping and bundled font files, not imported glyph outlines or exported font declarations.",
+    "roles": {
+      "title": "Badloc ICG",
+      "nameCounter": "Badloc ICG",
+      "body": "City",
+      "armour": "Engravers Gothic BT",
+      "weaponNumbers": "Omni Black",
+      "sectionNames": "Omni Black",
+      "movement": "OCR-A BT",
+      "specialRules": "City Medium Italic"
+    }
+  }
+}

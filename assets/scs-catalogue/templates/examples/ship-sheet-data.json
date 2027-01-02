@@ -1,0 +1,16 @@
+{
+  "template": "standard-ship",
+  "shipData": {
+    "registryId": "raider-battlewagon-v3-2e-sf"
+  },
+  "sensorPanel": {
+    "defensiveEW": 2,
+    "targets": [
+      {
+        "target": "1",
+        "offensiveEW": 3
+      }
+    ]
+  },
+  "placements": []
+}

@@ -1,3 +1,6 @@
+import {commitFixedGateDamage,neutralFixedGateTargets,neutralGateChoice} from './fixed-gate-targets.mjs';
+import {ballisticInterceptionValue} from './ai-ballistic-value.mjs';
+export {expectedSaturationHits,saturationInterceptionValue} from './ai-ballistic-value.mjs';
 import {mergeShadowPolarityHistory} from './shadow-fighter-bombs.mjs';
 import {segmentedAttackId} from './shadow-slicer.mjs';
 import {isFullSlicer,slicerDefensiveRating} from './shadow-stage6-weapons.mjs';
@@ -28,9 +31,9 @@ import {improvedDefensiveFire} from './first-one-supplementary.mjs';
 import {weaponTechnologyOrigin,hasFirstOneCapability} from './first-one-technology.mjs';
 // Authoritative ballistic ship tier, resolved before conventional ship fire.
 // Ballistic and conventional defensive allocations share the same reserve pool.
-import {ballisticImpact} from './ballistic-weapons.mjs';
+import {ballisticDistance,ballisticImpact} from './ballistic-weapons.mjs';
 import {ballisticSalvoProfile,ballisticWeaponOrigin,isExplosiveMineSalvo} from './ballistic-profiles.mjs';
-import {ballisticOriginSource,prepareBallisticShipAttack,advanceBallisticShipAttack} from './ballistic-ship-impact.mjs';
+import {ballisticOriginSource,prepareBallisticShipAttack,advanceBallisticShipAttack,ballisticShipPreview} from './ballistic-ship-impact.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {effectiveCondition,projectTrial} from './ship-condition.mjs';
 import {checkMountArc,facingDirections} from './weapon-targeting.mjs';
@@ -73,7 +76,7 @@ function automaticBallisticIntercept(entry,reserve,units,scenario={}){
  const incoming={category:'ballistic',technologyOrigin:ballisticWeaponOrigin(entry.salvo,ah)};
  return improvedDefensiveFire({defenderProfile:dh,incomingWeapon:incoming,defensiveWeapon:weapon,attackerProfile:ah,options:scenario.firstOneRules??{}}).automaticIntercept;
 }
-export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,source:e.source,target:e.target,ballistic:true,technologyOrigin:ballisticWeaponOrigin(e.salvo,sensorProfile(e.source)),launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
+export function ballisticFighterAttacks(s,units,playerId){return incomingBallisticShips(s,units,playerId).map(e=>({id:e.salvo.id,count:e.salvo.count,...(saturationDefenceEstimate(e,s,units)??{}),source:e.source,target:e.target,ballistic:true,technologyOrigin:ballisticWeaponOrigin(e.salvo,sensorProfile(e.source)),launchHex:e.origin,interceptable:true,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null}));}
 export function ballisticDefenceView(s,units,playerId){
  return incomingBallisticShips(s,units,playerId).map(e=>({
  id:e.salvo.id,mode:e.salvo.mode,sameHexPrevious:e.origin.sameHexPrevious[e.target.id]?{shooter:e.origin.sameHexPrevious[e.target.id].target,target:e.origin.sameHexPrevious[e.target.id].shooter}:null,sourceId:e.source.id,targetId:e.target.id,sourceLabel:e.source.label,targetLabel:e.target.label,count:e.salvo.count,origin:e.salvo.origin,
@@ -100,7 +103,7 @@ export function validateBallisticDefence(s,units,playerId,{assignments=[],direct
 export function filterAfterBallistics(s){
  const spent=new Set(s.defences.flatMap(d=>(d.ballistic?.assignments??[]).map(gunKey)));
  const ships=new Map(s.ships.map(x=>[x.id,x]));
- const units=new Map([...s.ships,...(s.fighterFlights??[]),...(s.shuttles??[])].map(x=>[x.id,x]));
+ const units=new Map([...s.ships,...neutralFixedGateTargets(s),...(s.fighterFlights??[]),...(s.shuttles??[])].map(x=>[x.id,x]));
  const liveUnit=id=>active(units.get(id),s.turn);
  for(const d of s.defences)for(const a of d.ballistic?.assignments??[]){
   const t=trial(ships.get(a.shipId)),history=t.weaponReadiness?.[a.mountId]?.[a.gun];if(history)history.lastFiredTurn=s.turn;
@@ -129,6 +132,21 @@ export function filterAfterBallistics(s){
 function ballisticIntercepts(s,d,id){
  return [...(d.assignments??[]).filter(a=>a.attackId===id),...s.defences.flatMap(row=>(row.ballisticFighterModifiers?.[id]?.contributions??[]).filter(a=>a.automaticIntercept===true).map(a=>({gunId:a.groupId,base:0,automaticIntercept:true})))];
 }
+// Public terminal outcome: never expose a concealed warhead or private CSS identity.
+export function recordBallisticDispositions(s,units,results=[],css=false){
+ for(const [index,a] of (s.ballisticSalvos??[]).entries()){
+  if(a.turn!==s.turn||a.proximity&&!a.cancelled)continue;
+  const id=css?(a.publicCSSId??'salvo-'+a.turn+'-'+(index+1)):a.id;
+  if(s.journal.some(j=>j.turn===s.turn&&j.type==='ballistic_salvo_disposition'&&j.salvoId===id))continue;
+  const rows=results.filter(r=>css?(r.salvoId===id||r.salvoId?.startsWith(id+'-spread-')||r.salvoId?.startsWith(id+'-sub-')):((r.salvo.id===a.id||r.salvo.parentId===a.id)&&r.salvo.targetId===a.targetId));
+  const target=units.find(u=>u.id===a.targetId);
+  const hits=rows.reduce((n,r)=>n+(css?r.hits??0:r.result.hits??0),0);
+  const intercepted=rows.reduce((n,r)=>n+(css?r.automaticInterceptionCount??0:r.result.automaticInterceptionCount??(r.result.automaticallyIntercepted?r.salvo.count:0)),0);
+  const interceptionMiss=hits===0&&rows.some(r=>css?r.missReason==='interception_modifier':Number.isFinite(r.result.roll)&&Number.isFinite(r.preview?.targetNumber)&&r.preview.breakdown?.interception<0&&r.result.roll>r.preview.targetNumber&&r.result.roll<=r.preview.targetNumber-r.preview.breakdown.interception);
+  const disposition=a.cancelled?'cancelled':rows.length?(intercepted>=a.count&&!hits?'intercepted':hits?'hit':'missed'):!target||!active(target,s.turn)?'target_unavailable':!ballisticImpact(a,target,ballisticSalvoProfile(a)).eligible?'out_of_range':'no_eligible_impact';
+  record(s,'ballistic_salvo_disposition',{salvoId:id,sourceId:a.sourceId,targetId:a.targetId,disposition,hits,intercepted,count:a.count,...(disposition==='missed'&&interceptionMiss?{missReason:'interception_modifier'}:{}),weaponId:a.weaponId,...(!css&&a.sourceSnapshot?.kind==='fighter-flight'&&a.name?{weaponName:a.name}:{}),...(!css&&a.missileRevealed&&a.missileType?{missileType:a.missileType}:{}),...(!css&&a.mountId?{mountId:a.mountId}:{}),...(a.origin?{origin:{q:a.origin.q,r:a.origin.r}}:{}),...(!css&&a.targetAtLaunch?{targetAtLaunch:{q:a.targetAtLaunch.q,r:a.targetAtLaunch.r}}:{}),...(target&&Number.isFinite(target.q)&&Number.isFinite(target.r)?{targetAtResolution:{q:target.q,r:target.r},...(a.origin?{distance:ballisticDistance(a.origin,target)}:{})}:{}),...(!css&&(!a.missileType||a.missileRevealed)&&Number.isFinite(a.maximumTravelRange)?{maximumTravelRange:a.maximumTravelRange}:{})});
+ }
+}
 export function resolveBallisticShipTier(s,units,die){
  if(!(s.ballisticSalvos??[]).length||s.ballisticResolvedTurn===s.turn)return true;
  if(hasBattleChameleon(s)){
@@ -148,7 +166,7 @@ export function resolveBallisticShipTier(s,units,die){
    const host=isExplosiveMineSalvo(e.salvo)||e.salvo.weaponId==='confederation-photon-torpedo'||['F','P','X','C'].includes(e.salvo.missileType)?null:podCollateralHost(e.source,e.target,units,{alreadyLaunched:true});if(host&&attacks.at(-1)?.result?.automaticInterceptionCount!==e.salvo.count){const count=e.salvo.count-(attacks.at(-1)?.result?.automaticInterceptionCount??0);const a=ballisticCollateralAttack({...e,salvo:{...e.salvo,count}},units,shieldForAttack({attacker:e.origin,target:host,turn:s.turn,range:0}));attacks.push(a);record(s,'pod_ballistic_collateral',{salvoId:e.salvo.id,targetId:host.id,podId:e.target.id,hits:a.result.hits});}
   }
   for(const a of attacks)if(a.salvo.missileType==='X'&&a.result.hits>0){[a.harmRoll]=rollDice(die,6,1,{actorId:a.salvo.ownerId,unitId:a.salvo.sourceId,targetId:a.salvo.targetId,attackId:a.salvo.id,label:'HARM Sensor Disruption'});}
-  s.ballisticTier={attacks,choices:{},baseSectionInitial:structuredClone(s.baseSectionChoices??{}),initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),initialTrials:Object.fromEntries(s.ships.map(x=>[x.id,structuredClone(trial(x))])),targets:Object.fromEntries(units.filter(isBallisticCraft).map(x=>[x.id,structuredClone(x)]))};
+  s.ballisticTier={attacks,choices:{},baseSectionInitial:structuredClone(s.baseSectionChoices??{}),initial:Object.fromEntries(units.map(x=>[x.id,structuredClone(x.kind==='fighter-flight'?x:isBallisticCraft(x)?shuttleDamageState(x):trial(x).condition.damage)])),initialTrials:Object.fromEntries(units.filter(x=>x.private_state?.trial).map(x=>[x.id,structuredClone(trial(x))])),targets:Object.fromEntries(units.filter(x=>isBallisticCraft(x)||x.neutralInstallation).map(x=>[x.id,structuredClone(x)]))};
   for(const a of attacks)if(a.result.hits>0&&a.salvo.missileType){const original=s.ballisticSalvos.find(x=>x.id===a.salvo.id);if(original)original.missileRevealed=true;}
   record(s,'ballistic_attacks_rolled',{attacks:attacks.map(a=>({id:a.salvo.id,shipId:a.salvo.sourceId,targetId:a.salvo.targetId,roll:a.result.roll,hits:a.result.hits,targetNumber:a.preview.targetNumber,breakdown:a.preview.breakdown??null,...(a.result.automaticallyIntercepted?{automaticallyIntercepted:true}:{}),...(a.result.automaticInterceptionCount?{automaticInterceptionCount:a.result.automaticInterceptionCount}:{}),...(a.result.hits>0&&a.salvo.missileType?{missileType:a.salvo.missileType}:{})}))});
  }
@@ -157,7 +175,7 @@ export function resolveBallisticShipTier(s,units,die){
   const a=tier.attacks[i],target=s.ships.find(x=>x.id===a.salvo.targetId)??tier.targets[a.salvo.targetId],key=JSON.stringify([a.salvo.sourceId,a.salvo.mountId,a.salvo.targetId]);
   if(a.salvo.missileType==='F'||a.salvo.weaponId==='confederation-photon-torpedo'){
    const r=advanceFlashMissile(a,units,states,s.turn,die,ledger);if(r.baseSectionLedger)ledger=r.baseSectionLedger;tier.attacks[i]=r.attack;Object.assign(states,r.states);outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace});exposures.push(...r.exposures);
-   if(!r.complete){s.ballisticPending=r.pending;return false;}continue;
+   if(!r.complete){s.ballisticPending=r.pending;const neutral=neutralGateChoice(s,r.pending,die);if(neutral){chooseBallisticDamage(s,r.pending.actorId,{attackId:r.pending.attackId,hitIndex:r.pending.hitIndex,value:neutral.value});return resolveBallisticShipTier(s,units,die);}return false;}continue;
   }
   const options={die,choices:tier.choices[a.salvo.id]??{},baseSectionLedger:ledger,turn:s.turn};
   const source=s.ships.find(x=>x.id===a.salvo.sourceId);
@@ -165,7 +183,7 @@ export function resolveBallisticShipTier(s,units,die){
   if(a.craft&&a.salvo.mode==='normal')used.set(key,r.usedSlots);
   if(r.baseSectionLedger)ledger=r.baseSectionLedger;
   tier.attacks[i]=r.attack;states[target.id]=r.state;if(r.targetTrial)trials[target.id]=r.targetTrial;outcomes.push({attackId:a.salvo.id,targetId:target.id,trace:r.trace,...(a.harmRoll?{harmSensorLoss:a.harmRoll,effectiveTurn:s.turn+1}:{}),...(a.salvo.missileType==='C'&&a.result.hits>0?{chaff:true,chaffSource:a.salvo.sourceId}:{})});exposures.push(...r.exposures);
-  if(!r.complete){s.ballisticPending=r.pending;return false;}
+  if(!r.complete){s.ballisticPending=r.pending;const neutral=neutralGateChoice(s,r.pending,die);if(neutral){chooseBallisticDamage(s,r.pending.actorId,{attackId:r.pending.attackId,hitIndex:r.pending.hitIndex,value:neutral.value});return resolveBallisticShipTier(s,units,die);}return false;}
  }
  s.baseSectionChoices=ledger;
  for(const x of s.ships){
@@ -188,7 +206,8 @@ export function resolveBallisticShipTier(s,units,die){
    damageFormula:null,volleys:[{hitIndex:1,values:[],effectiveDice:null,damage:photon.damage}]};
   return {...o,shipId:a.salvo.sourceId,damageFormula:profile.damageDice??null,volleys:(a.volleys??[]).map(v=>({hitIndex:v.hitIndex,values:v.values??[],effectiveDice:v.effectiveDice??null,damage:v.damage}))};
  });
- record(s,'ballistic_damage_resolved',{outcomes:presented});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
+ commitFixedGateDamage(s,states);
+ recordBallisticDispositions(s,units,tier.attacks);record(s,'ballistic_damage_resolved',{outcomes:presented});s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  filterAfterBallistics(s);return true;
 }
 // All launched salvos remain simultaneous. A private umpire resolves legal
@@ -226,7 +245,8 @@ function resolveCSSBallisticTier(s,units,die){
  for(const f of s.fighterFlights??[])if(r.states[f.id]?.real){const updated=stampFighterDamage(f,r.states[f.id]?.real,s.turn);Object.assign(f,updated,r.states[f.id].realMissileEffects??{});for(const reserve of s.defences.flatMap(d=>d.fighterUpdates??[]).filter(x=>x.id===f.id)){mergeShadowPolarityHistory(f,reserve);if(reserve.lastWeaponTurn!=null)f.lastWeaponTurn=Math.max(f.lastWeaponTurn??0,reserve.lastWeaponTurn);for(const [key,value] of Object.entries(reserve.weaponHistory??{}))(f.weaponHistory??={})[key]=Math.max(f.weaponHistory?.[key]??0,value);}}
  for(const f of s.shuttles??[])if(r.states[f.id]?.real){applyShuttleDamageState(f,r.states[f.id].real,s.turn);Object.assign(f,r.states[f.id].realMissileEffects??{});}
  for(const a of s.ballisticSalvos)if(!a.proximity){a.resolved=true;if(a.missileType&&r.publicResults.some(x=>(x.salvoId===a.publicCSSId||x.salvoId?.startsWith(a.publicCSSId+'-spread-')||x.salvoId?.startsWith(a.publicCSSId+'-sub-')||x.salvoId===a.publicCSSId+'-collateral')&&(x.hits>0||x.collateralHit===true)))a.missileRevealed=true;}
- record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});
+ commitFixedGateDamage(s,Object.fromEntries(Object.entries(r.states).map(([id,row])=>[id,row.real])));
+ recordBallisticDispositions(s,units,r.publicResults,true);record(s,'css_grouped_fire',{kind:'ballistic',attacks:r.publicResults});
  s.ballisticPending=null;s.ballisticTier=null;s.ballisticResolvedTurn=s.turn;
  refreshBattleChameleons(s,effectiveCondition);filterAfterBallistics(s);return true;
 }
@@ -237,4 +257,40 @@ export function chooseBallisticDamage(s,playerId,command){
  const all=s.ballisticTier.choices[p.attackId]??={};const hit=all[p.hitIndex]??={};
  if(p.choiceType==='hitChart')hit.sideChoice=command.value;else if(p.choiceType==='regenerative')hit.regenerativeFacing=command.value;else if(p.choiceType==='system')hit.systemChoice=command.value;else if(p.choiceType==='fighterSlot')hit.fighterSlot=command.value;else if(p.choiceType==='diffuser')(hit.diffuserJournal??=[]).push(command.value);else if(p.choiceType==='rocketDiffuser')(hit.rocketDiffusers??=[]).push(command.value);else fail('Unsupported ballistic damage choice');
  s.ballisticPending=null;
+}
+
+ // AI uses only legal reserved guns and observable salvo size, never concealed warheads.
+function saturationDefenceEstimate(e,s,units){
+ if(isBallisticCraft(e.target)||chameleonDisguised(cssOf(e.target)))return null;
+ const profile=ballisticSalvoProfile(e.salvo),dice=profile.damageDice;
+ try{
+  const p=ballisticShipPreview({salvo:e.salvo,source:e.source,target:e.target,units,turn:s.turn,lastHexEntry:s.lastHexEntry??{},direction:e.aspect.choices?.[0],shieldId:e.shield.choices?.[0]?.id??e.shield.choices?.[0],firstOneRules:s.scenario?.firstOneRules??{}});
+  if(p.automaticMiss)return {targetNumber:0,step:profile.saturationStep??4,damage:1};
+  if(!p.ready||!Number.isSafeInteger(p.targetNumber))return null;
+  return {targetNumber:p.targetNumber,step:profile.saturationStep??4,damage:dice?Math.max(1,dice.count*(dice.sides+1)/2+(dice.bonus??0)):1};
+ }catch(e){if(e instanceof RangeError)return null;throw e;}
+}
+export function aiBallisticDefenceAssignments(s,units,playerId,ordinaryAssignments=[],coverage=new Map()){
+ const used=new Set(ordinaryAssignments.map(gunKey)),out=[];
+ const entries=incomingBallisticShips(s,units,playerId);
+ const estimates=new Map(entries.map(e=>[e.salvo.id,saturationDefenceEstimate(e,s,units)]));
+ const candidates=entries.flatMap(e=>reserves(s,playerId).flatMap(r=>{
+  const base=rating(e,r,units,s.turn);if(base===null)return [];
+  const defender=units.find(u=>u.id===r.shipId),h=hullProfile(trial(defender).libraryId),m=h.weaponMounts.find(m=>m.id===r.mountId),w=r.vorlon?modernShotCard(r,null):weaponForMode(h.weapons.find(w=>w.id===m.weaponId),r.mode);
+  return [{e,r,base,group:nonStackingInterceptionGroup(w),automatic:automaticBallisticIntercept(e,r,units,s.scenario)}];
+ }));
+ while(true){
+  const ranked=candidates.filter(c=>!used.has(gunKey(c.r))).map(c=>{
+   const covered=coverage.get(c.e.salvo.id)??{automatic:0,modifier:0};
+   const remaining=Math.max(0,c.e.salvo.count-covered.automatic),gain=Math.max(0,-c.base-(c.group?covered.groups?.[c.group]??0:0));
+   const estimate=estimates.get(c.e.salvo.id);
+   const score=ballisticInterceptionValue({...estimate,count:c.e.salvo.count},{modifier:covered.modifier,automatic:covered.automatic,gain:c.automatic?0:gain,automaticGain:Number(c.automatic)});
+   return {...c,gain,score};
+  }).filter(c=>c.score>0).sort((a,b)=>b.score-a.score||Number(b.automatic)-Number(a.automatic)||candidates.filter(x=>gunKey(x.r)===gunKey(a.r)&&!used.has(gunKey(x.r))).length-candidates.filter(x=>gunKey(x.r)===gunKey(b.r)&&!used.has(gunKey(x.r))).length||gunKey(a.r).localeCompare(gunKey(b.r))||a.e.salvo.id.localeCompare(b.e.salvo.id));
+  const c=ranked[0];if(!c)break;
+  const {r,e}=c,key=e.salvo.id,old=coverage.get(key)??{automatic:0,modifier:0};
+  used.add(gunKey(r));coverage.set(key,{...old,automatic:old.automatic+Number(c.automatic),modifier:old.modifier+(c.automatic?0:c.gain),groups:{...old.groups,...(!c.automatic&&c.group?{[c.group]:-c.base}:{})}});
+  out.push({shipId:r.shipId,mountId:r.mountId,gun:r.gun,...(r.slicerSegment!==undefined?{slicerSegment:r.slicerSegment}:{}),attackId:key});
+ }
+ return out;
 }

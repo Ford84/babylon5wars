@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="507.1 297.1 88.8 81.7" width="88.8" height="81.7"><g><rect x="508" y="298" width="87" height="80" fill="white" stroke="#231f20" stroke-width="0.8" id="rect1272" />
+  <text transform="translate(511.000 308) scale(1.00000 1)" font-size="8" font-family="City" fill="#231f20" id="text1273" data-field="text1273">Photon Torpedo</text>
+  <text transform="translate(511.000 318) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1274" data-field="text1274">Ballistic / Antimatter</text>
+  <text transform="translate(511.000 327) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1275" data-field="text1275">Mode: Flash</text>
+  <text transform="translate(511.000 336) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1276" data-field="text1276">Damage: 2X+10</text>
+  <text transform="translate(511.000 345) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1277" data-field="text1277">Maximum X: 10</text>
+  <text transform="translate(511.000 354) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1278" data-field="text1278">Fire Control: +4/+2/-3</text>
+  <text transform="translate(511.000 363) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1279" data-field="text1279">Spread: 4</text>
+  <text transform="translate(511.000 372) scale(1.00000 1)" font-size="7" font-family="City" fill="#231f20" id="text1280" data-field="text1280">Reload: 2 per turn</text>
+  <path d="M584 362l6 6 -6 6 -6 -6Z" stroke="#231f20" stroke-width="1" fill="white" id="path1280" />
+  <text transform="translate(581.432 370.45) scale(1.00000 1)" font-size="7.7" font-family="Engravers Gothic BT" fill="#231f20" id="text1281" data-field="text1281">4</text>
+  </g></svg>

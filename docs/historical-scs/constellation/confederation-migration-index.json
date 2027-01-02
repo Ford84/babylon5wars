@@ -1,0 +1,5433 @@
+{
+  "version": 1,
+  "hullId": "confederation-constellation-v1-2e-st",
+  "sourceSha256": "dede9be9a731642f484b2e8f98de1e948696ec0153823c0920a570a3fda2bba8",
+  "recordSha256": "0ff26af140325869e45946fe6601d74dd333d33d433623eaad5c94c4599073e8",
+  "transform": {
+    "scale": 0.85423197492163,
+    "translate": [
+      32.56269592476491,
+      106.86520376175548
+    ]
+  },
+  "systems": [
+    {
+      "id": "forward_structure",
+      "catalogueId": "forward-structure",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "forward_structure:1",
+          "xy": [
+            292.75,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:2",
+          "xy": [
+            292.75,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:3",
+          "xy": [
+            292.75,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:4",
+          "xy": [
+            286.0,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:5",
+          "xy": [
+            279.25,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:6",
+          "xy": [
+            286.0,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:7",
+          "xy": [
+            279.25,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:8",
+          "xy": [
+            286.0,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:9",
+          "xy": [
+            279.25,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:10",
+          "xy": [
+            306.25,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:11",
+          "xy": [
+            299.5,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:12",
+          "xy": [
+            306.25,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:13",
+          "xy": [
+            299.5,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:14",
+          "xy": [
+            306.25,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:15",
+          "xy": [
+            299.5,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:16",
+          "xy": [
+            326.5,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:17",
+          "xy": [
+            326.5,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:18",
+          "xy": [
+            326.5,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:19",
+          "xy": [
+            319.75,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:20",
+          "xy": [
+            313.0,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:21",
+          "xy": [
+            319.75,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:22",
+          "xy": [
+            313.0,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:23",
+          "xy": [
+            319.75,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:24",
+          "xy": [
+            313.0,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:25",
+          "xy": [
+            340.0,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:26",
+          "xy": [
+            333.25,
+            295.906
+          ]
+        },
+        {
+          "id": "forward_structure:27",
+          "xy": [
+            340.0,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:28",
+          "xy": [
+            333.25,
+            289.156
+          ]
+        },
+        {
+          "id": "forward_structure:29",
+          "xy": [
+            340.0,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:30",
+          "xy": [
+            333.25,
+            282.406
+          ]
+        },
+        {
+          "id": "forward_structure:31",
+          "xy": [
+            292.75,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:32",
+          "xy": [
+            286.0,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:33",
+          "xy": [
+            279.25,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:34",
+          "xy": [
+            306.25,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:35",
+          "xy": [
+            299.5,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:36",
+          "xy": [
+            326.5,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:37",
+          "xy": [
+            319.75,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:38",
+          "xy": [
+            313.0,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:39",
+          "xy": [
+            340.0,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:40",
+          "xy": [
+            333.25,
+            302.656
+          ]
+        },
+        {
+          "id": "forward_structure:41",
+          "xy": [
+            279.25,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:42",
+          "xy": [
+            286.0,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:43",
+          "xy": [
+            292.75,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:44",
+          "xy": [
+            299.5,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:45",
+          "xy": [
+            306.25,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:46",
+          "xy": [
+            313.0,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:47",
+          "xy": [
+            319.75,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:48",
+          "xy": [
+            326.5,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:49",
+          "xy": [
+            333.25,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:50",
+          "xy": [
+            340.0,
+            275.656
+          ]
+        },
+        {
+          "id": "forward_structure:51",
+          "xy": [
+            279.25,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:52",
+          "xy": [
+            286.0,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:53",
+          "xy": [
+            292.75,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:54",
+          "xy": [
+            299.5,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:55",
+          "xy": [
+            306.25,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:56",
+          "xy": [
+            313.0,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:57",
+          "xy": [
+            319.75,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:58",
+          "xy": [
+            326.5,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:59",
+          "xy": [
+            333.25,
+            268.906
+          ]
+        },
+        {
+          "id": "forward_structure:60",
+          "xy": [
+            340.0,
+            268.906
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aft_structure",
+      "catalogueId": "aft-structure",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "aft_structure:1",
+          "xy": [
+            293.25,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:2",
+          "xy": [
+            293.25,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:3",
+          "xy": [
+            293.25,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:4",
+          "xy": [
+            286.5,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:5",
+          "xy": [
+            279.75,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:6",
+          "xy": [
+            286.5,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:7",
+          "xy": [
+            279.75,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:8",
+          "xy": [
+            286.5,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:9",
+          "xy": [
+            279.75,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:10",
+          "xy": [
+            306.75,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:11",
+          "xy": [
+            300.0,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:12",
+          "xy": [
+            306.75,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:13",
+          "xy": [
+            300.0,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:14",
+          "xy": [
+            306.75,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:15",
+          "xy": [
+            300.0,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:16",
+          "xy": [
+            327.0,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:17",
+          "xy": [
+            327.0,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:18",
+          "xy": [
+            327.0,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:19",
+          "xy": [
+            320.25,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:20",
+          "xy": [
+            313.5,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:21",
+          "xy": [
+            320.25,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:22",
+          "xy": [
+            313.5,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:23",
+          "xy": [
+            320.25,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:24",
+          "xy": [
+            313.5,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:25",
+          "xy": [
+            340.5,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:26",
+          "xy": [
+            333.75,
+            525.359
+          ]
+        },
+        {
+          "id": "aft_structure:27",
+          "xy": [
+            340.5,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:28",
+          "xy": [
+            333.75,
+            518.609
+          ]
+        },
+        {
+          "id": "aft_structure:29",
+          "xy": [
+            340.5,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:30",
+          "xy": [
+            333.75,
+            511.859
+          ]
+        },
+        {
+          "id": "aft_structure:31",
+          "xy": [
+            279.75,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:32",
+          "xy": [
+            286.5,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:33",
+          "xy": [
+            293.25,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:34",
+          "xy": [
+            300.0,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:35",
+          "xy": [
+            306.75,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:36",
+          "xy": [
+            313.5,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:37",
+          "xy": [
+            320.25,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:38",
+          "xy": [
+            327.0,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:39",
+          "xy": [
+            333.75,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:40",
+          "xy": [
+            340.5,
+            505.109
+          ]
+        },
+        {
+          "id": "aft_structure:41",
+          "xy": [
+            279.75,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:42",
+          "xy": [
+            286.5,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:43",
+          "xy": [
+            293.25,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:44",
+          "xy": [
+            300.0,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:45",
+          "xy": [
+            306.75,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:46",
+          "xy": [
+            313.5,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:47",
+          "xy": [
+            320.25,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:48",
+          "xy": [
+            327.0,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:49",
+          "xy": [
+            333.75,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:50",
+          "xy": [
+            340.5,
+            498.359
+          ]
+        },
+        {
+          "id": "aft_structure:51",
+          "xy": [
+            279.75,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:52",
+          "xy": [
+            286.5,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:53",
+          "xy": [
+            293.25,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:54",
+          "xy": [
+            300.0,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:55",
+          "xy": [
+            306.75,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:56",
+          "xy": [
+            313.5,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:57",
+          "xy": [
+            320.25,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:58",
+          "xy": [
+            327.0,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:59",
+          "xy": [
+            333.75,
+            491.609
+          ]
+        },
+        {
+          "id": "aft_structure:60",
+          "xy": [
+            340.5,
+            491.609
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primary_structure",
+      "catalogueId": "primary-structure",
+      "armour": 3,
+      "cells": [
+        {
+          "id": "primary_structure:1",
+          "xy": [
+            300.023,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:2",
+          "xy": [
+            300.023,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:3",
+          "xy": [
+            300.023,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:4",
+          "xy": [
+            293.273,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:5",
+          "xy": [
+            286.523,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:6",
+          "xy": [
+            293.273,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:7",
+          "xy": [
+            286.523,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:8",
+          "xy": [
+            293.273,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:9",
+          "xy": [
+            286.523,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:10",
+          "xy": [
+            313.523,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:11",
+          "xy": [
+            306.773,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:12",
+          "xy": [
+            313.523,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:13",
+          "xy": [
+            306.773,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:14",
+          "xy": [
+            313.523,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:15",
+          "xy": [
+            306.773,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:16",
+          "xy": [
+            333.773,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:17",
+          "xy": [
+            333.773,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:18",
+          "xy": [
+            333.773,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:19",
+          "xy": [
+            327.023,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:20",
+          "xy": [
+            320.273,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:21",
+          "xy": [
+            327.023,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:22",
+          "xy": [
+            320.273,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:23",
+          "xy": [
+            327.023,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:24",
+          "xy": [
+            320.273,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:25",
+          "xy": [
+            347.273,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:26",
+          "xy": [
+            340.523,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:27",
+          "xy": [
+            347.273,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:28",
+          "xy": [
+            340.523,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:29",
+          "xy": [
+            347.273,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:30",
+          "xy": [
+            340.523,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:31",
+          "xy": [
+            279.773,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:32",
+          "xy": [
+            273.023,
+            457.523
+          ]
+        },
+        {
+          "id": "primary_structure:33",
+          "xy": [
+            279.773,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:34",
+          "xy": [
+            273.023,
+            450.773
+          ]
+        },
+        {
+          "id": "primary_structure:35",
+          "xy": [
+            279.773,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:36",
+          "xy": [
+            273.023,
+            444.023
+          ]
+        },
+        {
+          "id": "primary_structure:37",
+          "xy": [
+            273.023,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:38",
+          "xy": [
+            279.773,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:39",
+          "xy": [
+            286.523,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:40",
+          "xy": [
+            293.273,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:41",
+          "xy": [
+            300.023,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:42",
+          "xy": [
+            306.773,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:43",
+          "xy": [
+            313.523,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:44",
+          "xy": [
+            320.273,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:45",
+          "xy": [
+            327.023,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:46",
+          "xy": [
+            333.773,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:47",
+          "xy": [
+            340.523,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:48",
+          "xy": [
+            347.273,
+            437.273
+          ]
+        },
+        {
+          "id": "primary_structure:49",
+          "xy": [
+            273.023,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:50",
+          "xy": [
+            279.773,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:51",
+          "xy": [
+            286.523,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:52",
+          "xy": [
+            293.273,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:53",
+          "xy": [
+            300.023,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:54",
+          "xy": [
+            306.773,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:55",
+          "xy": [
+            313.523,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:56",
+          "xy": [
+            320.273,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:57",
+          "xy": [
+            327.023,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:58",
+          "xy": [
+            333.773,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:59",
+          "xy": [
+            340.523,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:60",
+          "xy": [
+            347.273,
+            430.523
+          ]
+        },
+        {
+          "id": "primary_structure:61",
+          "xy": [
+            273.023,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:62",
+          "xy": [
+            279.773,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:63",
+          "xy": [
+            286.523,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:64",
+          "xy": [
+            293.273,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:65",
+          "xy": [
+            300.023,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:66",
+          "xy": [
+            306.773,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:67",
+          "xy": [
+            313.523,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:68",
+          "xy": [
+            320.273,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:69",
+          "xy": [
+            327.023,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:70",
+          "xy": [
+            333.773,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:71",
+          "xy": [
+            340.523,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:72",
+          "xy": [
+            347.273,
+            423.773
+          ]
+        },
+        {
+          "id": "primary_structure:73",
+          "xy": [
+            273.023,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:74",
+          "xy": [
+            279.773,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:75",
+          "xy": [
+            286.523,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:76",
+          "xy": [
+            293.273,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:77",
+          "xy": [
+            300.023,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:78",
+          "xy": [
+            306.773,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:79",
+          "xy": [
+            313.523,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:80",
+          "xy": [
+            320.273,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:81",
+          "xy": [
+            327.023,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:82",
+          "xy": [
+            333.773,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:83",
+          "xy": [
+            340.523,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:84",
+          "xy": [
+            347.273,
+            417.023
+          ]
+        },
+        {
+          "id": "primary_structure:85",
+          "xy": [
+            273.023,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:86",
+          "xy": [
+            279.773,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:87",
+          "xy": [
+            286.523,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:88",
+          "xy": [
+            293.273,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:89",
+          "xy": [
+            300.023,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:90",
+          "xy": [
+            306.773,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:91",
+          "xy": [
+            313.523,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:92",
+          "xy": [
+            320.273,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:93",
+          "xy": [
+            327.023,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:94",
+          "xy": [
+            333.773,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:95",
+          "xy": [
+            340.523,
+            410.273
+          ]
+        },
+        {
+          "id": "primary_structure:96",
+          "xy": [
+            347.273,
+            410.273
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "catalogueId": "impulse-engine",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "engine:1",
+          "xy": [
+            228.198,
+            436.633
+          ]
+        },
+        {
+          "id": "engine:2",
+          "xy": [
+            234.948,
+            436.633
+          ]
+        },
+        {
+          "id": "engine:3",
+          "xy": [
+            234.948,
+            423.133
+          ]
+        },
+        {
+          "id": "engine:4",
+          "xy": [
+            241.698,
+            423.133
+          ]
+        },
+        {
+          "id": "engine:5",
+          "xy": [
+            228.198,
+            423.133
+          ]
+        },
+        {
+          "id": "engine:6",
+          "xy": [
+            234.948,
+            429.883
+          ]
+        },
+        {
+          "id": "engine:7",
+          "xy": [
+            241.698,
+            429.883
+          ]
+        },
+        {
+          "id": "engine:8",
+          "xy": [
+            228.198,
+            429.883
+          ]
+        },
+        {
+          "id": "engine:9",
+          "xy": [
+            221.448,
+            423.133
+          ]
+        },
+        {
+          "id": "engine:10",
+          "xy": [
+            221.448,
+            429.883
+          ]
+        },
+        {
+          "id": "engine:11",
+          "xy": [
+            241.698,
+            436.633
+          ]
+        },
+        {
+          "id": "engine:12",
+          "xy": [
+            221.448,
+            436.633
+          ]
+        },
+        {
+          "id": "engine:13",
+          "xy": [
+            221.448,
+            443.383
+          ]
+        },
+        {
+          "id": "engine:14",
+          "xy": [
+            228.198,
+            443.383
+          ]
+        },
+        {
+          "id": "engine:15",
+          "xy": [
+            234.948,
+            443.383
+          ]
+        },
+        {
+          "id": "engine:16",
+          "xy": [
+            241.698,
+            443.383
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reactor",
+      "catalogueId": "reactor",
+      "armour": 4,
+      "cells": [
+        {
+          "id": "reactor:1",
+          "xy": [
+            376.125,
+            428.284
+          ]
+        },
+        {
+          "id": "reactor:2",
+          "xy": [
+            382.875,
+            428.284
+          ]
+        },
+        {
+          "id": "reactor:3",
+          "xy": [
+            389.625,
+            428.284
+          ]
+        },
+        {
+          "id": "reactor:4",
+          "xy": [
+            396.375,
+            428.284
+          ]
+        },
+        {
+          "id": "reactor:5",
+          "xy": [
+            403.125,
+            428.284
+          ]
+        },
+        {
+          "id": "reactor:6",
+          "xy": [
+            376.125,
+            435.034
+          ]
+        },
+        {
+          "id": "reactor:7",
+          "xy": [
+            382.875,
+            435.034
+          ]
+        },
+        {
+          "id": "reactor:8",
+          "xy": [
+            389.625,
+            435.034
+          ]
+        },
+        {
+          "id": "reactor:9",
+          "xy": [
+            396.375,
+            435.034
+          ]
+        },
+        {
+          "id": "reactor:10",
+          "xy": [
+            403.125,
+            435.034
+          ]
+        },
+        {
+          "id": "reactor:11",
+          "xy": [
+            376.125,
+            441.784
+          ]
+        },
+        {
+          "id": "reactor:12",
+          "xy": [
+            382.875,
+            441.784
+          ]
+        },
+        {
+          "id": "reactor:13",
+          "xy": [
+            389.625,
+            441.784
+          ]
+        },
+        {
+          "id": "reactor:14",
+          "xy": [
+            396.375,
+            441.784
+          ]
+        },
+        {
+          "id": "reactor:15",
+          "xy": [
+            403.125,
+            441.784
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sensors",
+      "catalogueId": "sensors",
+      "armour": 3,
+      "cells": [
+        {
+          "id": "sensors:1",
+          "xy": [
+            221.568,
+            379.168
+          ]
+        },
+        {
+          "id": "sensors:2",
+          "xy": [
+            228.319,
+            379.168
+          ]
+        },
+        {
+          "id": "sensors:3",
+          "xy": [
+            235.069,
+            379.168
+          ]
+        },
+        {
+          "id": "sensors:4",
+          "xy": [
+            221.568,
+            385.918
+          ]
+        },
+        {
+          "id": "sensors:5",
+          "xy": [
+            228.319,
+            385.918
+          ]
+        },
+        {
+          "id": "sensors:6",
+          "xy": [
+            235.069,
+            385.918
+          ]
+        }
+      ]
+    },
+    {
+      "id": "command",
+      "catalogueId": "command-control",
+      "armour": 4,
+      "cells": [
+        {
+          "id": "command:1",
+          "xy": [
+            302.875,
+            379.058
+          ]
+        },
+        {
+          "id": "command:2",
+          "xy": [
+            302.875,
+            372.308
+          ]
+        },
+        {
+          "id": "command:3",
+          "xy": [
+            309.625,
+            379.058
+          ]
+        },
+        {
+          "id": "command:4",
+          "xy": [
+            309.625,
+            372.308
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hangar",
+      "catalogueId": "hangar",
+      "armour": 3,
+      "cells": [
+        {
+          "id": "hangar:1",
+          "xy": [
+            389.185,
+            475.109
+          ]
+        },
+        {
+          "id": "hangar:2",
+          "xy": [
+            382.435,
+            475.109
+          ]
+        },
+        {
+          "id": "hangar:3",
+          "xy": [
+            395.935,
+            475.109
+          ]
+        },
+        {
+          "id": "hangar:4",
+          "xy": [
+            382.435,
+            481.859
+          ]
+        },
+        {
+          "id": "hangar:5",
+          "xy": [
+            389.185,
+            481.859
+          ]
+        },
+        {
+          "id": "hangar:6",
+          "xy": [
+            395.935,
+            481.859
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jump_aft_centre",
+      "catalogueId": "jump-engine",
+      "armour": 5,
+      "cells": [
+        {
+          "id": "jump_aft_centre:1",
+          "xy": [
+            306.0,
+            645.0
+          ]
+        },
+        {
+          "id": "jump_aft_centre:2",
+          "xy": [
+            312.75,
+            645.0
+          ]
+        },
+        {
+          "id": "jump_aft_centre:3",
+          "xy": [
+            319.5,
+            645.0
+          ]
+        },
+        {
+          "id": "jump_aft_centre:4",
+          "xy": [
+            326.25,
+            645.0
+          ]
+        },
+        {
+          "id": "jump_aft_centre:5",
+          "xy": [
+            333.0,
+            645.0
+          ]
+        },
+        {
+          "id": "jump_aft_centre:6",
+          "xy": [
+            339.75,
+            645.0
+          ]
+        },
+        {
+          "id": "jump_aft_centre:7",
+          "xy": [
+            346.5,
+            645.0
+          ]
+        },
+        {
+          "id": "jump_aft_centre:8",
+          "xy": [
+            306.0,
+            651.75
+          ]
+        },
+        {
+          "id": "jump_aft_centre:9",
+          "xy": [
+            312.75,
+            651.75
+          ]
+        },
+        {
+          "id": "jump_aft_centre:10",
+          "xy": [
+            319.5,
+            651.75
+          ]
+        },
+        {
+          "id": "jump_aft_centre:11",
+          "xy": [
+            326.25,
+            651.75
+          ]
+        },
+        {
+          "id": "jump_aft_centre:12",
+          "xy": [
+            333.0,
+            651.75
+          ]
+        },
+        {
+          "id": "jump_aft_centre:13",
+          "xy": [
+            339.75,
+            651.75
+          ]
+        },
+        {
+          "id": "jump_aft_centre:14",
+          "xy": [
+            346.5,
+            651.75
+          ]
+        },
+        {
+          "id": "jump_aft_centre:15",
+          "xy": [
+            306.0,
+            658.5
+          ]
+        },
+        {
+          "id": "jump_aft_centre:16",
+          "xy": [
+            312.75,
+            658.5
+          ]
+        },
+        {
+          "id": "jump_aft_centre:17",
+          "xy": [
+            319.5,
+            658.5
+          ]
+        },
+        {
+          "id": "jump_aft_centre:18",
+          "xy": [
+            326.25,
+            658.5
+          ]
+        },
+        {
+          "id": "jump_aft_centre:19",
+          "xy": [
+            333.0,
+            658.5
+          ]
+        },
+        {
+          "id": "jump_aft_centre:20",
+          "xy": [
+            339.75,
+            658.5
+          ]
+        },
+        {
+          "id": "jump_aft_centre:21",
+          "xy": [
+            346.5,
+            658.5
+          ]
+        },
+        {
+          "id": "jump_aft_centre:22",
+          "xy": [
+            306.0,
+            665.25
+          ]
+        },
+        {
+          "id": "jump_aft_centre:23",
+          "xy": [
+            312.75,
+            665.25
+          ]
+        },
+        {
+          "id": "jump_aft_centre:24",
+          "xy": [
+            319.5,
+            665.25
+          ]
+        },
+        {
+          "id": "jump_aft_centre:25",
+          "xy": [
+            326.25,
+            665.25
+          ]
+        },
+        {
+          "id": "jump_aft_centre:26",
+          "xy": [
+            333.0,
+            665.25
+          ]
+        },
+        {
+          "id": "jump_aft_centre:27",
+          "xy": [
+            339.75,
+            665.25
+          ]
+        },
+        {
+          "id": "jump_aft_centre:28",
+          "xy": [
+            346.5,
+            665.25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tractor",
+      "catalogueId": "tractor",
+      "armour": 3,
+      "cells": [
+        {
+          "id": "tractor:1",
+          "xy": [
+            229.61,
+            489.539
+          ]
+        },
+        {
+          "id": "tractor:2",
+          "xy": [
+            222.86,
+            489.539
+          ]
+        },
+        {
+          "id": "tractor:3",
+          "xy": [
+            236.36,
+            489.539
+          ]
+        },
+        {
+          "id": "tractor:4",
+          "xy": [
+            243.11,
+            489.539
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aft_thrust_1",
+      "catalogueId": "thruster",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "aft_thrust_1:1",
+          "xy": [
+            262.349,
+            578.421
+          ]
+        },
+        {
+          "id": "aft_thrust_1:2",
+          "xy": [
+            262.349,
+            571.671
+          ]
+        },
+        {
+          "id": "aft_thrust_1:3",
+          "xy": [
+            262.349,
+            585.171
+          ]
+        },
+        {
+          "id": "aft_thrust_1:4",
+          "xy": [
+            269.099,
+            578.421
+          ]
+        },
+        {
+          "id": "aft_thrust_1:5",
+          "xy": [
+            269.099,
+            571.671
+          ]
+        },
+        {
+          "id": "aft_thrust_1:6",
+          "xy": [
+            269.099,
+            585.171
+          ]
+        },
+        {
+          "id": "aft_thrust_1:7",
+          "xy": [
+            275.85,
+            578.421
+          ]
+        },
+        {
+          "id": "aft_thrust_1:8",
+          "xy": [
+            275.85,
+            571.671
+          ]
+        },
+        {
+          "id": "aft_thrust_1:9",
+          "xy": [
+            275.85,
+            585.171
+          ]
+        },
+        {
+          "id": "aft_thrust_1:10",
+          "xy": [
+            255.599,
+            585.171
+          ]
+        },
+        {
+          "id": "aft_thrust_1:11",
+          "xy": [
+            255.599,
+            578.421
+          ]
+        },
+        {
+          "id": "aft_thrust_1:12",
+          "xy": [
+            255.599,
+            571.671
+          ]
+        },
+        {
+          "id": "aft_thrust_1:13",
+          "xy": [
+            255.599,
+            591.921
+          ]
+        },
+        {
+          "id": "aft_thrust_1:14",
+          "xy": [
+            262.349,
+            591.921
+          ]
+        },
+        {
+          "id": "aft_thrust_1:15",
+          "xy": [
+            269.099,
+            591.921
+          ]
+        },
+        {
+          "id": "aft_thrust_1:16",
+          "xy": [
+            275.849,
+            591.921
+          ]
+        },
+        {
+          "id": "aft_thrust_1:17",
+          "xy": [
+            255.599,
+            598.671
+          ]
+        },
+        {
+          "id": "aft_thrust_1:18",
+          "xy": [
+            262.349,
+            598.671
+          ]
+        },
+        {
+          "id": "aft_thrust_1:19",
+          "xy": [
+            269.099,
+            598.671
+          ]
+        },
+        {
+          "id": "aft_thrust_1:20",
+          "xy": [
+            275.849,
+            598.671
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aft_thrust_2",
+      "catalogueId": "thruster",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "aft_thrust_2:1",
+          "xy": [
+            343.341,
+            578.421
+          ]
+        },
+        {
+          "id": "aft_thrust_2:2",
+          "xy": [
+            343.341,
+            571.671
+          ]
+        },
+        {
+          "id": "aft_thrust_2:3",
+          "xy": [
+            343.341,
+            585.171
+          ]
+        },
+        {
+          "id": "aft_thrust_2:4",
+          "xy": [
+            350.092,
+            578.421
+          ]
+        },
+        {
+          "id": "aft_thrust_2:5",
+          "xy": [
+            350.092,
+            571.671
+          ]
+        },
+        {
+          "id": "aft_thrust_2:6",
+          "xy": [
+            350.092,
+            585.171
+          ]
+        },
+        {
+          "id": "aft_thrust_2:7",
+          "xy": [
+            356.842,
+            578.421
+          ]
+        },
+        {
+          "id": "aft_thrust_2:8",
+          "xy": [
+            356.842,
+            571.671
+          ]
+        },
+        {
+          "id": "aft_thrust_2:9",
+          "xy": [
+            356.842,
+            585.171
+          ]
+        },
+        {
+          "id": "aft_thrust_2:10",
+          "xy": [
+            363.591,
+            585.171
+          ]
+        },
+        {
+          "id": "aft_thrust_2:11",
+          "xy": [
+            363.591,
+            578.421
+          ]
+        },
+        {
+          "id": "aft_thrust_2:12",
+          "xy": [
+            363.591,
+            571.671
+          ]
+        },
+        {
+          "id": "aft_thrust_2:13",
+          "xy": [
+            343.341,
+            591.921
+          ]
+        },
+        {
+          "id": "aft_thrust_2:14",
+          "xy": [
+            350.091,
+            591.921
+          ]
+        },
+        {
+          "id": "aft_thrust_2:15",
+          "xy": [
+            356.841,
+            591.921
+          ]
+        },
+        {
+          "id": "aft_thrust_2:16",
+          "xy": [
+            363.591,
+            591.921
+          ]
+        },
+        {
+          "id": "aft_thrust_2:17",
+          "xy": [
+            343.341,
+            598.671
+          ]
+        },
+        {
+          "id": "aft_thrust_2:18",
+          "xy": [
+            350.091,
+            598.671
+          ]
+        },
+        {
+          "id": "aft_thrust_2:19",
+          "xy": [
+            356.841,
+            598.671
+          ]
+        },
+        {
+          "id": "aft_thrust_2:20",
+          "xy": [
+            363.591,
+            598.671
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warp_1",
+      "catalogueId": "warp-engine",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "warp_1:1",
+          "xy": [
+            198.436,
+            570.272
+          ]
+        },
+        {
+          "id": "warp_1:2",
+          "xy": [
+            205.186,
+            570.272
+          ]
+        },
+        {
+          "id": "warp_1:3",
+          "xy": [
+            198.436,
+            556.772
+          ]
+        },
+        {
+          "id": "warp_1:4",
+          "xy": [
+            198.436,
+            563.522
+          ]
+        },
+        {
+          "id": "warp_1:5",
+          "xy": [
+            205.186,
+            556.772
+          ]
+        },
+        {
+          "id": "warp_1:6",
+          "xy": [
+            205.186,
+            563.522
+          ]
+        },
+        {
+          "id": "warp_1:7",
+          "xy": [
+            198.436,
+            590.522
+          ]
+        },
+        {
+          "id": "warp_1:8",
+          "xy": [
+            205.186,
+            590.522
+          ]
+        },
+        {
+          "id": "warp_1:9",
+          "xy": [
+            198.436,
+            577.022
+          ]
+        },
+        {
+          "id": "warp_1:10",
+          "xy": [
+            198.436,
+            583.772
+          ]
+        },
+        {
+          "id": "warp_1:11",
+          "xy": [
+            205.186,
+            577.022
+          ]
+        },
+        {
+          "id": "warp_1:12",
+          "xy": [
+            205.186,
+            583.772
+          ]
+        },
+        {
+          "id": "warp_1:13",
+          "xy": [
+            198.436,
+            610.772
+          ]
+        },
+        {
+          "id": "warp_1:14",
+          "xy": [
+            205.186,
+            610.772
+          ]
+        },
+        {
+          "id": "warp_1:15",
+          "xy": [
+            198.436,
+            597.272
+          ]
+        },
+        {
+          "id": "warp_1:16",
+          "xy": [
+            198.436,
+            604.022
+          ]
+        },
+        {
+          "id": "warp_1:17",
+          "xy": [
+            205.186,
+            597.272
+          ]
+        },
+        {
+          "id": "warp_1:18",
+          "xy": [
+            205.186,
+            604.022
+          ]
+        },
+        {
+          "id": "warp_1:19",
+          "xy": [
+            198.436,
+            631.022
+          ]
+        },
+        {
+          "id": "warp_1:20",
+          "xy": [
+            205.186,
+            631.022
+          ]
+        },
+        {
+          "id": "warp_1:21",
+          "xy": [
+            198.436,
+            617.522
+          ]
+        },
+        {
+          "id": "warp_1:22",
+          "xy": [
+            198.436,
+            624.272
+          ]
+        },
+        {
+          "id": "warp_1:23",
+          "xy": [
+            205.186,
+            617.522
+          ]
+        },
+        {
+          "id": "warp_1:24",
+          "xy": [
+            205.186,
+            624.272
+          ]
+        },
+        {
+          "id": "warp_1:25",
+          "xy": [
+            198.436,
+            637.769
+          ]
+        },
+        {
+          "id": "warp_1:26",
+          "xy": [
+            205.186,
+            637.769
+          ]
+        },
+        {
+          "id": "warp_1:27",
+          "xy": [
+            191.686,
+            637.769
+          ]
+        },
+        {
+          "id": "warp_1:28",
+          "xy": [
+            191.686,
+            631.019
+          ]
+        },
+        {
+          "id": "warp_1:29",
+          "xy": [
+            191.686,
+            624.269
+          ]
+        },
+        {
+          "id": "warp_1:30",
+          "xy": [
+            191.686,
+            617.519
+          ]
+        },
+        {
+          "id": "warp_1:31",
+          "xy": [
+            191.686,
+            610.769
+          ]
+        },
+        {
+          "id": "warp_1:32",
+          "xy": [
+            191.686,
+            604.019
+          ]
+        },
+        {
+          "id": "warp_1:33",
+          "xy": [
+            191.686,
+            597.269
+          ]
+        },
+        {
+          "id": "warp_1:34",
+          "xy": [
+            191.686,
+            590.519
+          ]
+        },
+        {
+          "id": "warp_1:35",
+          "xy": [
+            191.686,
+            583.769
+          ]
+        },
+        {
+          "id": "warp_1:36",
+          "xy": [
+            191.686,
+            577.019
+          ]
+        },
+        {
+          "id": "warp_1:37",
+          "xy": [
+            191.686,
+            570.269
+          ]
+        },
+        {
+          "id": "warp_1:38",
+          "xy": [
+            191.686,
+            563.519
+          ]
+        },
+        {
+          "id": "warp_1:39",
+          "xy": [
+            191.686,
+            556.769
+          ]
+        },
+        {
+          "id": "warp_1:40",
+          "xy": [
+            191.686,
+            644.519
+          ]
+        },
+        {
+          "id": "warp_1:41",
+          "xy": [
+            198.436,
+            644.519
+          ]
+        },
+        {
+          "id": "warp_1:42",
+          "xy": [
+            205.186,
+            644.519
+          ]
+        },
+        {
+          "id": "warp_1:43",
+          "xy": [
+            191.686,
+            651.269
+          ]
+        },
+        {
+          "id": "warp_1:44",
+          "xy": [
+            198.436,
+            651.269
+          ]
+        },
+        {
+          "id": "warp_1:45",
+          "xy": [
+            205.186,
+            651.269
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warp_2",
+      "catalogueId": "warp-engine",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "warp_2:1",
+          "xy": [
+            229.081,
+            570.272
+          ]
+        },
+        {
+          "id": "warp_2:2",
+          "xy": [
+            235.831,
+            570.272
+          ]
+        },
+        {
+          "id": "warp_2:3",
+          "xy": [
+            229.081,
+            556.772
+          ]
+        },
+        {
+          "id": "warp_2:4",
+          "xy": [
+            229.081,
+            563.522
+          ]
+        },
+        {
+          "id": "warp_2:5",
+          "xy": [
+            235.831,
+            556.772
+          ]
+        },
+        {
+          "id": "warp_2:6",
+          "xy": [
+            235.831,
+            563.522
+          ]
+        },
+        {
+          "id": "warp_2:7",
+          "xy": [
+            229.081,
+            590.522
+          ]
+        },
+        {
+          "id": "warp_2:8",
+          "xy": [
+            235.831,
+            590.522
+          ]
+        },
+        {
+          "id": "warp_2:9",
+          "xy": [
+            229.081,
+            577.022
+          ]
+        },
+        {
+          "id": "warp_2:10",
+          "xy": [
+            229.081,
+            583.772
+          ]
+        },
+        {
+          "id": "warp_2:11",
+          "xy": [
+            235.831,
+            577.022
+          ]
+        },
+        {
+          "id": "warp_2:12",
+          "xy": [
+            235.831,
+            583.772
+          ]
+        },
+        {
+          "id": "warp_2:13",
+          "xy": [
+            229.081,
+            610.772
+          ]
+        },
+        {
+          "id": "warp_2:14",
+          "xy": [
+            235.831,
+            610.772
+          ]
+        },
+        {
+          "id": "warp_2:15",
+          "xy": [
+            229.081,
+            597.272
+          ]
+        },
+        {
+          "id": "warp_2:16",
+          "xy": [
+            229.081,
+            604.022
+          ]
+        },
+        {
+          "id": "warp_2:17",
+          "xy": [
+            235.831,
+            597.272
+          ]
+        },
+        {
+          "id": "warp_2:18",
+          "xy": [
+            235.831,
+            604.022
+          ]
+        },
+        {
+          "id": "warp_2:19",
+          "xy": [
+            229.081,
+            631.022
+          ]
+        },
+        {
+          "id": "warp_2:20",
+          "xy": [
+            235.831,
+            631.022
+          ]
+        },
+        {
+          "id": "warp_2:21",
+          "xy": [
+            229.081,
+            617.522
+          ]
+        },
+        {
+          "id": "warp_2:22",
+          "xy": [
+            229.081,
+            624.272
+          ]
+        },
+        {
+          "id": "warp_2:23",
+          "xy": [
+            235.831,
+            617.522
+          ]
+        },
+        {
+          "id": "warp_2:24",
+          "xy": [
+            235.831,
+            624.272
+          ]
+        },
+        {
+          "id": "warp_2:25",
+          "xy": [
+            229.081,
+            637.769
+          ]
+        },
+        {
+          "id": "warp_2:26",
+          "xy": [
+            235.831,
+            637.769
+          ]
+        },
+        {
+          "id": "warp_2:27",
+          "xy": [
+            242.581,
+            637.769
+          ]
+        },
+        {
+          "id": "warp_2:28",
+          "xy": [
+            242.581,
+            631.019
+          ]
+        },
+        {
+          "id": "warp_2:29",
+          "xy": [
+            242.581,
+            624.269
+          ]
+        },
+        {
+          "id": "warp_2:30",
+          "xy": [
+            242.581,
+            617.519
+          ]
+        },
+        {
+          "id": "warp_2:31",
+          "xy": [
+            242.581,
+            610.769
+          ]
+        },
+        {
+          "id": "warp_2:32",
+          "xy": [
+            242.581,
+            604.019
+          ]
+        },
+        {
+          "id": "warp_2:33",
+          "xy": [
+            242.581,
+            597.269
+          ]
+        },
+        {
+          "id": "warp_2:34",
+          "xy": [
+            242.581,
+            590.519
+          ]
+        },
+        {
+          "id": "warp_2:35",
+          "xy": [
+            242.581,
+            583.769
+          ]
+        },
+        {
+          "id": "warp_2:36",
+          "xy": [
+            242.581,
+            577.019
+          ]
+        },
+        {
+          "id": "warp_2:37",
+          "xy": [
+            242.581,
+            570.269
+          ]
+        },
+        {
+          "id": "warp_2:38",
+          "xy": [
+            242.581,
+            563.519
+          ]
+        },
+        {
+          "id": "warp_2:39",
+          "xy": [
+            242.581,
+            556.769
+          ]
+        },
+        {
+          "id": "warp_2:40",
+          "xy": [
+            229.081,
+            644.519
+          ]
+        },
+        {
+          "id": "warp_2:41",
+          "xy": [
+            235.831,
+            644.519
+          ]
+        },
+        {
+          "id": "warp_2:42",
+          "xy": [
+            242.581,
+            644.519
+          ]
+        },
+        {
+          "id": "warp_2:43",
+          "xy": [
+            229.081,
+            651.269
+          ]
+        },
+        {
+          "id": "warp_2:44",
+          "xy": [
+            235.831,
+            651.269
+          ]
+        },
+        {
+          "id": "warp_2:45",
+          "xy": [
+            242.581,
+            651.269
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warp_3",
+      "catalogueId": "warp-engine",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "warp_3:1",
+          "xy": [
+            383.662,
+            570.279
+          ]
+        },
+        {
+          "id": "warp_3:2",
+          "xy": [
+            390.412,
+            570.279
+          ]
+        },
+        {
+          "id": "warp_3:3",
+          "xy": [
+            383.662,
+            556.779
+          ]
+        },
+        {
+          "id": "warp_3:4",
+          "xy": [
+            383.662,
+            563.529
+          ]
+        },
+        {
+          "id": "warp_3:5",
+          "xy": [
+            390.412,
+            556.779
+          ]
+        },
+        {
+          "id": "warp_3:6",
+          "xy": [
+            390.412,
+            563.529
+          ]
+        },
+        {
+          "id": "warp_3:7",
+          "xy": [
+            383.662,
+            590.529
+          ]
+        },
+        {
+          "id": "warp_3:8",
+          "xy": [
+            390.412,
+            590.529
+          ]
+        },
+        {
+          "id": "warp_3:9",
+          "xy": [
+            383.662,
+            577.029
+          ]
+        },
+        {
+          "id": "warp_3:10",
+          "xy": [
+            383.662,
+            583.779
+          ]
+        },
+        {
+          "id": "warp_3:11",
+          "xy": [
+            390.412,
+            577.029
+          ]
+        },
+        {
+          "id": "warp_3:12",
+          "xy": [
+            390.412,
+            583.779
+          ]
+        },
+        {
+          "id": "warp_3:13",
+          "xy": [
+            383.662,
+            610.779
+          ]
+        },
+        {
+          "id": "warp_3:14",
+          "xy": [
+            390.412,
+            610.779
+          ]
+        },
+        {
+          "id": "warp_3:15",
+          "xy": [
+            383.662,
+            597.279
+          ]
+        },
+        {
+          "id": "warp_3:16",
+          "xy": [
+            383.662,
+            604.029
+          ]
+        },
+        {
+          "id": "warp_3:17",
+          "xy": [
+            390.412,
+            597.279
+          ]
+        },
+        {
+          "id": "warp_3:18",
+          "xy": [
+            390.412,
+            604.029
+          ]
+        },
+        {
+          "id": "warp_3:19",
+          "xy": [
+            383.662,
+            631.029
+          ]
+        },
+        {
+          "id": "warp_3:20",
+          "xy": [
+            390.412,
+            631.029
+          ]
+        },
+        {
+          "id": "warp_3:21",
+          "xy": [
+            383.662,
+            617.529
+          ]
+        },
+        {
+          "id": "warp_3:22",
+          "xy": [
+            383.662,
+            624.279
+          ]
+        },
+        {
+          "id": "warp_3:23",
+          "xy": [
+            390.412,
+            617.529
+          ]
+        },
+        {
+          "id": "warp_3:24",
+          "xy": [
+            390.412,
+            624.279
+          ]
+        },
+        {
+          "id": "warp_3:25",
+          "xy": [
+            383.662,
+            637.777
+          ]
+        },
+        {
+          "id": "warp_3:26",
+          "xy": [
+            390.412,
+            637.777
+          ]
+        },
+        {
+          "id": "warp_3:27",
+          "xy": [
+            376.912,
+            637.777
+          ]
+        },
+        {
+          "id": "warp_3:28",
+          "xy": [
+            376.912,
+            631.027
+          ]
+        },
+        {
+          "id": "warp_3:29",
+          "xy": [
+            376.912,
+            624.277
+          ]
+        },
+        {
+          "id": "warp_3:30",
+          "xy": [
+            376.912,
+            617.527
+          ]
+        },
+        {
+          "id": "warp_3:31",
+          "xy": [
+            376.912,
+            610.777
+          ]
+        },
+        {
+          "id": "warp_3:32",
+          "xy": [
+            376.912,
+            604.027
+          ]
+        },
+        {
+          "id": "warp_3:33",
+          "xy": [
+            376.912,
+            597.277
+          ]
+        },
+        {
+          "id": "warp_3:34",
+          "xy": [
+            376.912,
+            590.527
+          ]
+        },
+        {
+          "id": "warp_3:35",
+          "xy": [
+            376.912,
+            583.777
+          ]
+        },
+        {
+          "id": "warp_3:36",
+          "xy": [
+            376.912,
+            577.027
+          ]
+        },
+        {
+          "id": "warp_3:37",
+          "xy": [
+            376.912,
+            570.277
+          ]
+        },
+        {
+          "id": "warp_3:38",
+          "xy": [
+            376.912,
+            563.527
+          ]
+        },
+        {
+          "id": "warp_3:39",
+          "xy": [
+            376.912,
+            556.777
+          ]
+        },
+        {
+          "id": "warp_3:40",
+          "xy": [
+            376.912,
+            644.527
+          ]
+        },
+        {
+          "id": "warp_3:41",
+          "xy": [
+            383.662,
+            644.527
+          ]
+        },
+        {
+          "id": "warp_3:42",
+          "xy": [
+            390.412,
+            644.527
+          ]
+        },
+        {
+          "id": "warp_3:43",
+          "xy": [
+            376.912,
+            651.277
+          ]
+        },
+        {
+          "id": "warp_3:44",
+          "xy": [
+            383.662,
+            651.277
+          ]
+        },
+        {
+          "id": "warp_3:45",
+          "xy": [
+            390.412,
+            651.277
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warp_4",
+      "catalogueId": "warp-engine",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "warp_4:1",
+          "xy": [
+            414.307,
+            570.279
+          ]
+        },
+        {
+          "id": "warp_4:2",
+          "xy": [
+            421.057,
+            570.279
+          ]
+        },
+        {
+          "id": "warp_4:3",
+          "xy": [
+            414.307,
+            556.779
+          ]
+        },
+        {
+          "id": "warp_4:4",
+          "xy": [
+            414.307,
+            563.529
+          ]
+        },
+        {
+          "id": "warp_4:5",
+          "xy": [
+            421.057,
+            556.779
+          ]
+        },
+        {
+          "id": "warp_4:6",
+          "xy": [
+            421.057,
+            563.529
+          ]
+        },
+        {
+          "id": "warp_4:7",
+          "xy": [
+            414.307,
+            590.529
+          ]
+        },
+        {
+          "id": "warp_4:8",
+          "xy": [
+            421.057,
+            590.529
+          ]
+        },
+        {
+          "id": "warp_4:9",
+          "xy": [
+            414.307,
+            577.029
+          ]
+        },
+        {
+          "id": "warp_4:10",
+          "xy": [
+            414.307,
+            583.779
+          ]
+        },
+        {
+          "id": "warp_4:11",
+          "xy": [
+            421.057,
+            577.029
+          ]
+        },
+        {
+          "id": "warp_4:12",
+          "xy": [
+            421.057,
+            583.779
+          ]
+        },
+        {
+          "id": "warp_4:13",
+          "xy": [
+            414.307,
+            610.779
+          ]
+        },
+        {
+          "id": "warp_4:14",
+          "xy": [
+            421.057,
+            610.779
+          ]
+        },
+        {
+          "id": "warp_4:15",
+          "xy": [
+            414.307,
+            597.279
+          ]
+        },
+        {
+          "id": "warp_4:16",
+          "xy": [
+            414.307,
+            604.029
+          ]
+        },
+        {
+          "id": "warp_4:17",
+          "xy": [
+            421.057,
+            597.279
+          ]
+        },
+        {
+          "id": "warp_4:18",
+          "xy": [
+            421.057,
+            604.029
+          ]
+        },
+        {
+          "id": "warp_4:19",
+          "xy": [
+            414.307,
+            631.029
+          ]
+        },
+        {
+          "id": "warp_4:20",
+          "xy": [
+            421.057,
+            631.029
+          ]
+        },
+        {
+          "id": "warp_4:21",
+          "xy": [
+            414.307,
+            617.529
+          ]
+        },
+        {
+          "id": "warp_4:22",
+          "xy": [
+            414.307,
+            624.279
+          ]
+        },
+        {
+          "id": "warp_4:23",
+          "xy": [
+            421.057,
+            617.529
+          ]
+        },
+        {
+          "id": "warp_4:24",
+          "xy": [
+            421.057,
+            624.279
+          ]
+        },
+        {
+          "id": "warp_4:25",
+          "xy": [
+            414.307,
+            637.777
+          ]
+        },
+        {
+          "id": "warp_4:26",
+          "xy": [
+            421.057,
+            637.777
+          ]
+        },
+        {
+          "id": "warp_4:27",
+          "xy": [
+            427.807,
+            637.777
+          ]
+        },
+        {
+          "id": "warp_4:28",
+          "xy": [
+            427.807,
+            631.027
+          ]
+        },
+        {
+          "id": "warp_4:29",
+          "xy": [
+            427.807,
+            624.277
+          ]
+        },
+        {
+          "id": "warp_4:30",
+          "xy": [
+            427.807,
+            617.527
+          ]
+        },
+        {
+          "id": "warp_4:31",
+          "xy": [
+            427.807,
+            610.777
+          ]
+        },
+        {
+          "id": "warp_4:32",
+          "xy": [
+            427.807,
+            604.027
+          ]
+        },
+        {
+          "id": "warp_4:33",
+          "xy": [
+            427.807,
+            597.277
+          ]
+        },
+        {
+          "id": "warp_4:34",
+          "xy": [
+            427.807,
+            590.527
+          ]
+        },
+        {
+          "id": "warp_4:35",
+          "xy": [
+            427.807,
+            583.777
+          ]
+        },
+        {
+          "id": "warp_4:36",
+          "xy": [
+            427.807,
+            577.027
+          ]
+        },
+        {
+          "id": "warp_4:37",
+          "xy": [
+            427.807,
+            570.277
+          ]
+        },
+        {
+          "id": "warp_4:38",
+          "xy": [
+            427.807,
+            563.527
+          ]
+        },
+        {
+          "id": "warp_4:39",
+          "xy": [
+            427.807,
+            556.777
+          ]
+        },
+        {
+          "id": "warp_4:40",
+          "xy": [
+            414.307,
+            644.527
+          ]
+        },
+        {
+          "id": "warp_4:41",
+          "xy": [
+            421.057,
+            644.527
+          ]
+        },
+        {
+          "id": "warp_4:42",
+          "xy": [
+            427.807,
+            644.527
+          ]
+        },
+        {
+          "id": "warp_4:43",
+          "xy": [
+            414.307,
+            651.277
+          ]
+        },
+        {
+          "id": "warp_4:44",
+          "xy": [
+            421.057,
+            651.277
+          ]
+        },
+        {
+          "id": "warp_4:45",
+          "xy": [
+            427.807,
+            651.277
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regen_generator",
+      "catalogueId": "shield-generator",
+      "armour": 4,
+      "cells": [
+        {
+          "id": "regen_generator:1",
+          "xy": [
+            386.205,
+            390.041
+          ]
+        },
+        {
+          "id": "regen_generator:2",
+          "xy": [
+            392.955,
+            390.041
+          ]
+        },
+        {
+          "id": "regen_generator:3",
+          "xy": [
+            399.705,
+            390.041
+          ]
+        },
+        {
+          "id": "regen_generator:4",
+          "xy": [
+            379.455,
+            390.041
+          ]
+        },
+        {
+          "id": "regen_generator:5",
+          "xy": [
+            392.955,
+            376.541
+          ]
+        },
+        {
+          "id": "regen_generator:6",
+          "xy": [
+            399.705,
+            376.541
+          ]
+        },
+        {
+          "id": "regen_generator:7",
+          "xy": [
+            386.205,
+            376.541
+          ]
+        },
+        {
+          "id": "regen_generator:8",
+          "xy": [
+            392.955,
+            383.291
+          ]
+        },
+        {
+          "id": "regen_generator:9",
+          "xy": [
+            399.705,
+            383.291
+          ]
+        },
+        {
+          "id": "regen_generator:10",
+          "xy": [
+            386.205,
+            383.291
+          ]
+        },
+        {
+          "id": "regen_generator:11",
+          "xy": [
+            379.455,
+            376.541
+          ]
+        },
+        {
+          "id": "regen_generator:12",
+          "xy": [
+            379.455,
+            383.291
+          ]
+        },
+        {
+          "id": "regen_generator:13",
+          "xy": [
+            379.455,
+            410.291
+          ]
+        },
+        {
+          "id": "regen_generator:14",
+          "xy": [
+            386.205,
+            410.291
+          ]
+        },
+        {
+          "id": "regen_generator:15",
+          "xy": [
+            392.955,
+            410.291
+          ]
+        },
+        {
+          "id": "regen_generator:16",
+          "xy": [
+            399.705,
+            410.291
+          ]
+        },
+        {
+          "id": "regen_generator:17",
+          "xy": [
+            379.455,
+            403.541
+          ]
+        },
+        {
+          "id": "regen_generator:18",
+          "xy": [
+            386.205,
+            403.541
+          ]
+        },
+        {
+          "id": "regen_generator:19",
+          "xy": [
+            392.955,
+            403.541
+          ]
+        },
+        {
+          "id": "regen_generator:20",
+          "xy": [
+            399.705,
+            403.541
+          ]
+        },
+        {
+          "id": "regen_generator:21",
+          "xy": [
+            379.455,
+            396.791
+          ]
+        },
+        {
+          "id": "regen_generator:22",
+          "xy": [
+            386.205,
+            396.791
+          ]
+        },
+        {
+          "id": "regen_generator:23",
+          "xy": [
+            392.955,
+            396.791
+          ]
+        },
+        {
+          "id": "regen_generator:24",
+          "xy": [
+            399.705,
+            396.791
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regen_0",
+      "catalogueId": "regenerator",
+      "armour": 3,
+      "cells": [
+        {
+          "id": "regen_0:1",
+          "xy": [
+            372.0,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_0:2",
+          "xy": [
+            378.75,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_0:3",
+          "xy": [
+            385.5,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_0:4",
+          "xy": [
+            392.25,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_0:5",
+          "xy": [
+            399.0,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_0:6",
+          "xy": [
+            405.75,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_0:7",
+          "xy": [
+            412.5,
+            306.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid_0",
+      "catalogueId": "custom-hybrid-em-gravitic-shield",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "hybrid_0:1",
+          "xy": [
+            372.0,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_0:2",
+          "xy": [
+            378.75,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_0:3",
+          "xy": [
+            385.5,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_0:4",
+          "xy": [
+            392.25,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_0:5",
+          "xy": [
+            399.0,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_0:6",
+          "xy": [
+            405.75,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_0:7",
+          "xy": [
+            372.0,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_0:8",
+          "xy": [
+            378.75,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_0:9",
+          "xy": [
+            385.5,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_0:10",
+          "xy": [
+            392.25,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_0:11",
+          "xy": [
+            399.0,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_0:12",
+          "xy": [
+            405.75,
+            329.75
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regen_1",
+      "catalogueId": "regenerator",
+      "armour": 3,
+      "cells": [
+        {
+          "id": "regen_1:1",
+          "xy": [
+            449.0,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_1:2",
+          "xy": [
+            455.75,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_1:3",
+          "xy": [
+            462.5,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_1:4",
+          "xy": [
+            469.25,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_1:5",
+          "xy": [
+            476.0,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_1:6",
+          "xy": [
+            482.75,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_1:7",
+          "xy": [
+            489.5,
+            591.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid_1",
+      "catalogueId": "custom-hybrid-em-gravitic-shield",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "hybrid_1:1",
+          "xy": [
+            449.0,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_1:2",
+          "xy": [
+            455.75,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_1:3",
+          "xy": [
+            462.5,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_1:4",
+          "xy": [
+            469.25,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_1:5",
+          "xy": [
+            476.0,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_1:6",
+          "xy": [
+            482.75,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_1:7",
+          "xy": [
+            449.0,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_1:8",
+          "xy": [
+            455.75,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_1:9",
+          "xy": [
+            462.5,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_1:10",
+          "xy": [
+            469.25,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_1:11",
+          "xy": [
+            476.0,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_1:12",
+          "xy": [
+            482.75,
+            614.75
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regen_2",
+      "catalogueId": "regenerator",
+      "armour": 3,
+      "cells": [
+        {
+          "id": "regen_2:1",
+          "xy": [
+            139.0,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_2:2",
+          "xy": [
+            145.75,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_2:3",
+          "xy": [
+            152.5,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_2:4",
+          "xy": [
+            159.25,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_2:5",
+          "xy": [
+            166.0,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_2:6",
+          "xy": [
+            172.75,
+            591.0
+          ]
+        },
+        {
+          "id": "regen_2:7",
+          "xy": [
+            179.5,
+            591.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid_2",
+      "catalogueId": "custom-hybrid-em-gravitic-shield",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "hybrid_2:1",
+          "xy": [
+            139.0,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_2:2",
+          "xy": [
+            145.75,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_2:3",
+          "xy": [
+            152.5,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_2:4",
+          "xy": [
+            159.25,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_2:5",
+          "xy": [
+            166.0,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_2:6",
+          "xy": [
+            172.75,
+            608.0
+          ]
+        },
+        {
+          "id": "hybrid_2:7",
+          "xy": [
+            139.0,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_2:8",
+          "xy": [
+            145.75,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_2:9",
+          "xy": [
+            152.5,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_2:10",
+          "xy": [
+            159.25,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_2:11",
+          "xy": [
+            166.0,
+            614.75
+          ]
+        },
+        {
+          "id": "hybrid_2:12",
+          "xy": [
+            172.75,
+            614.75
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regen_3",
+      "catalogueId": "regenerator",
+      "armour": 3,
+      "cells": [
+        {
+          "id": "regen_3:1",
+          "xy": [
+            216.0,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_3:2",
+          "xy": [
+            222.75,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_3:3",
+          "xy": [
+            229.5,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_3:4",
+          "xy": [
+            236.25,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_3:5",
+          "xy": [
+            243.0,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_3:6",
+          "xy": [
+            249.75,
+            306.0
+          ]
+        },
+        {
+          "id": "regen_3:7",
+          "xy": [
+            256.5,
+            306.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid_3",
+      "catalogueId": "custom-hybrid-em-gravitic-shield",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "hybrid_3:1",
+          "xy": [
+            216.0,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_3:2",
+          "xy": [
+            222.75,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_3:3",
+          "xy": [
+            229.5,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_3:4",
+          "xy": [
+            236.25,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_3:5",
+          "xy": [
+            243.0,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_3:6",
+          "xy": [
+            249.75,
+            323.0
+          ]
+        },
+        {
+          "id": "hybrid_3:7",
+          "xy": [
+            216.0,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_3:8",
+          "xy": [
+            222.75,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_3:9",
+          "xy": [
+            229.5,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_3:10",
+          "xy": [
+            236.25,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_3:11",
+          "xy": [
+            243.0,
+            329.75
+          ]
+        },
+        {
+          "id": "hybrid_3:12",
+          "xy": [
+            249.75,
+            329.75
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phaser_0",
+      "catalogueId": "phaser-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "phaser_0:1",
+          "xy": [
+            204.176,
+            266.552
+          ]
+        },
+        {
+          "id": "phaser_0:2",
+          "xy": [
+            210.925,
+            266.552
+          ]
+        },
+        {
+          "id": "phaser_0:3",
+          "xy": [
+            204.176,
+            253.052
+          ]
+        },
+        {
+          "id": "phaser_0:4",
+          "xy": [
+            210.925,
+            253.052
+          ]
+        },
+        {
+          "id": "phaser_0:5",
+          "xy": [
+            204.176,
+            259.802
+          ]
+        },
+        {
+          "id": "phaser_0:6",
+          "xy": [
+            210.925,
+            259.802
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phaser_1",
+      "catalogueId": "phaser-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "phaser_1:1",
+          "xy": [
+            237.543,
+            242.752
+          ]
+        },
+        {
+          "id": "phaser_1:2",
+          "xy": [
+            244.292,
+            242.752
+          ]
+        },
+        {
+          "id": "phaser_1:3",
+          "xy": [
+            237.543,
+            229.252
+          ]
+        },
+        {
+          "id": "phaser_1:4",
+          "xy": [
+            244.292,
+            229.252
+          ]
+        },
+        {
+          "id": "phaser_1:5",
+          "xy": [
+            237.543,
+            236.002
+          ]
+        },
+        {
+          "id": "phaser_1:6",
+          "xy": [
+            244.292,
+            236.002
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phaser_2",
+      "catalogueId": "phaser-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "phaser_2:1",
+          "xy": [
+            384.957,
+            242.752
+          ]
+        },
+        {
+          "id": "phaser_2:2",
+          "xy": [
+            391.706,
+            242.752
+          ]
+        },
+        {
+          "id": "phaser_2:3",
+          "xy": [
+            384.957,
+            229.252
+          ]
+        },
+        {
+          "id": "phaser_2:4",
+          "xy": [
+            391.706,
+            229.252
+          ]
+        },
+        {
+          "id": "phaser_2:5",
+          "xy": [
+            384.957,
+            236.002
+          ]
+        },
+        {
+          "id": "phaser_2:6",
+          "xy": [
+            391.706,
+            236.002
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phaser_3",
+      "catalogueId": "phaser-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "phaser_3:1",
+          "xy": [
+            418.324,
+            266.552
+          ]
+        },
+        {
+          "id": "phaser_3:2",
+          "xy": [
+            425.073,
+            266.552
+          ]
+        },
+        {
+          "id": "phaser_3:3",
+          "xy": [
+            418.324,
+            253.052
+          ]
+        },
+        {
+          "id": "phaser_3:4",
+          "xy": [
+            425.073,
+            253.052
+          ]
+        },
+        {
+          "id": "phaser_3:5",
+          "xy": [
+            418.324,
+            259.802
+          ]
+        },
+        {
+          "id": "phaser_3:6",
+          "xy": [
+            425.073,
+            259.802
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phaser_4",
+      "catalogueId": "phaser-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "phaser_4:1",
+          "xy": [
+            210.0,
+            715.875
+          ]
+        },
+        {
+          "id": "phaser_4:2",
+          "xy": [
+            203.251,
+            715.875
+          ]
+        },
+        {
+          "id": "phaser_4:3",
+          "xy": [
+            210.0,
+            729.375
+          ]
+        },
+        {
+          "id": "phaser_4:4",
+          "xy": [
+            203.251,
+            729.375
+          ]
+        },
+        {
+          "id": "phaser_4:5",
+          "xy": [
+            210.0,
+            722.625
+          ]
+        },
+        {
+          "id": "phaser_4:6",
+          "xy": [
+            203.251,
+            722.625
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phaser_5",
+      "catalogueId": "phaser-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "phaser_5:1",
+          "xy": [
+            260.0,
+            715.875
+          ]
+        },
+        {
+          "id": "phaser_5:2",
+          "xy": [
+            253.251,
+            715.875
+          ]
+        },
+        {
+          "id": "phaser_5:3",
+          "xy": [
+            260.0,
+            729.375
+          ]
+        },
+        {
+          "id": "phaser_5:4",
+          "xy": [
+            253.251,
+            729.375
+          ]
+        },
+        {
+          "id": "phaser_5:5",
+          "xy": [
+            260.0,
+            722.625
+          ]
+        },
+        {
+          "id": "phaser_5:6",
+          "xy": [
+            253.251,
+            722.625
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phaser_6",
+      "catalogueId": "phaser-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "phaser_6:1",
+          "xy": [
+            376.0,
+            715.875
+          ]
+        },
+        {
+          "id": "phaser_6:2",
+          "xy": [
+            369.251,
+            715.875
+          ]
+        },
+        {
+          "id": "phaser_6:3",
+          "xy": [
+            376.0,
+            729.375
+          ]
+        },
+        {
+          "id": "phaser_6:4",
+          "xy": [
+            369.251,
+            729.375
+          ]
+        },
+        {
+          "id": "phaser_6:5",
+          "xy": [
+            376.0,
+            722.625
+          ]
+        },
+        {
+          "id": "phaser_6:6",
+          "xy": [
+            369.251,
+            722.625
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phaser_7",
+      "catalogueId": "phaser-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "phaser_7:1",
+          "xy": [
+            426.0,
+            715.875
+          ]
+        },
+        {
+          "id": "phaser_7:2",
+          "xy": [
+            419.251,
+            715.875
+          ]
+        },
+        {
+          "id": "phaser_7:3",
+          "xy": [
+            426.0,
+            729.375
+          ]
+        },
+        {
+          "id": "phaser_7:4",
+          "xy": [
+            419.251,
+            729.375
+          ]
+        },
+        {
+          "id": "phaser_7:5",
+          "xy": [
+            426.0,
+            722.625
+          ]
+        },
+        {
+          "id": "phaser_7:6",
+          "xy": [
+            419.251,
+            722.625
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_0",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_0:1",
+          "xy": [
+            180.25,
+            292.0
+          ]
+        },
+        {
+          "id": "interceptor_0:2",
+          "xy": [
+            187.0,
+            292.0
+          ]
+        },
+        {
+          "id": "interceptor_0:3",
+          "xy": [
+            183.625,
+            285.25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_1",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_1:1",
+          "xy": [
+            442.25,
+            292.0
+          ]
+        },
+        {
+          "id": "interceptor_1:2",
+          "xy": [
+            449.0,
+            292.0
+          ]
+        },
+        {
+          "id": "interceptor_1:3",
+          "xy": [
+            445.625,
+            285.25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_2",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_2:1",
+          "xy": [
+            273.268,
+            225.664
+          ]
+        },
+        {
+          "id": "interceptor_2:2",
+          "xy": [
+            280.018,
+            225.664
+          ]
+        },
+        {
+          "id": "interceptor_2:3",
+          "xy": [
+            276.643,
+            218.914
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_3",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_3:1",
+          "xy": [
+            349.232,
+            225.664
+          ]
+        },
+        {
+          "id": "interceptor_3:2",
+          "xy": [
+            355.982,
+            225.664
+          ]
+        },
+        {
+          "id": "interceptor_3:3",
+          "xy": [
+            352.607,
+            218.914
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_4",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_4:1",
+          "xy": [
+            160.0,
+            743.25
+          ]
+        },
+        {
+          "id": "interceptor_4:2",
+          "xy": [
+            153.25,
+            743.25
+          ]
+        },
+        {
+          "id": "interceptor_4:3",
+          "xy": [
+            156.625,
+            750.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_5",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_5:1",
+          "xy": [
+            476.0,
+            743.25
+          ]
+        },
+        {
+          "id": "interceptor_5:2",
+          "xy": [
+            469.25,
+            743.25
+          ]
+        },
+        {
+          "id": "interceptor_5:3",
+          "xy": [
+            472.625,
+            750.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_6",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_6:1",
+          "xy": [
+            166.35,
+            337.365
+          ]
+        },
+        {
+          "id": "interceptor_6:2",
+          "xy": [
+            166.35,
+            330.615
+          ]
+        },
+        {
+          "id": "interceptor_6:3",
+          "xy": [
+            159.6,
+            333.99
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_7",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_7:1",
+          "xy": [
+            161.096,
+            372.521
+          ]
+        },
+        {
+          "id": "interceptor_7:2",
+          "xy": [
+            161.096,
+            365.771
+          ]
+        },
+        {
+          "id": "interceptor_7:3",
+          "xy": [
+            154.346,
+            369.146
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_8",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_8:1",
+          "xy": [
+            462.9,
+            330.615
+          ]
+        },
+        {
+          "id": "interceptor_8:2",
+          "xy": [
+            462.9,
+            337.365
+          ]
+        },
+        {
+          "id": "interceptor_8:3",
+          "xy": [
+            469.65,
+            333.99
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interceptor_9",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "interceptor_9:1",
+          "xy": [
+            468.154,
+            365.771
+          ]
+        },
+        {
+          "id": "interceptor_9:2",
+          "xy": [
+            468.154,
+            372.521
+          ]
+        },
+        {
+          "id": "interceptor_9:3",
+          "xy": [
+            474.904,
+            369.146
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_interceptor_0",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "heavy_interceptor_0:1",
+          "xy": [
+            163.885,
+            407.957
+          ]
+        },
+        {
+          "id": "heavy_interceptor_0:2",
+          "xy": [
+            163.885,
+            401.207
+          ]
+        },
+        {
+          "id": "heavy_interceptor_0:3",
+          "xy": [
+            157.135,
+            407.957
+          ]
+        },
+        {
+          "id": "heavy_interceptor_0:4",
+          "xy": [
+            157.135,
+            401.207
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_interceptor_1",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "heavy_interceptor_1:1",
+          "xy": [
+            465.365,
+            401.207
+          ]
+        },
+        {
+          "id": "heavy_interceptor_1:2",
+          "xy": [
+            465.365,
+            407.957
+          ]
+        },
+        {
+          "id": "heavy_interceptor_1:3",
+          "xy": [
+            472.115,
+            401.207
+          ]
+        },
+        {
+          "id": "heavy_interceptor_1:4",
+          "xy": [
+            472.115,
+            407.957
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_interceptor_2",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "heavy_interceptor_2:1",
+          "xy": [
+            174.573,
+            441.858
+          ]
+        },
+        {
+          "id": "heavy_interceptor_2:2",
+          "xy": [
+            174.573,
+            435.108
+          ]
+        },
+        {
+          "id": "heavy_interceptor_2:3",
+          "xy": [
+            167.823,
+            441.858
+          ]
+        },
+        {
+          "id": "heavy_interceptor_2:4",
+          "xy": [
+            167.823,
+            435.108
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heavy_interceptor_3",
+      "catalogueId": "interceptor-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "heavy_interceptor_3:1",
+          "xy": [
+            454.677,
+            435.108
+          ]
+        },
+        {
+          "id": "heavy_interceptor_3:2",
+          "xy": [
+            454.677,
+            441.858
+          ]
+        },
+        {
+          "id": "heavy_interceptor_3:3",
+          "xy": [
+            461.427,
+            435.108
+          ]
+        },
+        {
+          "id": "heavy_interceptor_3:4",
+          "xy": [
+            461.427,
+            441.858
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photon_forward",
+      "catalogueId": "photon-torpedo-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "photon_forward:1",
+          "xy": [
+            318.0,
+            207.5
+          ]
+        },
+        {
+          "id": "photon_forward:2",
+          "xy": [
+            311.25,
+            207.5
+          ]
+        },
+        {
+          "id": "photon_forward:3",
+          "xy": [
+            318.0,
+            227.751
+          ]
+        },
+        {
+          "id": "photon_forward:4",
+          "xy": [
+            311.25,
+            227.751
+          ]
+        },
+        {
+          "id": "photon_forward:5",
+          "xy": [
+            318.0,
+            214.251
+          ]
+        },
+        {
+          "id": "photon_forward:6",
+          "xy": [
+            311.25,
+            214.251
+          ]
+        },
+        {
+          "id": "photon_forward:7",
+          "xy": [
+            318.0,
+            221.001
+          ]
+        },
+        {
+          "id": "photon_forward:8",
+          "xy": [
+            311.25,
+            221.001
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photon_aft",
+      "catalogueId": "photon-torpedo-mount",
+      "armour": 2,
+      "cells": [
+        {
+          "id": "photon_aft:1",
+          "xy": [
+            318.0,
+            732.75
+          ]
+        },
+        {
+          "id": "photon_aft:2",
+          "xy": [
+            311.25,
+            732.75
+          ]
+        },
+        {
+          "id": "photon_aft:3",
+          "xy": [
+            318.0,
+            712.499
+          ]
+        },
+        {
+          "id": "photon_aft:4",
+          "xy": [
+            311.25,
+            712.499
+          ]
+        },
+        {
+          "id": "photon_aft:5",
+          "xy": [
+            318.0,
+            725.999
+          ]
+        },
+        {
+          "id": "photon_aft:6",
+          "xy": [
+            311.25,
+            725.999
+          ]
+        },
+        {
+          "id": "photon_aft:7",
+          "xy": [
+            318.0,
+            719.249
+          ]
+        },
+        {
+          "id": "photon_aft:8",
+          "xy": [
+            311.25,
+            719.249
+          ]
+        }
+      ]
+    }
+  ]
+}

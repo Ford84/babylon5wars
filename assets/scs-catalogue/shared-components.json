@@ -1,0 +1,5625 @@
+{
+  "version": 1,
+  "sourceIndexSha256": "f675c88824d04a4d24a870d9f0c26e40a1432bae9c5ccdb73163d9c3f4897bac",
+  "sources": {
+    "public/images/altaron-live.svg": "5f99ae80ceb8b0235fee59a37f7f2fc0337c15a46f2b2f6418524bf6d17be002",
+    "public/images/amar-live.svg": "24a2a8294f4ef1b8f9ea00646fddf80d5c68f61b4bb1f1c65b96275e7dedb998",
+    "public/images/ashinta-live.svg": "2546cacb6b70355444a611d4557667752bbf0a321e0ac2707e604357f148fb8b",
+    "public/images/balvarin-live.svg": "d2dc4c9398b21ba5e7926c8aed57ba8feb75facaa043f3a00308d360895a8183",
+    "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg": "92dd7c0fcdeb6c553a0e57aeef75cf26fd4e35a39d934a8e572757764f8f5ccf",
+    "public/images/centauri-aurillia-v1-2e-v6-live.svg": "66591abc61bfb0d39703cce8d29ea6c532886639a4027b402f7e44ccaa530929",
+    "public/images/centauri-balcirax-v3-2e-wcr-live.svg": "db50e590202d5d63456a667592d65c46799865bdde1507510ed4ae68d29064dd",
+    "public/images/centauri-daverous-v2-2e-wcr-live.svg": "68d0cdd3ec8de6e468b01a7504452d6189f522c668f61e75847fc55d25b4b0aa",
+    "public/images/centauri-equata-v1-2e-v6-live.svg": "fa62d1c19747f8dd39b13b9a0b3cc031ddf7844201fb4516bce24c3c6cf5086b",
+    "public/images/centauri-javelin-v1-2e-rp2-live.svg": "181f5ecfca3b1e45c1e4f7783e2e78e605ca696d11910537be14ee9afbbd8be0",
+    "public/images/centauri-kraken-v2-2e-sf-live.svg": "366ff23d47996340acaba13a523acf45690b3fc5e99123028825f7b11215275d",
+    "public/images/centauri-lupa-particle-v2-2e-v4-live.svg": "91109601eeb55229d069afe6e416c5b20bec23c0480add8b1d3ed7a0c32f679a",
+    "public/images/centauri-marcanos-v2-2e-sf-live.svg": "68f427c7f7b8c6c2e26120bacb0762af28ab0c04659242fa60ad0276228afcf8",
+    "public/images/centauri-privateer-dux-v1-2e-v6-live.svg": "3b11b117bfc67de389d133c86d8e0ebb7a40e8672dabe8be1448b12b63f0bd20",
+    "public/images/centauri-privateer-pillum-v1-2e-v6-live.svg": "a53821158b7ec5eefc14f308c5e32f6d285d8500c9ba73b4a22af9533eb8e508",
+    "public/images/centauri-taras-v1-2e-v6-live.svg": "e15f73b265774b67284ffbbccc16eff8be050f3f45156f2b94fbd91b428945ca",
+    "public/images/centauri-tatros-v3-2e-wcr-live.svg": "5ed15ef44de1929f38cf12f45fea7d31f4758b505b3957fdab88a9a4700653e9",
+    "public/images/centurion-live.svg": "62446675ad416503c949f3a9b40bb8e5f33fddbb91291221b0f67cb9c5c31afe",
+    "public/images/civilian-freedom-station-live.svg": "1e61242872b12217ab5f11e1bf5366b0bf76ea89fc9c422d25d6cccc9e6a1739",
+    "public/images/civilian-passenger-liner-live.svg": "5ac8286a950179c45e9553ba094102f81ff53468afb3180eba63401ee83d48e8",
+    "public/images/confederation-constellation-live.svg": "127ad0c98be7a3b5a44fff894711e4ef6eaeb43290be8cd70bb6d4b27348f5bf",
+    "public/images/darmoti-live.svg": "d6f8cd841dc9bccce2e5c4ded68642bd0f551f43b3c730e32e9ab9768d0b6121",
+    "public/images/drazi-dudroma-c-v1-2e-s8-live.svg": "f04d12d132ae50487b2cca496fb2247d5552df110cbfd6f810c9bba03317a1b4",
+    "public/images/earth-hecate-beta-live.svg": "c0f6122fac138d378c57fd1697da67d834585860b6407ce155fa3a82c35c8008",
+    "public/images/earth-hermes-live.svg": "1ff77599576b6a6dd542653eb7b1396df3220c481553fb79920ac8e2fca83051",
+    "public/images/earth-hyperion-aegis-cruiser-live.svg": "3c33ed408c30a0ecd587254da494aac6d479fd1cd410944da16c74c77726bd08",
+    "public/images/earth-hyperion-missile-cruiser-live.svg": "9072180f24d526a8fa8c41438c13ca3481cf52cafb71684da51b947506d98f35",
+    "public/images/earth-hyperion-pulse-cruiser-live.svg": "5ddd2b444b572746737cd34413afcfad53648882654447195d92d3e54db73bc9",
+    "public/images/earth-laertes-police-corvette-live.svg": "b036615cc333123b805a8eb53407c36388d4b5c60efdb560be1c4a5ec0b1f34f",
+    "public/images/earth-nova-alpha-live.svg": "d83a667591779feaaafa0801731f1cf210e4db9138b984d1f7d51fc6551f13ee",
+    "public/images/earth-nova-live.svg": "c2d88a2fcaaf42f8d946f529fe41f374689ed36931c09a9ac3af50652ee19553",
+    "public/images/earth-olympus-alpha-live.svg": "06abc75a677d4c360ead8fb5366405ca308bc7307286f124663d60ec6b3bdb57",
+    "public/images/earth-omega-command-destroyer-live.svg": "6a230a6a55500a3eb55cb0071139eb09334ab98b02e22cbe05ba10d9f475be04",
+    "public/images/earth-orion-live.svg": "7b04e93df68389acf13d5dd595380598b65b226633a130380e375b908bad5b44",
+    "public/images/earth-osat-heavy-alpha-live.svg": "3380bab817d7ff7bf3765bd2a79f62d27a0a68a205b43e966f28ce5a7e3a2a43",
+    "public/images/earth-poseidon-live.svg": "8be24a5a95c7636b15dfd38dbce8c5581bd49aeb7c6c839a19d28af9679a5e23",
+    "public/images/earth-tethys-laser-boat-live.svg": "27e77a1ac773408e75ad5bdde7e4a71aea708b6490cb36071af640665398f4df",
+    "public/images/earth-warlock-live.svg": "b1a61c2f5a7e116a6e64947c99d76ffc52c94e02e1405cbbce604303c310b887",
+    "public/images/elutarian-live.svg": "c2710c7a93d5939d33a691e748d9711dbfe2490ecbd48ed83636c2dcdd83d885",
+    "public/images/federation-constellation-live.svg": "a25e823cfa6e29b00562a1d20cd11c35d65805283566dc73eb20422814abe894",
+    "public/images/grome-telgar-flak-source.svg": "88288771a06dfbc5d4f16561ee48b7ae8e049dfe325b761065a9fd1e8b3db559",
+    "public/images/minbari-ashinar-v1-2e-babcom-2067-live.svg": "b6616e11d5e168285ef6ac7a70b351a431eb40e36bf4ec31c0a9e8442e367a40",
+    "public/images/minbari-black-star-ii-v1-2e-g-live.svg": "2c7ecd7884499c80e5cdbdb4b3ed92d671160a37fd12171ef851774c0d1a4ea6",
+    "public/images/minbari-blue-dwarf-v1-4-r1-live.svg": "843fdf395a4179b0b78a3a6d87a00db6e6ead845e6a3c7657ee886c7b4cc92ca",
+    "public/images/minbari-drala-fi-v1-r1-live.svg": "765ef3ece5931a91f8444f7844f219c15bd951c0765b96498124534868cfd7e3",
+    "public/images/mograth-churio-live.svg": "1c84a6e4b6742c900b8cf70afb90c99e39c97ea6bcaf75d94800ff3490209722",
+    "public/images/morshin-live.svg": "7e970ca9c7beb6701fdbef8d624d8ce3a053e50c45d47af45139e34ae7af6844",
+    "public/images/narn-arcismus-live.svg": "15ae5e878243a6d02db1a15ef89809b59e758f72fccd17a64bd869567529e699",
+    "public/images/narn-dagkar-live.svg": "f1ccb97c4243679ac1fbbc1a6548cfd22a8a1e12f93f8e5c0488a163840a4cfd",
+    "public/images/narn-dsharda-pulse-live.svg": "0f7a7ce18d1bcd452492a925cb10f01a2881c69539ac59637a216c2ce5b6c615",
+    "public/images/narn-gkarith-live.svg": "ebdaa8417320021cc7f403d964c2ce4ad16dcbef865fb8c0be51224047440f9b",
+    "public/images/narn-jadul-live.svg": "a4ae3319ff481dbc5a3cf352f3b403e5b06bf13c8518342c0ad72671a7e044aa",
+    "public/images/narn-jastat-live.svg": "70fb4d4f980cc9310539193d55858184f2dfa767823883f095252a6091e8d5d3",
+    "public/images/narn-lkarus-live.svg": "c4b2484fec4c30a3d96c998f5c8516e98d65bf488c8f1ac1d0e4b8838f06fd76",
+    "public/images/narn-rothan-live.svg": "8ff50ec9ac4598261c32b8d7dd6439f183468aad9f606933ec91cb42003c9d2e",
+    "public/images/raider-battlewagon-v3-2e-sf-live.svg": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f",
+    "public/images/rogata-live.svg": "b4e31f3f355ec73a5d79d394bf2aa9b80627df405db125dcbded4855827f6e15",
+    "public/images/secundus-live.svg": "1482377099673ea192176736250983aad37b6299603b1a8394fca257558a14b4",
+    "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg": "7f3bdb32acab355371782264423cb32efd09f1485afc4308c36b4ed2ae58c324",
+    "public/images/shadow-carrier-v2-2e-sf-live.svg": "a236c0b71fcd003587f1592891987a75f8291b3861fe831d37647d757f4d103c",
+    "public/images/shadow-carrier-v2-2e-sf-primordial-live.svg": "251d4a73cfbf984aa734e02cb46cb0d2dc83a0f87b2cd81952aa580ae465c037",
+    "public/images/shadow-cruiser-v2-2e-sf-primordial-live.svg": "4adf9c9d37cbfdbfd1325b7dfb92d762ba0a1784ec21c68330527065ae8bab64",
+    "public/images/shadow-destroyer-v2-2e-sf-live.svg": "bce5f6c7f6badf9fc1d4ade1e181d11f9be9fb238c756d0d316eb447d75eddd0",
+    "public/images/shadow-patrol-cruiser-v1-2e-wa-live.svg": "481c1bf6ff5e37c40552a1789ed661db096260f3de52b9575cdab8a6311e2298",
+    "public/images/shadow-scout-v2-2e-sf-live.svg": "991e22fa286b394287e8e4fae5ac87ebc84a8012ac9f5a0a3279c323a5e7d48a",
+    "public/images/shadow-strike-destroyer-v4-2e-v4-live.svg": "aa2ada14fe3b3c21c3127313e0db8367f4e8ef74a8f4612db0272404cd530e1e",
+    "public/images/shantavi-live.svg": "9538d964bfe3f68c6fed0865a6c47e1182fa5c5ac9f80f5da97f151836e54551",
+    "public/images/sharaal-live.svg": "4622db9bdf76e1f505c30927ca4449527f77beb6f2cd1beae775c7c12d87b2be",
+    "public/images/shaveen-police-leader-live.svg": "f735d459100900dbc370715df813fc4dfeeb5371834c962bc73ae1cfb3c578c9",
+    "public/images/varla-prido-live.svg": "39d78252b9db3ba6a9777a0fbf938fb61e15935f42c60b83cfb4ee6e954def03",
+    "public/images/vorlon-destroyer-escort-live.svg": "ae422691f006880becb61d88993d5e42b3a5490bd698a8624efbf35d811dd3b7",
+    "public/images/vorlon-dreadnought-live.svg": "a690b4d56f50b2b3a08ac694823119b9bb9d67fd063f5461fb8c8d3db6e1a055",
+    "public/images/vorlon-heavy-carrier-live.svg": "2dce97fd7e7c79c2ae2be5ba1cf63ca8f7e72ae496cb5ee49a139fa4edcdd5f3",
+    "public/images/vorlon-heavy-destroyer-live.svg": "f07169678ebb31aa60c58378ba52c958743f8c2c7ea4f64f675b891cc6ee109f",
+    "public/images/vorlon-planet-killer-live.svg": "20f21ae7d7bbefdfafe2e4122bbaec2fbc9e6ae64583873e55f53ef978e2eb2e",
+    "public/images/vorlon-strike-cruiser-live.svg": "5d774d021f8549efaecdb83cb9e5a02667df9b3a839196bcf16ef4e9b832ad2a",
+    "public/images/vorlon-transport-live.svg": "e401cd6c06a3001b9befa8218de6ec67d06f2666112750a96e720d78c8703198"
+  },
+  "overrides": {
+    "component-minbari-blue-dwarf-v1-4-r1-shield-4": "kind:em-shield",
+    "component-minbari-sharzha-v1-2e-babcom-shield-21": "kind:em-shield",
+    "component-minbari-sharzha-v1-2e-babcom-shield-22": "kind:em-shield",
+    "component-minbari-sharzha-v1-2e-babcom-shield-23": "kind:em-shield",
+    "component-minbari-sharzha-v1-2e-babcom-shield-24": "kind:em-shield",
+    "component-minbari-white-star-command-v2-2e-sf-shield-port": "kind:em-shield",
+    "component-minbari-white-star-command-v2-2e-sf-shield-starboard": "kind:em-shield",
+    "component-minbari-white-star-scout-v15-r1-shield-port": "kind:em-shield",
+    "component-minbari-white-star-scout-v15-r1-shield-starboard": "kind:em-shield",
+    "component-minbari-white-star-v3-2e-sf-shield-port": "kind:em-shield",
+    "component-minbari-white-star-v3-2e-sf-shield-starboard": "kind:em-shield",
+    "component-vorlon-battle-destroyer-v2-2e-sf-shield-aft-port": "kind:em-shield",
+    "component-vorlon-battle-destroyer-v2-2e-sf-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-battle-destroyer-v2-2e-sf-shield-forward-port": "kind:em-shield",
+    "component-vorlon-battle-destroyer-v2-2e-sf-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-destroyer-escort-v2-2e-sf-shield-aft-port": "kind:em-shield",
+    "component-vorlon-destroyer-escort-v2-2e-sf-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-destroyer-escort-v2-2e-sf-shield-forward-port": "kind:em-shield",
+    "component-vorlon-destroyer-escort-v2-2e-sf-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-dreadnought-v2-2e-sf-shield-aft-centre": "kind:em-shield",
+    "component-vorlon-dreadnought-v2-2e-sf-shield-aft-port": "kind:em-shield",
+    "component-vorlon-dreadnought-v2-2e-sf-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-dreadnought-v2-2e-sf-shield-forward-centre": "kind:em-shield",
+    "component-vorlon-dreadnought-v2-2e-sf-shield-forward-port": "kind:em-shield",
+    "component-vorlon-dreadnought-v2-2e-sf-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-heavy-carrier-v2-2e-sf-shield-aft-port": "kind:em-shield",
+    "component-vorlon-heavy-carrier-v2-2e-sf-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-heavy-carrier-v2-2e-sf-shield-forward-port": "kind:em-shield",
+    "component-vorlon-heavy-carrier-v2-2e-sf-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-heavy-cruiser-v2-2e-sf-shield-aft-port": "kind:em-shield",
+    "component-vorlon-heavy-cruiser-v2-2e-sf-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-heavy-cruiser-v2-2e-sf-shield-forward-port": "kind:em-shield",
+    "component-vorlon-heavy-cruiser-v2-2e-sf-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-heavy-destroyer-v1-2e-wa-shield-aft-port": "kind:em-shield",
+    "component-vorlon-heavy-destroyer-v1-2e-wa-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-heavy-destroyer-v1-2e-wa-shield-forward-port": "kind:em-shield",
+    "component-vorlon-heavy-destroyer-v1-2e-wa-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-light-carrier-v2-2e-sf-shield-aft-port": "kind:em-shield",
+    "component-vorlon-light-carrier-v2-2e-sf-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-light-carrier-v2-2e-sf-shield-forward-port": "kind:em-shield",
+    "component-vorlon-light-carrier-v2-2e-sf-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-light-cruiser-v2-2e-sf-em-shield-aft-port": "kind:em-shield",
+    "component-vorlon-light-cruiser-v2-2e-sf-em-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-light-cruiser-v2-2e-sf-em-shield-port": "kind:em-shield",
+    "component-vorlon-light-cruiser-v2-2e-sf-em-shield-starboard": "kind:em-shield",
+    "component-vorlon-planet-killer-v2-2e-sf-shield-2": "kind:em-shield",
+    "component-vorlon-planet-killer-v2-2e-sf-shield-3": "kind:em-shield",
+    "component-vorlon-planet-killer-v2-2e-sf-shield-4": "kind:em-shield",
+    "component-vorlon-planet-killer-v2-2e-sf-shield-5": "kind:em-shield",
+    "component-vorlon-planet-killer-v2-2e-sf-shield-6": "kind:em-shield",
+    "component-vorlon-planet-killer-v2-2e-sf-shield-7": "kind:em-shield",
+    "component-vorlon-scout-v2-2e-sf-shield-aft-port": "kind:em-shield",
+    "component-vorlon-scout-v2-2e-sf-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-scout-v2-2e-sf-shield-forward-port": "kind:em-shield",
+    "component-vorlon-scout-v2-2e-sf-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-strike-cruiser-v1-2e-wa-shield-aft-port": "kind:em-shield",
+    "component-vorlon-strike-cruiser-v1-2e-wa-shield-aft-starboard": "kind:em-shield",
+    "component-vorlon-strike-cruiser-v1-2e-wa-shield-forward-port": "kind:em-shield",
+    "component-vorlon-strike-cruiser-v1-2e-wa-shield-forward-starboard": "kind:em-shield",
+    "component-vorlon-transport-v2-2e-sf-shield-port": "kind:em-shield",
+    "component-vorlon-transport-v2-2e-sf-shield-starboard": "kind:em-shield"
+  },
+  "systems": {
+    "kind:aegis-sensor-pod": {
+      "component": {
+        "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+        "elements": [
+          "scscan2266..2267",
+          "scscan2270..2280"
+        ],
+        "viewBox": [
+          172.525,
+          347.059,
+          32.95,
+          46.166
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+        "elements": [
+          "scscan2268..2269"
+        ],
+        "viewBox": [
+          24.7878,
+          707.12,
+          11.3423,
+          15.7036
+        ]
+      },
+      "label": "Aegis Pod",
+      "sourceComponentId": "component-earth-hyperion-aegis-cruiser-v2-2e-sf-aegis-pod-port",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hyperion aegis cruiser",
+        "page": 1,
+        "pdfSha256": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+        "paths": 12,
+        "cells": 5
+      },
+      "reviewSha256": "936cbd92c012f136946e5df673ed5452dd3ca96eb3116ffb96abd196d7a599d2"
+    },
+    "kind:capacitor": {
+      "component": {
+        "source": "public/images/vorlon-heavy-carrier-live.svg",
+        "elements": [
+          "scscan2060..2126",
+          "scscan2158"
+        ],
+        "viewBox": [
+          228.775,
+          594.275,
+          48.7,
+          75.7
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-heavy-carrier-live.svg",
+        "elements": [
+          "scscan2127..2129"
+        ],
+        "viewBox": [
+          22.1823,
+          671.525,
+          16.5427,
+          14.315
+        ]
+      },
+      "label": "Power Capacitor",
+      "sourceComponentId": "component-vorlon-heavy-carrier-v2-2e-sf-power-capacitor",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon heavy carrier",
+        "page": 1,
+        "pdfSha256": "24081edff5c0f3ab0aa92e1c0496c03f87cfb1af7f641eebcbae6323d66b963b",
+        "paths": 67,
+        "cells": 32
+      },
+      "reviewSha256": "954a6a0bd556087160739e00e0f0906e2839ceb4c7a622dd87feba341be5e920"
+    },
+    "kind:cargo": {
+      "component": {
+        "source": "public/images/centauri-privateer-pillum-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan3..7"
+        ],
+        "viewBox": [
+          364.482,
+          589.753,
+          50.672,
+          30.571
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-privateer-pillum-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan571"
+        ],
+        "viewBox": [
+          24.94,
+          690.806,
+          15.082,
+          8.091
+        ]
+      },
+      "label": "Cargo",
+      "sourceComponentId": "component-centauri-privateer-pillum-v1-2e-v6-cargo-b",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri privateer pillum command ship",
+        "page": 1,
+        "pdfSha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+        "paths": 3,
+        "cells": 15
+      },
+      "reviewSha256": "65e46e642de4038b0ebd75bba2b60fe116a195cf5f02f1d04f37a73ee95ca49a"
+    },
+    "kind:command": {
+      "component": {
+        "source": "public/images/centauri-daverous-v2-2e-wcr-live.svg",
+        "elements": [
+          "scscan1401..1452"
+        ],
+        "viewBox": [
+          360.775,
+          439.525,
+          45.2,
+          45.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-daverous-v2-2e-wcr-live.svg",
+        "elements": [
+          "scscan579..580"
+        ],
+        "viewBox": [
+          23.0717,
+          671.038,
+          13.0754,
+          12.4006
+        ]
+      },
+      "label": "C & C",
+      "sourceComponentId": "component-centauri-daverous-v2-2e-wcr-command",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri daverous civilian base",
+        "page": 1,
+        "pdfSha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+        "paths": 52,
+        "cells": 25
+      },
+      "reviewSha256": "4ff430aac7586e7abb87524174bac59c15922b54dbbc5221cd5cce0e051a299d"
+    },
+    "kind:control": {
+      "component": {
+        "source": "public/images/narn-dsharda-pulse-live.svg",
+        "elements": [
+          "scscan640..656"
+        ],
+        "viewBox": [
+          194.29,
+          382.769,
+          42.355,
+          39.8355
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-dsharda-pulse-live.svg",
+        "elements": [
+          "scscan141..144"
+        ],
+        "viewBox": [
+          15.7425,
+          679.242,
+          13.1961,
+          11.0569
+        ]
+      },
+      "label": "Control",
+      "sourceComponentId": "component-narn-dsharda-pulse-v1-2e-rp2-control",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn dsharda freighter",
+        "page": 1,
+        "pdfSha256": "35dc5b6d345524ea229bfdc54438b87d3294993ffe2f3dbcbf6c97db48ee7a0f",
+        "paths": 16,
+        "cells": 6
+      },
+      "reviewSha256": "6c9dc04238e0d099ff3e13bb17c877ef926d05ecf3716e7bbe631a9a25064296"
+    },
+    "kind:drive": {
+      "component": {
+        "source": "public/images/minbari-blue-dwarf-v1-4-r1-live.svg",
+        "elements": [
+          "scscan532..553",
+          "scscan557"
+        ],
+        "viewBox": [
+          151.752,
+          392.308,
+          46.4163,
+          39.8967
+        ]
+      },
+      "icon": {
+        "source": "public/images/minbari-blue-dwarf-v1-4-r1-live.svg",
+        "elements": [
+          "scscan1676..1677"
+        ],
+        "viewBox": [
+          22.2763,
+          671.998,
+          16.4504,
+          12.9716
+        ]
+      },
+      "label": "Drive",
+      "sourceComponentId": "component-minbari-blue-dwarf-v1-4-r1-drive",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "blue dwarf standard model",
+        "page": 1,
+        "pdfSha256": "ee4266794540d2e5c970908c171386f6cb3b48e60f19f231f8b360e81586d6c9",
+        "paths": 22,
+        "cells": 10
+      },
+      "reviewSha256": "c23ba695497ef66698c58922c64b40978fa0009e8b5eaeb7cc2f8eb8a688cae6"
+    },
+    "kind:energy-diffuser": {
+      "component": {
+        "source": "public/images/shadow-battle-cruiser-v1-2e-wa-live.svg",
+        "elements": [
+          "scscan1125..1145"
+        ],
+        "viewBox": [
+          111.909,
+          421.868,
+          45.5146,
+          45.5146
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-carrier-v2-2e-sf-primordial-live.svg",
+        "elements": [
+          "scscan575..580"
+        ],
+        "viewBox": [
+          19.6715,
+          735.884,
+          17.0789,
+          17.0788
+        ]
+      },
+      "label": "Energy Diffuser",
+      "sourceComponentId": "component-shadow-battle-cruiser-v1-2e-wa-diffuser-port-forward",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow battlecruiser",
+        "page": 1,
+        "pdfSha256": "da3fd6e96157a08b18e1712ca15e34c6d7a2ab40b88ea9306355842896f1e4aa",
+        "paths": 20,
+        "cells": 7
+      },
+      "reviewSha256": "4f7077204929d083048a4946648f82d4da3e8d561b22c7a94e4c10d34aa2d0c2"
+    },
+    "kind:engine": {
+      "component": {
+        "source": "public/images/earth-hermes-live.svg",
+        "elements": [
+          "scscan172..203",
+          "scscan422"
+        ],
+        "viewBox": [
+          330.025,
+          540.275,
+          53.2,
+          35.6053
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hermes-live.svg",
+        "elements": [
+          "scscan971..972"
+        ],
+        "viewBox": [
+          21.0803,
+          649.668,
+          16.4501,
+          12.9717
+        ]
+      },
+      "label": "Engine",
+      "sourceComponentId": "component-earth-hermes-v2-2e-sf-engine",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hermes",
+        "page": 1,
+        "pdfSha256": "b91646d4c672928f47e49e7bf1a2450329c0e6c2accc516a5cb1173c8d095ba8",
+        "paths": 32,
+        "cells": 15
+      },
+      "reviewSha256": "5836852de79700cbdbcf4c843a56c41cf69a47a863f689ee382d6c77143916d7"
+    },
+    "kind:hangar": {
+      "component": {
+        "source": "public/images/amar-live.svg",
+        "elements": [
+          "scscan781..785"
+        ],
+        "viewBox": [
+          226.525,
+          549.275,
+          32.95,
+          26.7303
+        ]
+      },
+      "icon": {
+        "source": "public/images/amar-live.svg",
+        "elements": [
+          "scscan832..833"
+        ],
+        "viewBox": [
+          23.9842,
+          745.549,
+          13.0751,
+          10.8946
+        ]
+      },
+      "label": "Hangar",
+      "sourceComponentId": "component-centauri-amar-v2-2e-sf-hangar",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri amar fast carrier",
+        "page": 1,
+        "pdfSha256": "e3a0e32cf5649cc46d5401c4067a364759df4612e57126ed2736a05aeaacdc1b",
+        "paths": 4,
+        "cells": 1
+      },
+      "reviewSha256": "e7ab0de897ea3cca322869f87cbcbe0da5f356182fdfa0881fe5361aabe6e22e"
+    },
+    "kind:jammer": {
+      "component": {
+        "source": "public/images/minbari-ashinar-v1-2e-babcom-2067-live.svg",
+        "elements": [
+          "scscan1115..1132"
+        ],
+        "viewBox": [
+          352.525,
+          575.812,
+          37.45,
+          35.6635
+        ]
+      },
+      "icon": {
+        "source": "public/images/minbari-ashinar-v1-2e-babcom-2067-live.svg",
+        "elements": [
+          "scscan1546..1547"
+        ],
+        "viewBox": [
+          23.2936,
+          766.003,
+          9.8875,
+          9.44088
+        ]
+      },
+      "label": "Jammer",
+      "sourceComponentId": "component-minbari-ashinar-v1-2e-babcom-2067-jammer",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "minbari ashinar escort frigate",
+        "page": 1,
+        "pdfSha256": "3a7cb2a2e92655a1fe626149e4b1d222349344b6a589b70262d62dc2e14251b7",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "646689bd4aea914bfd95bd088b62ece6fbf27f29599b587c876e2a018d8185fa"
+    },
+    "kind:jump-engine": {
+      "component": {
+        "source": "public/images/centauri-privateer-dux-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan87..90"
+        ],
+        "viewBox": [
+          284.572,
+          674.328,
+          42.985,
+          52.6562
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-privateer-dux-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan15"
+        ],
+        "viewBox": [
+          25.062,
+          650.457,
+          14.978,
+          15.8202
+        ]
+      },
+      "label": "Jump Engine",
+      "sourceComponentId": "component-centauri-privateer-dux-v1-2e-v6-jump-engine",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri privateer dux jump cruiser",
+        "page": 1,
+        "pdfSha256": "3d3dd440029edc7cd8187e7c5a296bd8c8c83a20734786fc556b0a539e51eedb",
+        "paths": 4,
+        "cells": 20
+      },
+      "reviewSha256": "17bf4366825f8a6e146e58db4b5066fd3a6886812d9c3ce7b869a104925c30fc"
+    },
+    "kind:passengers": {
+      "component": {
+        "source": "public/images/civilian-passenger-liner-live.svg",
+        "elements": [
+          "scscan501",
+          "scscan502",
+          "passengers_a:37",
+          "scscan503",
+          "passengers_a:38",
+          "scscan504",
+          "passengers_a:39",
+          "scscan505",
+          "passengers_a:40",
+          "scscan506",
+          "passengers_a:33",
+          "scscan507",
+          "passengers_a:34",
+          "scscan508",
+          "passengers_a:35",
+          "scscan509",
+          "passengers_a:36",
+          "scscan510",
+          "passengers_a:25",
+          "scscan511",
+          "passengers_a:29",
+          "scscan512",
+          "passengers_a:26",
+          "scscan513",
+          "passengers_a:30",
+          "scscan514",
+          "passengers_a:27",
+          "scscan515",
+          "passengers_a:31",
+          "scscan516",
+          "passengers_a:28",
+          "scscan517",
+          "passengers_a:32",
+          "scscan518",
+          "passengers_a:13",
+          "scscan519",
+          "passengers_a:17",
+          "scscan520",
+          "passengers_a:21",
+          "scscan521",
+          "passengers_a:14",
+          "scscan522",
+          "passengers_a:18",
+          "scscan523",
+          "passengers_a:22",
+          "scscan524",
+          "passengers_a:15",
+          "scscan525",
+          "passengers_a:19",
+          "scscan526",
+          "passengers_a:23",
+          "scscan527",
+          "passengers_a:16",
+          "scscan528",
+          "passengers_a:20",
+          "scscan529",
+          "passengers_a:24",
+          "scscan530",
+          "passengers_a:9",
+          "scscan531",
+          "passengers_a:10",
+          "scscan532",
+          "passengers_a:11",
+          "scscan533",
+          "passengers_a:12",
+          "scscan534",
+          "passengers_a:5",
+          "scscan535",
+          "passengers_a:6",
+          "scscan536",
+          "passengers_a:7",
+          "scscan537",
+          "passengers_a:8",
+          "scscan538",
+          "passengers_a:1",
+          "scscan539",
+          "passengers_a:2",
+          "scscan540",
+          "passengers_a:3",
+          "scscan541",
+          "passengers_a:4",
+          "scscan542",
+          "scscan599",
+          "scscan600"
+        ],
+        "viewBox": [
+          210.775,
+          461.525,
+          41.95,
+          86.95
+        ]
+      },
+      "icon": {
+        "source": "public/images/civilian-passenger-liner-live.svg",
+        "elements": [
+          "scscan580..581"
+        ],
+        "viewBox": [
+          20.57,
+          748.741,
+          15.3345,
+          10.523
+        ]
+      },
+      "label": "Passengers",
+      "sourceComponentId": "component-civilian-passenger-liner-v1-2e-rpp-passengers-a",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Civilian Passenger Liner",
+        "page": 1,
+        "pdfSha256": "64f9059340478e53629d009de9cc8c4444f43c71f7b5f9a7b3685fcb412cf487",
+        "paths": 82,
+        "cells": 40
+      },
+      "reviewSha256": "129f3e94cd302deae06a1b87ce34662ecd08b24d0b25fb59c4d50e162f518b96"
+    },
+    "kind:phasing-drive": {
+      "component": {
+        "source": "public/images/shadow-strike-destroyer-v4-2e-v4-live.svg",
+        "elements": [
+          "scscan211..250",
+          "scscan253..260"
+        ],
+        "viewBox": [
+          282.775,
+          504.218,
+          48.7,
+          57.8145
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-strike-destroyer-v4-2e-v4-live.svg",
+        "elements": [
+          "scscan355..376"
+        ],
+        "viewBox": [
+          20.7661,
+          686.894,
+          15.1001,
+          15.71925
+        ]
+      },
+      "label": "Phasing Drive",
+      "sourceComponentId": "component-shadow-strike-destroyer-v4-2e-v4-phasing-drive",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow strike destroyer",
+        "page": 1,
+        "pdfSha256": "0f24ec9a90d6ab56493390a6eeca4e9832164dd04de0d6da0863e6b10fa66f29",
+        "paths": 48,
+        "cells": 15
+      },
+      "reviewSha256": "e30aabe56a51de1b29ad7127ee7f7f3a09571422280891d50bb0086b04e88352"
+    },
+    "kind:pilot": {
+      "component": {
+        "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan26..43"
+        ],
+        "viewBox": [
+          258.025,
+          464.525,
+          41.95,
+          26.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan467..468"
+        ],
+        "viewBox": [
+          21.7786,
+          632.377,
+          13.0751,
+          12.4001
+        ]
+      },
+      "label": "Pilot",
+      "sourceComponentId": "component-shadow-destroyer-v2-2e-sf-pilot",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow destroyer",
+        "page": 1,
+        "pdfSha256": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "2ad740ad767557ea7922d188c1d05259213ccf4d0ec32aac9bad221c7c8e50c9"
+    },
+    "kind:quarters": {
+      "component": {
+        "source": "public/images/centauri-javelin-v1-2e-rp2-live.svg",
+        "elements": [
+          "scscan647..660"
+        ],
+        "viewBox": [
+          353.718,
+          507.802,
+          35.2883,
+          33.45
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-javelin-v1-2e-rp2-live.svg",
+        "elements": [
+          "scscan734..735"
+        ],
+        "viewBox": [
+          28.1889,
+          740.412,
+          12.0846,
+          13.5695
+        ]
+      },
+      "label": "Quarters",
+      "sourceComponentId": "component-centauri-javelin-v1-2e-rp2-quarters",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri javelin fast courier",
+        "page": 1,
+        "pdfSha256": "abcd6b3727d6d7564cd21a38705f771b9bcb4a36988d9cd2cf08a76bab06b9b7",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "93286ddeebe44bc3080f5be4a5afc0cc9e5e07a47638adb7695c592fb4b0157e"
+    },
+    "kind:reactor": {
+      "component": {
+        "source": "public/images/centauri-equata-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan52..54"
+        ],
+        "viewBox": [
+          172.961,
+          480.209,
+          42.293,
+          35.016
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+        "elements": [
+          "scscan1348..1349"
+        ],
+        "viewBox": [
+          22.9088,
+          682.377,
+          15.1001,
+          8.0856
+        ]
+      },
+      "label": "Reactor",
+      "sourceComponentId": "component-centauri-equata-v1-2e-v6-reactor",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri equata intruder",
+        "page": 1,
+        "pdfSha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+        "paths": 3,
+        "cells": 17
+      },
+      "reviewSha256": "8881ead244aee1f75be9606ccccaffd46e4f4f1abec924647893bdb35bbc0165"
+    },
+    "kind:regenerative-generator": {
+      "component": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan2560..2565",
+          "scscan2600..2623",
+          "scscan2699"
+        ],
+        "viewBox": [
+          361.744,
+          364.413,
+          62.9496,
+          38.6885
+        ]
+      },
+      "icon": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1278..1283"
+        ],
+        "viewBox": [
+          21.5902,
+          671.325,
+          15.73559,
+          11.5547
+        ]
+      },
+      "label": "Shield Generator",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-regen-generator",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Federation Constellation v4",
+        "page": 1,
+        "pdfSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+        "paths": 30,
+        "cells": 12
+      },
+      "reviewSha256": "ca9770bcb19cfa9cbc968878f0cbd0920662301327c0f6530de22de0bebd5dfc"
+    },
+    "kind:regenerative-projector": {
+      "component": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan2848..2851",
+          "scscan2853..2865"
+        ],
+        "viewBox": [
+          415.919,
+          291.193,
+          40.7194,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1284..1287"
+        ],
+        "viewBox": [
+          23.2889,
+          684.837,
+          11.8066,
+          10.24985
+        ]
+      },
+      "label": "Regen Projector",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-regen-0",
+      "rejectedGrid": {
+        "sourceComponentId": "component-confederation-constellation-v1-2e-st-regen-1",
+        "cells": 7,
+        "selection": {
+          "source": "public/images/confederation-constellation-live.svg",
+          "elements": [
+            "scscan960",
+            "scscan962..968"
+          ],
+          "viewBox": [
+            163.225,
+            494.725,
+            35.55,
+            26.5738
+          ]
+        }
+      },
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Federation Constellation v4",
+        "page": 1,
+        "pdfSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+        "paths": 16,
+        "cells": 6
+      },
+      "reviewSha256": "66cca416a9284c073d47ab4e78a1f37268685d8071aec9590d9982d88a8c9ae0"
+    },
+    "kind:reload-rack": {
+      "component": {
+        "source": "public/images/earth-hyperion-missile-cruiser-live.svg",
+        "elements": [
+          "scscan2317..2336"
+        ],
+        "viewBox": [
+          288.995,
+          342.12,
+          45.2607,
+          44.3553
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hyperion-missile-cruiser-live.svg",
+        "elements": [
+          "scscan2317..2318"
+        ],
+        "viewBox": [
+          288.995,
+          342.12,
+          45.2607,
+          44.3553
+        ]
+      },
+      "label": "Reload Rack",
+      "sourceComponentId": "component-earth-hyperion-missile-cruiser-v2-2e-sf-reload-rack",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hyperion missile cruiser",
+        "page": 1,
+        "pdfSha256": "cd31994b56077eafe4078dfa5e7a23ba433c8703ef845ef36ba8ea8bcdda3a84",
+        "paths": 20,
+        "cells": 9
+      },
+      "reviewSha256": "440a1d7bef95af7f3de25fe24d4e3c3afd0f122d07816776d30747611cffa4a2"
+    },
+    "kind:self-repair": {
+      "component": {
+        "source": "public/images/vorlon-transport-live.svg",
+        "elements": [
+          "scscan720..721",
+          "scscan724..729",
+          "scscan731"
+        ],
+        "viewBox": [
+          239.962,
+          497.345,
+          42.0746,
+          23.95
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-transport-live.svg",
+        "elements": [
+          "scscan722..723"
+        ],
+        "viewBox": [
+          22.9101,
+          725.025,
+          15.0871,
+          12.8301
+        ]
+      },
+      "label": "Self Repair",
+      "sourceComponentId": "component-vorlon-transport-v2-2e-sf-self-repair",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon transport",
+        "page": 1,
+        "pdfSha256": "a8869b113cc97d7abba1e366d1d2ecc40d717c6d6539002f5cea56e63ce60a01",
+        "paths": 8,
+        "cells": 3
+      },
+      "reviewSha256": "023533364f562b132f9c9142a6abd8bdc0affbdde08fb53d5e8cf7323e9e4265"
+    },
+    "kind:sensor": {
+      "component": {
+        "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+        "elements": [
+          "scscan403..443"
+        ],
+        "viewBox": [
+          262.293,
+          456.869,
+          42.355,
+          62.356
+        ]
+      },
+      "icon": {
+        "source": "public/images/centurion-live.svg",
+        "elements": [
+          "scscan1157..1160"
+        ],
+        "viewBox": [
+          23.8729,
+          647.23,
+          13.1966,
+          11.0574
+        ]
+      },
+      "label": "Sensors",
+      "sourceComponentId": "component-earth-hyperion-aegis-cruiser-v2-2e-sf-sensors",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hyperion aegis cruiser",
+        "page": 1,
+        "pdfSha256": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+        "paths": 40,
+        "cells": 18
+      },
+      "reviewSha256": "810bc1af43f513fb5f12f686fd100aed25d93f8b52863dfa2202f46938b7bbbd"
+    },
+    "kind:shield": {
+      "component": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan880",
+          "scscan882..893",
+          "scscan896"
+        ],
+        "viewBox": [
+          201.225,
+          275.082,
+          37.55,
+          42.1935
+        ]
+      },
+      "icon": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1610"
+        ],
+        "viewBox": [
+          22.325,
+          657.849,
+          17.35,
+          15.3755
+        ]
+      },
+      "label": "Hybrid Shield",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-hybrid-0",
+      "rejectedGrid": {
+        "sourceComponentId": "component-confederation-constellation-v1-2e-st-hybrid-0",
+        "cells": 12,
+        "selection": {
+          "source": "public/images/confederation-constellation-live.svg",
+          "elements": [
+            "scscan880",
+            "scscan882..893",
+            "scscan896"
+          ],
+          "viewBox": [
+            201.225,
+            275.082,
+            37.55,
+            42.1935
+          ]
+        }
+      },
+      "gridReview": {
+        "status": "held-reconstructed"
+      },
+      "reviewSha256": "39d17b99d651fbbe0693b812dc840f9610a6c1ab6648b02984c9ba6efda245a2"
+    },
+    "kind:structure": {
+      "component": {
+        "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+        "elements": [
+          "scscan206..301"
+        ],
+        "viewBox": [
+          268.9,
+          335.15,
+          83.2,
+          29.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/raider-battlewagon-v3-2e-sf-live.svg",
+        "elements": [
+          "scscan206..207",
+          "scscan226..227",
+          "scscan258..259",
+          "scscan272..273"
+        ],
+        "viewBox": [
+          268.9,
+          335.15,
+          15.7,
+          15.7
+        ]
+      },
+      "label": "Structure",
+      "sourceComponentId": "component-raider-battlewagon-v3-2e-sf-forward-structure",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Raider Battlewagon v3",
+        "page": 1,
+        "pdfSha256": "5aff058121a4d6ab365db7cc42fcb48f9ae65d2adbd94c283b632df31f8c0749",
+        "paths": 96,
+        "cells": 48
+      },
+      "reviewSha256": "51a8d62a94b23ac887c0026870f12520d48307c74f9fee415c330c944fd5ae45"
+    },
+    "kind:thruster": {
+      "component": {
+        "source": "public/images/centauri-balcirax-v3-2e-wcr-live.svg",
+        "elements": [
+          "scscan19..44",
+          "scscan71..72",
+          "scscan392"
+        ],
+        "viewBox": [
+          238.9,
+          324.995,
+          37.45,
+          37.9803
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-balcirax-v3-2e-wcr-live.svg",
+        "elements": [
+          "scscan798..809"
+        ],
+        "viewBox": [
+          23.4533,
+          626.968,
+          13.7503,
+          11.8841
+        ]
+      },
+      "label": "Thruster",
+      "sourceComponentId": "component-centauri-balcirax-v3-2e-wcr-retro-port",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri balcirax attack destroyer",
+        "page": 1,
+        "pdfSha256": "9a37fe15bc29bbe39d05f0cb4baee21ae62a376d929fda9588a5eff3c3524ea3",
+        "paths": 28,
+        "cells": 8
+      },
+      "reviewSha256": "d913c6804e4559eb3ca372e7acd87454884b5f92b9755dca100db26d07ab2bbf"
+    },
+    "kind:tractor": {
+      "component": {
+        "source": "public/images/secundus-live.svg",
+        "elements": [
+          "scscan3693",
+          "scscan3694",
+          "scscan3695",
+          "tractor_9:2",
+          "scscan3696",
+          "tractor_9:1",
+          "scscan3697",
+          "tractor_9:3",
+          "scscan3698",
+          "tractor_9:4"
+        ],
+        "viewBox": [
+          39.7751,
+          554.018,
+          41.95,
+          37.2067
+        ]
+      },
+      "icon": {
+        "source": "public/images/sharaal-live.svg",
+        "elements": [
+          "scscan2178..2179"
+        ],
+        "viewBox": [
+          21.773,
+          750.781,
+          12.9289,
+          11.6652
+        ]
+      },
+      "label": "Tractor Beam",
+      "sourceComponentId": "component-centauri-secundus-v2-2e-sf-tractor-9",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri secundus war cruiser",
+        "page": 1,
+        "pdfSha256": "50a96c9da9a01c19d5fd12e60e8931a8d320a435b264be30005cadd29f5b5f31",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "6b5952ee4ff39d9bc6d193888ad2f26eaec328e399d9b1fcd28c5aeed0fc4a75"
+    },
+    "kind:warp-engine": {
+      "component": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan2110..2191"
+        ],
+        "viewBox": [
+          191.227,
+          530.071,
+          27.7507,
+          120.4192
+        ]
+      },
+      "icon": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1299..1328"
+        ],
+        "viewBox": [
+          25.5824,
+          697.499,
+          7.8645,
+          14.39446
+        ]
+      },
+      "label": "Warp Engine",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-warp-1",
+      "rejectedGrid": {
+        "sourceComponentId": "component-confederation-constellation-v1-2e-st-warp-2",
+        "cells": 45,
+        "selection": {
+          "source": "public/images/confederation-constellation-live.svg",
+          "elements": [
+            "scscan672..673",
+            "scscan675..719"
+          ],
+          "viewBox": [
+            222.225,
+            552.187,
+            37.55,
+            82.588
+          ]
+        }
+      },
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Federation Constellation v4",
+        "page": 1,
+        "pdfSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+        "paths": 82,
+        "cells": 26
+      },
+      "reviewSha256": "7444ecbb0e75b22f03a458c2c7ecf4af3ffee58ab0b29d5e86449c7e710f6596"
+    },
+    "weapon:antimatter-converter": {
+      "component": {
+        "source": "public/images/sharaal-live.svg",
+        "elements": [
+          "scscan2752..2767"
+        ],
+        "viewBox": [
+          417.775,
+          652.775,
+          39.7,
+          44.94
+        ]
+      },
+      "icon": {
+        "source": "public/images/sharaal-live.svg",
+        "elements": [
+          "scscan2892..2893"
+        ],
+        "viewBox": [
+          21.4524,
+          732.274,
+          13.57,
+          15.2991
+        ]
+      },
+      "card": {
+        "source": "public/images/sharaal-live.svg",
+        "elements": [
+          "scscan2896..2910"
+        ],
+        "viewBox": [
+          501.78,
+          150.78,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "AM Converter",
+      "sourceComponentId": "component-minbari-sharaal-v2-2e-sf-ac-10",
+      "weaponRecordSha256": "5767cd31895e73fbaa3cb62a119d428ec137da5a4f357e51396250f132b9223a",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "minbari sharaal war cruiser",
+        "page": 1,
+        "pdfSha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+        "paths": 16,
+        "cells": 7
+      },
+      "reviewSha256": "0a428d6d753a71b051a196fa402ec851b8ad9a98ba60311e425444bb03d9c5f9"
+    },
+    "weapon:assault-laser": {
+      "component": {
+        "source": "public/images/altaron-live.svg",
+        "elements": [
+          "scscan1471..1484"
+        ],
+        "viewBox": [
+          256.159,
+          334.172,
+          23.95,
+          48.8553
+        ]
+      },
+      "icon": {
+        "source": "public/images/altaron-live.svg",
+        "elements": [
+          "scscan1514..1515"
+        ],
+        "viewBox": [
+          25.2602,
+          742.132,
+          8.3726,
+          16.5914
+        ]
+      },
+      "card": {
+        "source": "public/images/altaron-live.svg",
+        "elements": [
+          "scscan1528..1542"
+        ],
+        "viewBox": [
+          503.48,
+          139.28,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Assault Laser",
+      "sourceComponentId": "component-centauri-altaron-v2-2e-v4-assault-1",
+      "weaponRecordSha256": "ac039a4b0955c0e1c1413f49a6432b758a4a0124be25c4d988d3a19147cdb866",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri altaron destroyer",
+        "page": 1,
+        "pdfSha256": "5c709cfd693d2166f0638ff4adc5f6d1172339ecb7a48636809cd9ab585dd7cb",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "bb177bdb066f51a4ee22293db2e02a5dd8e27d428def4e4531a8c65b062d5551"
+    },
+    "weapon:ballistic-torpedo": {
+      "component": {
+        "source": "public/images/elutarian-live.svg",
+        "elements": [
+          "scscan1333..1358"
+        ],
+        "viewBox": [
+          253.525,
+          326.806,
+          30.7,
+          50.669
+        ]
+      },
+      "icon": {
+        "source": "public/images/elutarian-live.svg",
+        "elements": [
+          "scscan1359..1374"
+        ],
+        "viewBox": [
+          24.053,
+          742.444,
+          10.6,
+          17.1899
+        ]
+      },
+      "card": {
+        "source": "public/images/elutarian-live.svg",
+        "elements": [
+          "scscan1274..1306"
+        ],
+        "viewBox": [
+          503.48,
+          138.98,
+          90.44,
+          86.44
+        ]
+      },
+      "label": "Ballistic Torpedo",
+      "sourceComponentId": "component-centauri-elutarian-v2-2e-sf-torpedo-1",
+      "weaponRecordSha256": "0e36a7c6f706522422f2a0e14835f5ce8242875512e8b83ff9b8ad70601f5121",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri elutarian destroyer",
+        "page": 1,
+        "pdfSha256": "fb9c1677c85a56c380797b48b75b884bb1bc62316ddf0020d97251077ce6dadd",
+        "paths": 26,
+        "cells": 5
+      },
+      "reviewSha256": "dc3cb9cb0634ddbde9f877dba3240c07abcfa5da600628ea3aca0b7c7ccaa768"
+    },
+    "weapon:battle-laser": {
+      "component": {
+        "source": "public/images/centauri-kraken-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan1138..1151"
+        ],
+        "viewBox": [
+          294.025,
+          184.656,
+          30.7,
+          46.5689
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-kraken-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan1127..1128"
+        ],
+        "viewBox": [
+          24.0488,
+          757.387,
+          10.5999,
+          15.8367
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-kraken-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan3226..3240"
+        ],
+        "viewBox": [
+          501.78,
+          79.48,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Battle Laser",
+      "sourceComponentId": "component-centauri-kraken-v2-2e-sf-w-01",
+      "weaponRecordSha256": "6db021eb41744c03ccc663205559dcc607d2faa1e94dc5e5bc2cb843177de07e",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri kraken starbase",
+        "page": 1,
+        "pdfSha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "b1c7d967cdc96248b0b90aaf712e487f81e4d066099c4799c03755992ac3ef7f"
+    },
+    "weapon:burst-beam": {
+      "component": {
+        "source": "public/images/narn-arcismus-live.svg",
+        "elements": [
+          "scscan1353..1366"
+        ],
+        "viewBox": [
+          255.775,
+          202.245,
+          30.7,
+          40.2303
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-arcismus-live.svg",
+        "elements": [
+          "scscan1456..1457"
+        ],
+        "viewBox": [
+          25.1872,
+          740.59,
+          10.6,
+          13.7447
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-arcismus-live.svg",
+        "elements": [
+          "scscan1555..1574"
+        ],
+        "viewBox": [
+          503.48,
+          78.58,
+          90.44,
+          93.74
+        ]
+      },
+      "label": "Burst Beam",
+      "sourceComponentId": "component-narn-arcismus-v2-2e-sf-w-01",
+      "weaponRecordSha256": "286b55181a1e1938462c2a1295aba612903a5dcdca11ebc58c5798d1ee90d6f1",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn arcismus supply ship",
+        "page": 1,
+        "pdfSha256": "65937c03bb51021a5b97516b47eebc8eb29f30e022f7dc17f229af1a7060909c",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "4d5dc93793f8aef6bdf9614a828788f4b7f0f01c12a0aabff1d750185ad9aef3"
+    },
+    "weapon:class-a-missile-rack": {
+      "component": {
+        "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+        "elements": [
+          "scscan2504..2518"
+        ],
+        "viewBox": [
+          102.311,
+          396.275,
+          51.4136,
+          30.7
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+        "elements": [
+          "scscan2519..2521"
+        ],
+        "viewBox": [
+          25.159,
+          744.538,
+          10.5999,
+          17.4354
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-hyperion-aegis-cruiser-live.svg",
+        "elements": [
+          "scscan2313..2320",
+          "scscan2522..2536"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          97.74
+        ]
+      },
+      "label": "Class-A Rack",
+      "sourceComponentId": "component-earth-hyperion-aegis-cruiser-v2-2e-sf-w-01",
+      "weaponRecordSha256": "0afe52ee48753fa44cb7304851dd3805dc8f442ec8afb60a1db60a37b4e2a5d4",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hyperion aegis cruiser",
+        "page": 1,
+        "pdfSha256": "70518d2be08b13e03ee88d63f84e94756b09e986d0e0d4ca72ecaea5192cc89a",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "6ef9b9e86d8ae0f5232b1158afbf26f554e0130418e64427b04102d438adba9a"
+    },
+    "weapon:class-b-missile-rack": {
+      "component": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan627..646"
+        ],
+        "viewBox": [
+          274.275,
+          141.192,
+          30.7,
+          64.7828
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan623..624"
+        ],
+        "viewBox": [
+          25.0642,
+          727.081,
+          10.5998,
+          17.3922
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan2434..2446"
+        ],
+        "viewBox": [
+          503.48,
+          209.78,
+          90.44,
+          45.84
+        ]
+      },
+      "label": "Class-B Rack",
+      "sourceComponentId": "component-earth-orion-v2-2e-sf-w-07",
+      "weaponRecordSha256": "41a4a2d526a51ee91a86bc4a48fdfdd7613ed369d5daa7f6f27e275045b0b9a0",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth orion",
+        "page": 1,
+        "pdfSha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+        "paths": 20,
+        "cells": 9
+      },
+      "reviewSha256": "0cd2835d0ac29f93a46dce6fc4cd6c4f028c8d71e800e770baf7e6f2b8f034c5"
+    },
+    "weapon:class-l-missile-rack": {
+      "component": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan2776..2789"
+        ],
+        "viewBox": [
+          124.816,
+          348.734,
+          30.7,
+          58.0326
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan2790..2791"
+        ],
+        "viewBox": [
+          25.1843,
+          726.604,
+          10.5997,
+          19.6201
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan2749..2761"
+        ],
+        "viewBox": [
+          505.78,
+          594.38,
+          90.44,
+          46.14
+        ]
+      },
+      "label": "Class-L Rack",
+      "sourceComponentId": "component-earth-warlock-v1-2e-s3-w-17",
+      "weaponRecordSha256": "6f38d01c833e5e07b85786398ab955f2a613a8362f6f92870c95ccf0a4b23d38",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth warlock",
+        "page": 1,
+        "pdfSha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "6188b54307e6d7da84c507441d14f0c6b22ab7dbdbedea5abf4ac15caf60dc4a"
+    },
+    "weapon:class-lh-missile-rack": {
+      "component": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan2206..2223"
+        ],
+        "viewBox": [
+          413.275,
+          357.692,
+          39.7,
+          49.0326
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan2493..2494"
+        ],
+        "viewBox": [
+          23.6991,
+          709.167,
+          13.5699,
+          16.6495
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan2480..2492"
+        ],
+        "viewBox": [
+          505.78,
+          549.48,
+          90.44,
+          45.94
+        ]
+      },
+      "label": "Class-LH Rack",
+      "sourceComponentId": "component-earth-warlock-v1-2e-s3-w-16",
+      "weaponRecordSha256": "9bf648c591e94761ebf09a4ff6dbdb2828e2fee1b6639631e2a092bd6793a965",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth warlock",
+        "page": 1,
+        "pdfSha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "4f07c9ee8cbbf9d4dd06e82fc638af91c692de55dc36a8c2403f58ac729d3449"
+    },
+    "weapon:class-s-missile-rack": {
+      "component": {
+        "source": "public/images/earth-hyperion-missile-cruiser-live.svg",
+        "elements": [
+          "scscan2210..2223"
+        ],
+        "viewBox": [
+          174.285,
+          364.463,
+          30.7,
+          51.2826
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hyperion-missile-cruiser-live.svg",
+        "elements": [
+          "scscan2266..2267"
+        ],
+        "viewBox": [
+          25.1872,
+          746.408,
+          10.6,
+          17.3922
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-hyperion-missile-cruiser-live.svg",
+        "elements": [
+          "scscan2790..2802"
+        ],
+        "viewBox": [
+          501.78,
+          79.38,
+          90.44,
+          46.04
+        ]
+      },
+      "label": "Class-S Rack",
+      "sourceComponentId": "component-earth-hyperion-missile-cruiser-v2-2e-sf-w-02",
+      "weaponRecordSha256": "ca717cf9401bc852f7a7de2ce56e2548c0daf71f576328a281efd0481c61281e",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hyperion missile cruiser",
+        "page": 1,
+        "pdfSha256": "cd31994b56077eafe4078dfa5e7a23ba433c8703ef845ef36ba8ea8bcdda3a84",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "b7efb7802890936e13c2736ffc2445de71a8706f4dc40bfdbb31d33daf5b83f7"
+    },
+    "weapon:class-so-missile-rack": {
+      "component": {
+        "source": "public/images/earth-olympus-alpha-live.svg",
+        "elements": [
+          "scscan1136..1149"
+        ],
+        "viewBox": [
+          161.237,
+          596.192,
+          30.7,
+          44.5326
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-olympus-alpha-live.svg",
+        "elements": [
+          "scscan1082..1083"
+        ],
+        "viewBox": [
+          24.9482,
+          704.667,
+          10.5997,
+          17.3922
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-olympus-alpha-live.svg",
+        "elements": [
+          "scscan1265..1277"
+        ],
+        "viewBox": [
+          507.98,
+          196.28,
+          90.44,
+          46.04
+        ]
+      },
+      "label": "Class-SO Rack",
+      "sourceComponentId": "component-earth-olympus-alpha-v1-2e-dw-w-06",
+      "weaponRecordSha256": "61b75beb3df5e1bd6aad9d8ead3ab91923aea850ad3b16bd86250c045a9e3599",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth olympus-alpha corvette",
+        "page": 1,
+        "pdfSha256": "e64f32a3e0c2f88e137e4a79b480d56061025616b996785d56484c76483833b1",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "f0500f6fbf05b9fbfc54632dc1b5516f0a1b875ebe624f6b180c0ddf7d16978f"
+    },
+    "weapon:confederation-mk-viii-interceptor": {
+      "component": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1264",
+          "scscan1266..1268"
+        ],
+        "viewBox": [
+          142.725,
+          686.725,
+          26.55,
+          26.55
+        ]
+      },
+      "icon": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1619"
+        ],
+        "viewBox": [
+          24.825,
+          727.975,
+          12.35,
+          16.35
+        ]
+      },
+      "card": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1636..1646"
+        ],
+        "viewBox": [
+          507.48,
+          146.48,
+          88.04,
+          81.04
+        ]
+      },
+      "label": "Type VIII Int.",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-interceptor-4",
+      "weaponRecordSha256": "07283e0fba93748b19e5b9b5f7f9ebbfa2beaec02a752a609d7b2239f115ec3c",
+      "cardStatus": "missing-printed-icon",
+      "rejectedGrid": {
+        "sourceComponentId": "component-confederation-constellation-v1-2e-st-interceptor-4",
+        "cells": 3,
+        "selection": {
+          "source": "public/images/confederation-constellation-live.svg",
+          "elements": [
+            "scscan1264",
+            "scscan1266..1268"
+          ],
+          "viewBox": [
+            142.725,
+            686.725,
+            26.55,
+            26.55
+          ]
+        }
+      },
+      "gridReview": {
+        "status": "held-reconstructed"
+      },
+      "reviewSha256": "fcb86d8c04a30744c2c57e8bb539f6574dcefb5af0579855269cf80a97268b16"
+    },
+    "weapon:confederation-mk-xii-interceptor": {
+      "component": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1422",
+          "scscan1424..1427"
+        ],
+        "viewBox": [
+          172.725,
+          255.725,
+          22.55,
+          34.55
+        ]
+      },
+      "icon": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1422"
+        ],
+        "viewBox": [
+          172.725,
+          255.725,
+          22.55,
+          34.55
+        ]
+      },
+      "card": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1647..1656"
+        ],
+        "viewBox": [
+          507.48,
+          226.48,
+          88.04,
+          72.04
+        ]
+      },
+      "label": "Type XII Int.",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-heavy-interceptor-2",
+      "weaponRecordSha256": "05bdb96ebb93dbf946adf27a47d5e3272795ab924d1e87e37911c0ab4ed255cc",
+      "cardStatus": "missing-printed-icon",
+      "rejectedGrid": {
+        "sourceComponentId": "component-confederation-constellation-v1-2e-st-heavy-interceptor-2",
+        "cells": 4,
+        "selection": {
+          "source": "public/images/confederation-constellation-live.svg",
+          "elements": [
+            "scscan1422",
+            "scscan1424..1427"
+          ],
+          "viewBox": [
+            172.725,
+            255.725,
+            22.55,
+            34.55
+          ]
+        }
+      },
+      "gridReview": {
+        "status": "held-reconstructed"
+      },
+      "reviewSha256": "f214077a4019d894dcf52b3109930b381d39c6dcaf22bef33cfe26ebd37991f5"
+    },
+    "weapon:confederation-mk-xviii-phaser": {
+      "component": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1026",
+          "scscan1028..1033"
+        ],
+        "viewBox": [
+          249.725,
+          216.225,
+          22.55,
+          41.55
+        ]
+      },
+      "icon": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1617"
+        ],
+        "viewBox": [
+          25.825,
+          709.325,
+          10.35,
+          18.35
+        ]
+      },
+      "card": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1623..1635"
+        ],
+        "viewBox": [
+          507.48,
+          54.48,
+          88.04,
+          93.04
+        ]
+      },
+      "label": "Type XVIII Phaser",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-phaser-1",
+      "weaponRecordSha256": "06380bbf6431a622b0df27dfb91e478c371aabfd6aaf2871b529006fcce7cfd1",
+      "cardStatus": "missing-printed-icon",
+      "rejectedGrid": {
+        "sourceComponentId": "component-confederation-constellation-v1-2e-st-phaser-1",
+        "cells": 6,
+        "selection": {
+          "source": "public/images/confederation-constellation-live.svg",
+          "elements": [
+            "scscan1026",
+            "scscan1028..1033"
+          ],
+          "viewBox": [
+            249.725,
+            216.225,
+            22.55,
+            41.55
+          ]
+        }
+      },
+      "gridReview": {
+        "status": "held-reconstructed"
+      },
+      "reviewSha256": "f916471c8431cee1d901240979bd5be161c798ff7e1ed250b4f9c34db9cbcf66"
+    },
+    "weapon:confederation-photon-torpedo": {
+      "component": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1488",
+          "scscan1490..1497"
+        ],
+        "viewBox": [
+          301.225,
+          647.225,
+          23.55,
+          50.0523
+        ]
+      },
+      "icon": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1621"
+        ],
+        "viewBox": [
+          26.325,
+          744.255,
+          9.35,
+          18.7196
+        ]
+      },
+      "card": {
+        "source": "public/images/confederation-constellation-live.svg",
+        "elements": [
+          "scscan1657..1667"
+        ],
+        "viewBox": [
+          507.48,
+          297.48,
+          88.04,
+          81.04
+        ]
+      },
+      "label": "Photon Torpedo",
+      "sourceComponentId": "component-confederation-constellation-v1-2e-st-photon-aft",
+      "weaponRecordSha256": "63ecad4f4f49ae3906885db9e310cf9a0bf3d1e29ff2febbe36d468bb613515f",
+      "cardStatus": "missing-printed-icon",
+      "rejectedGrid": {
+        "sourceComponentId": "component-confederation-constellation-v1-2e-st-photon-aft",
+        "cells": 8,
+        "selection": {
+          "source": "public/images/confederation-constellation-live.svg",
+          "elements": [
+            "scscan1488",
+            "scscan1490..1497"
+          ],
+          "viewBox": [
+            301.225,
+            647.225,
+            23.55,
+            50.0523
+          ]
+        }
+      },
+      "gridReview": {
+        "status": "held-reconstructed"
+      },
+      "reviewSha256": "1c6a64086aa84243e06e1df8e40b61b0faf776697722cde9b3320606280830c5"
+    },
+    "weapon:discharge-cannon": {
+      "component": {
+        "source": "public/images/vorlon-heavy-destroyer-live.svg",
+        "elements": [
+          "scscan1286..1287",
+          "scscan1297..1326"
+        ],
+        "viewBox": [
+          287.471,
+          340.59,
+          48.45,
+          41.6568
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-heavy-destroyer-live.svg",
+        "elements": [
+          "scscan1369..1370"
+        ],
+        "viewBox": [
+          23.4124,
+          745.751,
+          15.0247,
+          12.9872
+        ]
+      },
+      "card": {
+        "source": "public/images/vorlon-heavy-destroyer-live.svg",
+        "elements": [
+          "scscan1343..1368"
+        ],
+        "viewBox": [
+          501.78,
+          197.28,
+          90.44,
+          134.74
+        ]
+      },
+      "label": "Discharge Cannon",
+      "sourceComponentId": "component-vorlon-heavy-destroyer-v1-2e-wa-discharge-3",
+      "weaponRecordSha256": "cd6d0d67554cc81475869981ddd7f2be451ce6e7b0d2cd5c25eb079b56689c52",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon heavy destroyer",
+        "page": 1,
+        "pdfSha256": "02ae2ab76254f6d2c6c5009731296869c80a6061a2add94d56563b795c691136",
+        "paths": 32,
+        "cells": 15
+      },
+      "reviewSha256": "c95477249a3d5b16e6577fb4da3c95785e721951d80ee3c143ff299dd0d4e473"
+    },
+    "weapon:discharge-gun": {
+      "component": {
+        "source": "public/images/vorlon-destroyer-escort-live.svg",
+        "elements": [
+          "scscan1386..1407"
+        ],
+        "viewBox": [
+          377.275,
+          367.025,
+          41.6485,
+          37.45
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-destroyer-escort-live.svg",
+        "elements": [
+          "scscan1408..1409"
+        ],
+        "viewBox": [
+          24.0387,
+          741.01,
+          12.83,
+          14.2146
+        ]
+      },
+      "card": {
+        "source": "public/images/vorlon-destroyer-escort-live.svg",
+        "elements": [
+          "scscan1532..1550"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          79.74
+        ]
+      },
+      "label": "Discharge Gun",
+      "sourceComponentId": "component-vorlon-destroyer-escort-v2-2e-sf-discharge-starboard",
+      "weaponRecordSha256": "24d4c01b2480fc55e9256a542d42f341e0146ca38d36292e0ba6c4aaff1683aa",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon destroyer escort",
+        "page": 1,
+        "pdfSha256": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785",
+        "paths": 22,
+        "cells": 10
+      },
+      "reviewSha256": "a06c99468b31adc6657e57f2e1ab8284a06683b964a17124d869a2e188f656cc"
+    },
+    "weapon:discharge-pulsar": {
+      "component": {
+        "source": "public/images/vorlon-strike-cruiser-live.svg",
+        "elements": [
+          "scscan1786..1819"
+        ],
+        "viewBox": [
+          290.233,
+          339.201,
+          40.45,
+          43.6485
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-strike-cruiser-live.svg",
+        "elements": [
+          "scscan1847..1856"
+        ],
+        "viewBox": [
+          23.9373,
+          743.053,
+          12.6245,
+          12.9843
+        ]
+      },
+      "card": {
+        "source": "public/images/vorlon-strike-cruiser-live.svg",
+        "elements": [
+          "scscan1820..1846"
+        ],
+        "viewBox": [
+          501.68,
+          341.38,
+          90.44,
+          87.04
+        ]
+      },
+      "label": "Discharge Pulsar",
+      "sourceComponentId": "component-vorlon-strike-cruiser-v1-2e-wa-discharge-5",
+      "weaponRecordSha256": "43215df0ed57e74c31b6d23b000b07de49240acd751d3c1bdd62d2d7f8c18986",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon strike cruiser",
+        "page": 1,
+        "pdfSha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10",
+        "paths": 34,
+        "cells": 12
+      },
+      "reviewSha256": "ac891d6e0452b0ea2496ef7162f67a54596ce37fd6fcd1684c07f7591317af92"
+    },
+    "weapon:electro-pulse-gun": {
+      "component": {
+        "source": "public/images/morshin-live.svg",
+        "elements": [
+          "scscan847..860"
+        ],
+        "viewBox": [
+          210.62,
+          330.495,
+          44.5107,
+          28.9803
+        ]
+      },
+      "icon": {
+        "source": "public/images/morshin-live.svg",
+        "elements": [
+          "scscan1214..1215"
+        ],
+        "viewBox": [
+          23.6176,
+          746.164,
+          15.1575,
+          10.03244
+        ]
+      },
+      "card": {
+        "source": "public/images/morshin-live.svg",
+        "elements": [
+          "scscan1377..1390"
+        ],
+        "viewBox": [
+          501.78,
+          139.98,
+          90.44,
+          55.04
+        ]
+      },
+      "label": "EP Gun",
+      "sourceComponentId": "component-minbari-morshin-v2-2e-sf-ep-8",
+      "weaponRecordSha256": "4cf88f73cd3b2fcd727140e8f72092c3974d7cc536d2285c36bd0ef4a5f57462",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "minbari morshin carrier",
+        "page": 1,
+        "pdfSha256": "0659a7d4a766029a72c736203f4b6c8155df9587c83af8081efe62084caf39c4",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "a20ad0122f340b42a54efbc250559e552f0abb0e202b4305efa11757873a20a2"
+    },
+    "weapon:energy-mine": {
+      "component": {
+        "source": "public/images/narn-dagkar-live.svg",
+        "elements": [
+          "scscan723..734"
+        ],
+        "viewBox": [
+          267.025,
+          418.812,
+          44.2,
+          46.9136
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-dagkar-live.svg",
+        "elements": [
+          "scscan823..824"
+        ],
+        "viewBox": [
+          22.7351,
+          739.159,
+          15.055,
+          15.9504
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-dagkar-live.svg",
+        "elements": [
+          "scscan909..930"
+        ],
+        "viewBox": [
+          501.78,
+          78.78,
+          90.44,
+          109.04
+        ]
+      },
+      "label": "Energy Mine",
+      "sourceComponentId": "component-narn-dagkar-v2-2e-sf-w-05",
+      "weaponRecordSha256": "590d270b7a57245c0cdf33e063cfd24e74471502346378b17ee9d3436f81bfd8",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn dag'kar missile frigate",
+        "page": 1,
+        "pdfSha256": "b62210cdccdb1d944269826525f8147b6d2793e45b5548123ab40274c6450e7f",
+        "paths": 12,
+        "cells": 5
+      },
+      "reviewSha256": "f23cae049da939083fc00a3430a1fdf1b153df1cdce5b9cfc27e7ae404dfb124"
+    },
+    "weapon:federation-light-phaser-bank": {
+      "component": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan2416..2425"
+        ],
+        "viewBox": [
+          447.492,
+          653.305,
+          25.0789,
+          36.1258
+        ]
+      },
+      "icon": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1333..1334"
+        ],
+        "viewBox": [
+          26.1292,
+          730.679,
+          6.2572,
+          8.7473
+        ]
+      },
+      "card": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1586..1587",
+          "scscan1589..1603",
+          "scscan1605..1619",
+          "scscan1621..1633",
+          "scscan1635..1647",
+          "scscan1649..1669",
+          "scscan1671..1690",
+          "scscan1692..1709",
+          "scscan1711..1733",
+          "scscan1735"
+        ],
+        "viewBox": [
+          504.08,
+          152.18,
+          90.44,
+          61.14
+        ]
+      },
+      "label": "Light Phaser",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-phaser-10",
+      "weaponRecordSha256": "3ecec28ca488997ba00b9f7efd9fdb6c59ed1fdee87c80427e1b1eeb83cb1142",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Federation Constellation v4",
+        "page": 1,
+        "pdfSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "ae807c1f1d9611b23db33fc5c6cb75b866542cded5e134298c6c3ce83a3898cd"
+    },
+    "weapon:federation-medium-phaser-bank": {
+      "component": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan2709..2722"
+        ],
+        "viewBox": [
+          242.497,
+          231.963,
+          25.0828,
+          51.157
+        ]
+      },
+      "icon": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1329..1330"
+        ],
+        "viewBox": [
+          25.7982,
+          714.392,
+          6.6722,
+          13.0081
+        ]
+      },
+      "card": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1355..1356",
+          "scscan1358..1373",
+          "scscan1375..1389",
+          "scscan1391..1398",
+          "scscan1400..1412",
+          "scscan1414..1437",
+          "scscan1439..1458",
+          "scscan1460..1477",
+          "scscan1479..1499",
+          "scscan1501..1520",
+          "scscan1522..1542",
+          "scscan1544..1563",
+          "scscan1565..1581",
+          "scscan1583..1585"
+        ],
+        "viewBox": [
+          504.08,
+          66.08,
+          90.44,
+          86.84
+        ]
+      },
+      "label": "Medium Phaser",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-phaser-2",
+      "weaponRecordSha256": "8f69de4dc5c03ffcac58f8ed8f7c523bbc31733fdbf92d0887eb78c614568d32",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Federation Constellation v4",
+        "page": 1,
+        "pdfSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "894838520eef1672ef7ce6a03ff6f03f677a1a3e1341e7630e19e449ea7d591c"
+    },
+    "weapon:federation-photon-torpedo": {
+      "component": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan3034..3051"
+        ],
+        "viewBox": [
+          276.933,
+          641.439,
+          25.0555,
+          58.6028
+        ]
+      },
+      "icon": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1331..1332"
+        ],
+        "viewBox": [
+          26.1102,
+          743.92,
+          6.7796,
+          16.131
+        ]
+      },
+      "card": {
+        "source": "public/images/federation-constellation-live.svg",
+        "elements": [
+          "scscan1736..1737",
+          "scscan1739..1751",
+          "scscan1753..1778",
+          "scscan1780..1792",
+          "scscan1794..1804",
+          "scscan1806..1812",
+          "scscan1814..1829",
+          "scscan1831..1850",
+          "scscan1852..1870",
+          "scscan1872..1894",
+          "scscan1896..1898"
+        ],
+        "viewBox": [
+          504.08,
+          211.58,
+          90.44,
+          67.84
+        ]
+      },
+      "label": "Photon Torpedo",
+      "sourceComponentId": "component-federation-constellation-v4-2e-st-photon-7",
+      "weaponRecordSha256": "5be8e436700c7a012f956fdcdf3639665424c952edfac3cb8879b673a77d4b0c",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Federation Constellation v4",
+        "page": 1,
+        "pdfSha256": "b9958f0776d7d14538b4cc243fee7d5a0f0008a7bae47b1925e4e3195c5818be",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "c1451a2e2a23006351239ad6878ef4cce139e77aeaa296e7223a899998f44c41"
+    },
+    "weapon:flak-cannon": {
+      "component": {
+        "source": "public/images/grome-telgar-flak-source.svg",
+        "elements": [
+          "telgar2786..2800"
+        ],
+        "viewBox": [
+          211.63,
+          350.126,
+          46.451,
+          17.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/grome-telgar-flak-source.svg",
+        "elements": [
+          "telgar2582..2588"
+        ],
+        "viewBox": [
+          27.4721,
+          756.985,
+          6.1447,
+          15.8273
+        ]
+      },
+      "card": {
+        "source": "public/images/grome-telgar-flak-source.svg",
+        "elements": [
+          "telgar2002..2161",
+          "telgar2165..2171"
+        ],
+        "viewBox": [
+          507.587,
+          138.442,
+          90.8875,
+          68.95
+        ]
+      },
+      "label": "Flak Cannon",
+      "weaponRecordSha256": "47f5dbae543b9102eb3b2cefae9567f4a79c053356e76c97185c8b9347b63a17",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "League-2",
+        "page": 88,
+        "pdfSha256": "f26cbb867abdba510e935b362ca23be70b327798cd32c59f7e48285668430c30",
+        "paths": 14,
+        "cells": 4
+      },
+      "reviewSha256": "d8c9a75b9541b5e19c68a43d61f89089eed46dfea0838232c39b38a65a80df4e"
+    },
+    "weapon:fusion-cannon": {
+      "component": {
+        "source": "public/images/ashinta-live.svg",
+        "elements": [
+          "scscan1461..1478"
+        ],
+        "viewBox": [
+          386.275,
+          664.025,
+          30.7,
+          57.3889
+        ]
+      },
+      "icon": {
+        "source": "public/images/ashinta-live.svg",
+        "elements": [
+          "scscan1514..1515"
+        ],
+        "viewBox": [
+          25.8738,
+          626.129,
+          10.6,
+          19.4074
+        ]
+      },
+      "card": {
+        "source": "public/images/ashinta-live.svg",
+        "elements": [
+          "scscan1868..1882"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          61.74
+        ]
+      },
+      "label": "Fusion Cannon",
+      "sourceComponentId": "component-minbari-ashinta-v2-2e-sf-fu-10",
+      "weaponRecordSha256": "0fa76d23fb58be67c0aec89c329e240805a2fc527c236ec741f293d2dbb7419d",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "minbari ashinta close escort",
+        "page": 1,
+        "pdfSha256": "a4f3139f97b17f9e0f04815cd1875c9f438f850d51d3f3525df7e7956e29bec9",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "d531c73e86523a126fc3553c3676c00f8d33da1a7704c823d93adef6669b7a36"
+    },
+    "weapon:gravity-net": {
+      "component": {
+        "source": "public/images/rogata-live.svg",
+        "elements": [
+          "scscan1437..1454"
+        ],
+        "viewBox": [
+          132.025,
+          369.532,
+          23.95,
+          68.6936
+        ]
+      },
+      "icon": {
+        "source": "public/images/rogata-live.svg",
+        "elements": [
+          "scscan1455..1456"
+        ],
+        "viewBox": [
+          26.5261,
+          702.611,
+          8.3724,
+          23.1381
+        ]
+      },
+      "card": {
+        "source": "public/images/rogata-live.svg",
+        "elements": [
+          "scscan1491..1504"
+        ],
+        "viewBox": [
+          501.78,
+          79.78,
+          90.44,
+          55.04
+        ]
+      },
+      "label": "Gravity Net",
+      "sourceComponentId": "component-minbari-rogata-v2-2e-sf-gn-1",
+      "weaponRecordSha256": "58480b8f67049bf09cf99fdb639716098ab61271f81809598eb5dc177fc93bb2",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "minbari rogata tug",
+        "page": 1,
+        "pdfSha256": "b938ac917396046b239d9799b28b0e0969333344ea0bfa4cd729c4ab17a7237f",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "91531d4a2c0985cc1a323a3f9130ec56c0fdf11c28531c16470f65f0ac9f27c2"
+    },
+    "weapon:guardian-array": {
+      "component": {
+        "source": "public/images/balvarin-live.svg",
+        "elements": [
+          "scscan1410..1419"
+        ],
+        "viewBox": [
+          104.525,
+          499.275,
+          35.2,
+          23.95
+        ]
+      },
+      "icon": {
+        "source": "public/images/balvarin-live.svg",
+        "elements": [
+          "scscan1432..1433"
+        ],
+        "viewBox": [
+          26.2645,
+          761.139,
+          8.3726,
+          12.085
+        ]
+      },
+      "card": {
+        "source": "public/images/balvarin-live.svg",
+        "elements": [
+          "scscan1587..1602"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          68.44
+        ]
+      },
+      "label": "Guardian Array",
+      "sourceComponentId": "component-centauri-balvarin-v2-2e-sf-guardian-6",
+      "weaponRecordSha256": "884f92fc100d2d4592ca528af56b8edc0ac2ef82b5d20ffb05417b84ec59d5eb",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri balvarin carrier",
+        "page": 1,
+        "pdfSha256": "0b808b8ed9beefffca04129dd8fd6a665da1e84c8c7c28f8d47f507d760c23b0",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "7e5cb7956129dc0a27ca472ef4c61bef9d33d29f62049f6e0532eb9da656ed62"
+    },
+    "weapon:heavy-array": {
+      "component": {
+        "source": "public/images/darmoti-live.svg",
+        "elements": [
+          "scscan1032..1033",
+          "scscan1036..1051"
+        ],
+        "viewBox": [
+          264.775,
+          274.775,
+          37.45,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/darmoti-live.svg",
+        "elements": [
+          "scscan1034..1035"
+        ],
+        "viewBox": [
+          24.0736,
+          421.832,
+          12.8276,
+          12.0851
+        ]
+      },
+      "card": {
+        "source": "public/images/darmoti-live.svg",
+        "elements": [
+          "scscan1106..1120"
+        ],
+        "viewBox": [
+          501.588,
+          172.025,
+          90.8875,
+          61.45
+        ]
+      },
+      "label": "Heavy Array",
+      "sourceComponentId": "component-centauri-darmoti-v2-2e-sf-heavy-2",
+      "weaponRecordSha256": "e79cc53fe7405ffe3f1f5f5a1034c5bc0a61cedcc398da18fb02d5be40a52d2b",
+      "cardStatus": "approved",
+      "rejectedGrid": {
+        "sourceComponentId": "component-centauri-primus-varla-prido-heavy-15",
+        "cells": 8,
+        "selection": {
+          "source": "public/images/varla-prido-live.svg",
+          "elements": [
+            "scscan2800..2809"
+          ],
+          "viewBox": [
+            342.775,
+            727.275,
+            37.45,
+            35.2
+          ]
+        }
+      },
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri darmoti escort warship",
+        "page": 1,
+        "pdfSha256": "307c43658db9f2c5aa266c8356b52d824840970ac51f56475d97717e42c3c511",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "7fb10a18a971ea245ab5a2f9a1c08f8608d31c0476174e42e80c6f75d2a53350"
+    },
+    "weapon:heavy-blast-cannon": {
+      "component": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan836..849"
+        ],
+        "viewBox": [
+          294.025,
+          194.161,
+          30.7,
+          49.2303
+        ]
+      },
+      "icon": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan850..851"
+        ],
+        "viewBox": [
+          22.7125,
+          700.956,
+          10.6,
+          16.7146
+        ]
+      },
+      "card": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan878..894"
+        ],
+        "viewBox": [
+          505.78,
+          279.48,
+          90.44,
+          71.84
+        ]
+      },
+      "label": "Hvy Blast Cannon",
+      "sourceComponentId": "component-belt-alliance-heavy-gunboat-v2-2e-sf2-weapon-1",
+      "weaponRecordSha256": "0724dba8e29bfd261789a3cebd7bd4f73850b26d960013d39b363daa0fe0af68",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Belt Alliance Heavy Gunboat",
+        "page": 1,
+        "pdfSha256": "2d1d8a197c02ea6f4c2b9bccbbcb0a75d09b7c5809a9f6ea064185b651abe559",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "e960caad0481309455e0c2bf112f8a499a6759b153daa8fbe60cf13902a2d9ac"
+    },
+    "weapon:heavy-bolter": {
+      "component": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1653..1682"
+        ],
+        "viewBox": [
+          177.025,
+          348.869,
+          23.95,
+          71.356
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1743..1752"
+        ],
+        "viewBox": [
+          26.3012,
+          677.89,
+          8.3722,
+          24.0173
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1560..1582"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          60.04
+        ]
+      },
+      "label": "Heavy Bolter",
+      "sourceComponentId": "component-earth-hecate-beta-v1-2e-v3-w-01",
+      "weaponRecordSha256": "927df346d8c2a62a0f6af32a7998c1594777a40074f647a8956c2a3e2c452e5b",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hecate-beta cruiser",
+        "page": 1,
+        "pdfSha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+        "paths": 30,
+        "cells": 10
+      },
+      "reviewSha256": "51bd769a9b279287f0fc063f1a9cd8023c90b46012532e392cf3fcc3359d220a"
+    },
+    "weapon:heavy-interceptor-battery": {
+      "component": {
+        "source": "public/images/earth-poseidon-live.svg",
+        "elements": [
+          "scscan2531..2544"
+        ],
+        "viewBox": [
+          393.025,
+          659.525,
+          30.7,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-poseidon-live.svg",
+        "elements": [
+          "scscan2545..2546"
+        ],
+        "viewBox": [
+          24.1359,
+          763.332,
+          10.6,
+          12.0851
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-poseidon-live.svg",
+        "elements": [
+          "scscan2547..2564"
+        ],
+        "viewBox": [
+          501.78,
+          209.78,
+          90.44,
+          79.74
+        ]
+      },
+      "label": "Hvy Interceptor",
+      "sourceComponentId": "component-earth-poseidon-v2-2e-sf-w-12",
+      "weaponRecordSha256": "bb8df6d5f0e82ccde4b3a265935d4480ea70e73aecad884430a6da0582e300a9",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth poseidon",
+        "page": 1,
+        "pdfSha256": "4d43134e4f96795a2cb83f08386071b874b1f201419d60cfb23e2e4baf480edd",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "89bd83d804ec6b46e63d1dadd66ee1ce8e346054f472386fd39fc92444c8429a"
+    },
+    "weapon:heavy-laser-cannon": {
+      "component": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2804..2821"
+        ],
+        "viewBox": [
+          433.525,
+          236.525,
+          57.8553,
+          23.95
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2802..2803"
+        ],
+        "viewBox": [
+          25.221,
+          679.96,
+          8.3726,
+          19.5611
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan3205..3219"
+        ],
+        "viewBox": [
+          417.317,
+          704.755,
+          90.4275,
+          59.49
+        ]
+      },
+      "label": "Hvy Laser Cannon",
+      "sourceComponentId": "component-narn-jastat-v2-2e-sf-w-13",
+      "weaponRecordSha256": "8289a00847dd0c3c80f2ef3b74a2a8baa5e8cfe35e8431c39580722ddbe8a316",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn ja'stat starbase",
+        "page": 1,
+        "pdfSha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "f4bf8794294c2dfd3904fdaaea2a5f201ec8282377650570fca0789e774bceb1"
+    },
+    "weapon:heavy-laser-pulse-array": {
+      "component": {
+        "source": "public/images/earth-omega-command-destroyer-live.svg",
+        "elements": [
+          "scscan8665..8686"
+        ],
+        "viewBox": [
+          219.775,
+          263.061,
+          30.7,
+          64.4135
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-omega-command-destroyer-live.svg",
+        "elements": [
+          "scscan8687..8688"
+        ],
+        "viewBox": [
+          24.575,
+          739.823,
+          10.5999,
+          21.7253
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-omega-command-destroyer-live.svg",
+        "elements": [
+          "scscan1913..1922",
+          "scscan1938..1949",
+          "scscan8733..8746"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          185.04
+        ]
+      },
+      "label": "Hvy Laser/Pulse",
+      "sourceComponentId": "component-earth-omega-command-destroyer-v2-2e-sf-w-03",
+      "weaponRecordSha256": "3218a2d1d2451200d45ecf1df990b2c36ea1c8a69b8b3497dcb0e96cad9bafa6",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth omega command destroyer",
+        "page": 1,
+        "pdfSha256": "e10007d9f4ea987dfb554127e16b5d6d9402b4649d759984321e699766685aa1",
+        "paths": 22,
+        "cells": 10
+      },
+      "reviewSha256": "f3594f23a93526e5f87273ab007a4db7e7a7a36c38cda7bf7076dd63e0551844"
+    },
+    "weapon:heavy-molecular-slicer-beam": {
+      "component": {
+        "source": "public/images/shadow-carrier-v2-2e-sf-primordial-live.svg",
+        "elements": [
+          "scscan535..568"
+        ],
+        "viewBox": [
+          292.45,
+          274.312,
+          33.8503,
+          85.1628
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-carrier-v2-2e-sf-primordial-live.svg",
+        "elements": [
+          "scscan569..572"
+        ],
+        "viewBox": [
+          23.8735,
+          754.421,
+          8.6749,
+          21.0188
+        ]
+      },
+      "card": {
+        "source": "public/images/shadow-carrier-v2-2e-sf-primordial-live.svg",
+        "elements": [
+          "scscan769..791"
+        ],
+        "viewBox": [
+          505.78,
+          76.98,
+          90.44,
+          100.04
+        ]
+      },
+      "label": "Heavy Slicer",
+      "sourceComponentId": "component-shadow-carrier-v2-2e-sf-primordial-slicer",
+      "weaponRecordSha256": "fd4bdd429f47dc34b9fb6482d8f89329b0e9a5c8316751b90e6abfe640a8e59f",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow carrier",
+        "page": 1,
+        "pdfSha256": "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d",
+        "paths": 34,
+        "cells": 15
+      },
+      "reviewSha256": "8e6838e202972e28798d90a3933a28c4879b7b2f1fa2430a075d2ae699f6f68c"
+    },
+    "weapon:heavy-particle-beam": {
+      "component": {
+        "source": "public/images/centauri-lupa-particle-v2-2e-v4-live.svg",
+        "elements": [
+          "scscan143..156"
+        ],
+        "viewBox": [
+          296.341,
+          369.931,
+          21.2478,
+          38.704
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-lupa-particle-v2-2e-v4-live.svg",
+        "elements": [
+          "scscan386..389"
+        ],
+        "viewBox": [
+          26.7002,
+          728.821,
+          7.50625,
+          12.085
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-lupa-particle-v2-2e-v4-live.svg",
+        "elements": [
+          "scscan103..117"
+        ],
+        "viewBox": [
+          503.505,
+          79.255,
+          90.4275,
+          60.99
+        ]
+      },
+      "label": "Hvy Particle Beam",
+      "sourceComponentId": "component-centauri-lupa-particle-v2-2e-v4-forward-weapon-1",
+      "weaponRecordSha256": "a00ad133c39fe0bef366697b9800abdcc349006643fd58faec422d2ef980f019",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri lupa attack boats",
+        "page": 1,
+        "pdfSha256": "db6440e5f757570da6d506cb73a72ac0e0aa2d864bbb0c6700c5d42a25249782",
+        "paths": 14,
+        "cells": 6,
+        "offsetToPdf": [
+          120.61719,
+          -145.625
+        ]
+      },
+      "reviewSha256": "784fbddedc8d32df9292bc83049d45e81ce26a597dc7e91c2ace908cd924ab8b"
+    },
+    "weapon:heavy-particle-cannon": {
+      "component": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan1159..1184"
+        ],
+        "viewBox": [
+          345.926,
+          225.296,
+          28.45,
+          71.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan1157..1158"
+        ],
+        "viewBox": [
+          25.5553,
+          641.776,
+          9.8575,
+          23.965
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-warlock-live.svg",
+        "elements": [
+          "scscan2465..2479"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          61.04
+        ]
+      },
+      "label": "Hvy Part. Cannon",
+      "sourceComponentId": "component-earth-warlock-v1-2e-s3-w-02",
+      "weaponRecordSha256": "df5107baadbfff870311b2f8a8b67421b8bce87438771f2777c7241208044a63",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth warlock",
+        "page": 1,
+        "pdfSha256": "462b6547fee895fd99e837fd6c95ab79bd957d2022bae1f1301e16409c4dfddc",
+        "paths": 26,
+        "cells": 12
+      },
+      "reviewSha256": "ee6bae4d0b43ac81aa7881e869d2d5450cc4a8fe32e405b5b4ba1f9bdc83ef16"
+    },
+    "weapon:heavy-phasing-pulse-cannon": {
+      "component": {
+        "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan732..751"
+        ],
+        "viewBox": [
+          244.525,
+          254.061,
+          32.95,
+          62.6635
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan752..753"
+        ],
+        "viewBox": [
+          22.6449,
+          733.873,
+          11.3425,
+          21.148
+        ]
+      },
+      "card": {
+        "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan869..886"
+        ],
+        "viewBox": [
+          505.78,
+          76.58,
+          90.44,
+          83.24
+        ]
+      },
+      "label": "Hvy Phasing PC",
+      "sourceComponentId": "component-shadow-destroyer-v2-2e-sf-weapon-1",
+      "weaponRecordSha256": "8b64608eaa916785fcc58beae147b07d854530ecc796e0b8cec57c3ea3f6c893",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow destroyer",
+        "page": 1,
+        "pdfSha256": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4",
+        "paths": 20,
+        "cells": 9
+      },
+      "reviewSha256": "6adb5299760c58253ad07fb0a274c103639954a15aa79c9d3e7364df17ebdb34"
+    },
+    "weapon:heavy-plasma-cannon": {
+      "component": {
+        "source": "public/images/narn-lkarus-live.svg",
+        "elements": [
+          "scscan1121..1138"
+        ],
+        "viewBox": [
+          288.775,
+          724.27,
+          37.45,
+          45.19
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-lkarus-live.svg",
+        "elements": [
+          "scscan1604..1605"
+        ],
+        "viewBox": [
+          28.0425,
+          721.093,
+          12.8272,
+          15.3811
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-lkarus-live.svg",
+        "elements": [
+          "scscan1627..1641"
+        ],
+        "viewBox": [
+          501.68,
+          78.78,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Hvy Plasma",
+      "sourceComponentId": "component-narn-lkarus-v1-2e-rpp2-w-02",
+      "weaponRecordSha256": "61f8530c94971023a8709d13ed31fb12cb30473893283bfb4db3dfc677952181",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "lkarus",
+        "page": 1,
+        "pdfSha256": "82746fe939f3ec5342c107341e7f352a3e24580144fed88e9eee39c57e14fdd4",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "8a7fdf907adafb66423e990f556743f433ee290b609011c9ad0100d351e5dd4d"
+    },
+    "weapon:heavy-pulse-cannon": {
+      "component": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2140..2167"
+        ],
+        "viewBox": [
+          339.025,
+          212.085,
+          35.2,
+          68.6402
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2168..2183"
+        ],
+        "viewBox": [
+          24.7881,
+          703.181,
+          9.2385,
+          17.51563
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2739..2768"
+        ],
+        "viewBox": [
+          506.28,
+          524.98,
+          90.44,
+          65.44
+        ]
+      },
+      "label": "Hvy Pulse Cannon",
+      "sourceComponentId": "component-narn-jastat-v2-2e-sf-w-06",
+      "weaponRecordSha256": "4df0a486dd4d7eebf5c225ad7725f3b8886dff3597d26897f141341bb64bd623",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn ja'stat starbase",
+        "page": 1,
+        "pdfSha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
+        "paths": 28,
+        "cells": 6
+      },
+      "reviewSha256": "7bb4afd87f576cdd3430630f9e33f396afafd130e15fd6d3d1a965610e666d5e"
+    },
+    "weapon:imperial-laser": {
+      "component": {
+        "source": "public/images/centauri-aurillia-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan745..747"
+        ],
+        "viewBox": [
+          152.259,
+          281.321,
+          29.777,
+          50.8947
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-aurillia-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan803"
+        ],
+        "viewBox": [
+          579.497,
+          125.713,
+          10.829,
+          18.2005
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-aurillia-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan798..803"
+        ],
+        "viewBox": [
+          506.78,
+          88.78,
+          85.34,
+          57.44
+        ]
+      },
+      "label": "Imperial Laser",
+      "sourceComponentId": "component-centauri-aurillia-v1-2e-v6-weapon-1",
+      "weaponRecordSha256": "25675c6b104c68088fa85608ab803d7df454e73fdbd4de1085de5c8d904a6fae",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri aurillia cruiser",
+        "page": 1,
+        "pdfSha256": "cb58024c00662903b5e233d0104949eaeddeed00d9b3f159c30ced258beed97a",
+        "paths": 3,
+        "cells": 8
+      },
+      "reviewSha256": "e6e4cc20d28e4713c020a22a3908494111723143904c921118741aa1754f04e4"
+    },
+    "weapon:improved-neutron-laser": {
+      "component": {
+        "source": "public/images/shantavi-live.svg",
+        "elements": [
+          "scscan1612..1635"
+        ],
+        "viewBox": [
+          145.525,
+          576.559,
+          23.95,
+          79.916
+        ]
+      },
+      "icon": {
+        "source": "public/images/shantavi-live.svg",
+        "elements": [
+          "scscan1249..1250"
+        ],
+        "viewBox": [
+          26.992,
+          695.138,
+          6.4544,
+          20.3058
+        ]
+      },
+      "card": {
+        "source": "public/images/shantavi-live.svg",
+        "elements": [
+          "scscan1698..1712"
+        ],
+        "viewBox": [
+          501.78,
+          79.68,
+          90.44,
+          61.34
+        ]
+      },
+      "label": "Imp. Neutron Laser",
+      "sourceComponentId": "component-minbari-shantavi-v2-2e-sf-il-2",
+      "weaponRecordSha256": "16ea88fab67dee4955c44fa1b04d242299e5a0aa88a82e05b365109a944ce322",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "minbari shantavi heavy battle frigate",
+        "page": 1,
+        "pdfSha256": "1c0157b87bacd92b5fc06e85148d57bf05bf4504f2134155492b0b55d05050bd",
+        "paths": 24,
+        "cells": 11
+      },
+      "reviewSha256": "39952d4c818a9ffa41757c3bc458255e3ca84dfb2c64692806554e28c2726abd"
+    },
+    "weapon:interceptor-mk-i": {
+      "component": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan745..754"
+        ],
+        "viewBox": [
+          233.275,
+          169.025,
+          23.95,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan569..570"
+        ],
+        "viewBox": [
+          26.5266,
+          765.127,
+          7.675,
+          8.0858
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan2400..2415"
+        ],
+        "viewBox": [
+          503.48,
+          254.78,
+          90.44,
+          68.44
+        ]
+      },
+      "label": "Interceptor Mk I",
+      "sourceComponentId": "component-earth-orion-v2-2e-sf-w-21",
+      "weaponRecordSha256": "5061691c678260bce1a3b2a680b685ac4bd0b07cd7f5b5be6750d6477d4f3601",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth orion",
+        "page": 1,
+        "pdfSha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "1721a96e8b4981bc874a86b1e9a824f7e9dea0005c7d4397fd078823610c5f71"
+    },
+    "weapon:interceptor-mk-ii": {
+      "component": {
+        "source": "public/images/earth-osat-heavy-alpha-live.svg",
+        "elements": [
+          "scscan256..265"
+        ],
+        "viewBox": [
+          231.025,
+          384.919,
+          23.95,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-osat-heavy-alpha-live.svg",
+        "elements": [
+          "scscan309..310"
+        ],
+        "viewBox": [
+          25.6431,
+          767.377,
+          7.6752,
+          8.0857
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-osat-heavy-alpha-live.svg",
+        "elements": [
+          "scscan2598..2613"
+        ],
+        "viewBox": [
+          501.78,
+          312.58,
+          90.44,
+          68.44
+        ]
+      },
+      "label": "Interceptor Mk II",
+      "sourceComponentId": "component-earth-osat-heavy-alpha-v2-2e-sf-w-11",
+      "weaponRecordSha256": "6fedbdffb0894b018226d60418dceed9c52801fd59108e3e59e5dc05037d09b1",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth osat heavy",
+        "page": 1,
+        "pdfSha256": "ebbfebc3508f3730b1f947bc285eb51f477cb731d7c2b541fa2673a6cb43cf62",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "9e04f1378bf085c4370694020dc33d3b86b5972fd8bb4c77a045f19f6c859ff6"
+    },
+    "weapon:interceptor-prototype": {
+      "component": {
+        "source": "public/images/earth-laertes-police-corvette-live.svg",
+        "elements": [
+          "scscan753..762"
+        ],
+        "viewBox": [
+          296.275,
+          719.192,
+          23.95,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-laertes-police-corvette-live.svg",
+        "elements": [
+          "scscan763..764"
+        ],
+        "viewBox": [
+          23.6727,
+          763.889,
+          8.3725,
+          12.085
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-laertes-police-corvette-live.svg",
+        "elements": [
+          "scscan815..830"
+        ],
+        "viewBox": [
+          505.78,
+          193.98,
+          90.44,
+          68.44
+        ]
+      },
+      "label": "Proto Interceptor",
+      "sourceComponentId": "component-earth-laertes-police-corvette-v1-2e-v3-w-08",
+      "weaponRecordSha256": "19b4acd18b038df89bdf02c4f52ad7e75c678a88fa2ddbd279cb1960b24ed1dc",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth laertes corvette",
+        "page": 1,
+        "pdfSha256": "cb7a0b817368174c025f98b9277a2eab400bd7ff361e3416cab9974335e813a2",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "a5fd323b3ecfd45d05db85538f010d409d1bfb3f6f584ed76a1c27dda5f1610f"
+    },
+    "weapon:ion-torpedo": {
+      "component": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan1934..1947"
+        ],
+        "viewBox": [
+          228.775,
+          155.845,
+          30.7,
+          49.6301
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan1948..1951"
+        ],
+        "viewBox": [
+          24.1074,
+          758.469,
+          10.5998,
+          16.8468
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2682..2699"
+        ],
+        "viewBox": [
+          501.78,
+          137.28,
+          90.44,
+          68.44
+        ]
+      },
+      "label": "Ion Torpedo",
+      "sourceComponentId": "component-narn-jastat-v2-2e-sf-w-16",
+      "weaponRecordSha256": "a09310fb0ace64373bf9cb8d2dcaccbc365cca15cc49369ba7c496b98328de9b",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn ja'stat starbase",
+        "page": 1,
+        "pdfSha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
+        "paths": 14,
+        "cells": 5
+      },
+      "reviewSha256": "76499b46dc1ca9eb8daab1c724e451023a27846e3c6c4bfa6a285903b613caa2"
+    },
+    "weapon:laser-pulse-array": {
+      "component": {
+        "source": "public/images/earth-nova-live.svg",
+        "elements": [
+          "scscan1920..1949"
+        ],
+        "viewBox": [
+          48.775,
+          395.811,
+          30.7,
+          51.4135
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-nova-live.svg",
+        "elements": [
+          "scscan2100..2111"
+        ],
+        "viewBox": [
+          26.4938,
+          751.315,
+          8.2,
+          13.3784
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-nova-live.svg",
+        "elements": [
+          "scscan2413..2454",
+          "scscan2471..2494"
+        ],
+        "viewBox": [
+          501.78,
+          78.98,
+          90.44,
+          185.64
+        ]
+      },
+      "label": "Laser/Pulse Array",
+      "sourceComponentId": "component-earth-nova-v3-2e-sf-w-05",
+      "weaponRecordSha256": "68c2f123f0394d224ea0915d4be1dbe364e08ec9b7b155a2043b9cb3732a65c9",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth nova",
+        "page": 1,
+        "pdfSha256": "d215f237e0a582829694b2155359d6af87e51d6579cd16ad3f1fd052f51cbdf4",
+        "paths": 30,
+        "cells": 9
+      },
+      "reviewSha256": "b4b5e295aa707b64b2e30ac2e24acc59bedd60b61b381ede8775faeeb666bf30"
+    },
+    "weapon:light-blast-cannon": {
+      "component": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan796..805"
+        ],
+        "viewBox": [
+          152.275,
+          503.745,
+          30.7,
+          31.2303
+        ]
+      },
+      "icon": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan806..807"
+        ],
+        "viewBox": [
+          22.7125,
+          735.449,
+          10.6,
+          10.7751
+        ]
+      },
+      "card": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan861..877"
+        ],
+        "viewBox": [
+          505.78,
+          135.48,
+          90.44,
+          73.04
+        ]
+      },
+      "label": "Lt Blast Cannon",
+      "sourceComponentId": "component-belt-alliance-heavy-gunboat-v2-2e-sf2-weapon-3",
+      "weaponRecordSha256": "a01606c59701aa68a2f1efe97c7037a8cce3bf2f09392a524a20198ece399e86",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Belt Alliance Heavy Gunboat",
+        "page": 1,
+        "pdfSha256": "2d1d8a197c02ea6f4c2b9bccbbcb0a75d09b7c5809a9f6ea064185b651abe559",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "70610912d40498b87b8eedd85e92733ac5bd2a4bd2537cf14abf2fc55e7efaa5"
+    },
+    "weapon:light-bolter": {
+      "component": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1851..1868"
+        ],
+        "viewBox": [
+          102.644,
+          521.811,
+          46.128,
+          23.95
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1869..1874"
+        ],
+        "viewBox": [
+          26.3012,
+          726.033,
+          8.3722,
+          15.6902
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1604..1622"
+        ],
+        "viewBox": [
+          501.78,
+          196.28,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Light Bolter",
+      "sourceComponentId": "component-earth-hecate-beta-v1-2e-v3-w-08",
+      "weaponRecordSha256": "680b2c325c1eea93cfc5452dd424158148302976cf77e2f65f8740db39b3b805",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hecate-beta cruiser",
+        "page": 1,
+        "pdfSha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+        "paths": 18,
+        "cells": 6
+      },
+      "reviewSha256": "7279e6be67abc6b2dcf091c2a8855fdd4ff4c0010c130e5563c1c7f37f78ecbb"
+    },
+    "weapon:light-laser-cannon": {
+      "component": {
+        "source": "public/images/earth-tethys-laser-boat-live.svg",
+        "elements": [
+          "scscan819..828"
+        ],
+        "viewBox": [
+          366.025,
+          211.62,
+          23.95,
+          35.3553
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-tethys-laser-boat-live.svg",
+        "elements": [
+          "scscan849..850"
+        ],
+        "viewBox": [
+          26.1289,
+          725.763,
+          8.3724,
+          12.1361
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-tethys-laser-boat-live.svg",
+        "elements": [
+          "scscan851..865"
+        ],
+        "viewBox": [
+          501.78,
+          137.78,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Lt Laser Cannon",
+      "sourceComponentId": "component-earth-tethys-laser-boat-v2-2e-sf-w-04",
+      "weaponRecordSha256": "6540451421f4f5eda818a6edfda95237bec8cb3a86fa45903e19ded6821ff863",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth tethys laser variant",
+        "page": 1,
+        "pdfSha256": "9fde7971a484ecaaf53a9b36af491772f72cc7183fee4ddcb3a5ac28272d3dec",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "5124d08d9bd4314203580b6e2d98a3da12ff0d805dbb22407df644561552a044"
+    },
+    "weapon:light-molecular-slicer-beam": {
+      "component": {
+        "source": "public/images/shadow-patrol-cruiser-v1-2e-wa-live.svg",
+        "elements": [
+          "scscan697..720"
+        ],
+        "viewBox": [
+          294.936,
+          264.439,
+          30.2504,
+          71.7986
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-patrol-cruiser-v1-2e-wa-live.svg",
+        "elements": [
+          "scscan828..831"
+        ],
+        "viewBox": [
+          25.2985,
+          741.975,
+          10.4509,
+          24.1614
+        ]
+      },
+      "card": {
+        "source": "public/images/shadow-patrol-cruiser-v1-2e-wa-live.svg",
+        "elements": [
+          "scscan673..696"
+        ],
+        "viewBox": [
+          503.08,
+          80.78,
+          90.44,
+          109.04
+        ]
+      },
+      "label": "Light Slicer",
+      "sourceComponentId": "component-shadow-patrol-cruiser-v1-2e-wa-slicer",
+      "weaponRecordSha256": "3fb49c07f40afa8c3f8c15d0372570c1263efbaf412ea482c44c2ccaa63c79cb",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow patrol cruiser",
+        "page": 1,
+        "pdfSha256": "ddd2cee843250f9122eec15be5f889624855ccbd0c28e3246f083cac7e2729b1",
+        "paths": 24,
+        "cells": 10
+      },
+      "reviewSha256": "673a892b58975f72a430fe50c33441d455a522ea35f3b3e9edc14c671f9bee56"
+    },
+    "weapon:light-particle-beam": {
+      "component": {
+        "source": "public/images/centauri-daverous-v2-2e-wcr-live.svg",
+        "elements": [
+          "scscan1285..1290"
+        ],
+        "viewBox": [
+          478.4,
+          570.34,
+          34.45,
+          17.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-daverous-v2-2e-wcr-live.svg",
+        "elements": [
+          "scscan569..570"
+        ],
+        "viewBox": [
+          26.5366,
+          759.887,
+          6.1451,
+          11.837
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-daverous-v2-2e-wcr-live.svg",
+        "elements": [
+          "scscan623..637"
+        ],
+        "viewBox": [
+          503.98,
+          137.28,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Lt Particle Beam",
+      "sourceComponentId": "component-centauri-daverous-v2-2e-wcr-weapon-10",
+      "weaponRecordSha256": "f642e955d928e9fc0af9c93b8aa3c5baebcf0f47c0e03df4b64d22aa86f0489c",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri daverous civilian base",
+        "page": 1,
+        "pdfSha256": "41c5d31a4cf083f429964ff76834cf89a3ed57b06733c4c62051709cd78a16c5",
+        "paths": 6,
+        "cells": 2
+      },
+      "reviewSha256": "436ee766fe99c8f774da4ef1df6582a5d083f6059c873bf40722d4da4ef725d1"
+    },
+    "weapon:light-plasma-cannon": {
+      "component": {
+        "source": "public/images/narn-rothan-live.svg",
+        "elements": [
+          "scscan1159..1168"
+        ],
+        "viewBox": [
+          267.025,
+          673.025,
+          23.95,
+          35.5539
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-rothan-live.svg",
+        "elements": [
+          "scscan1181..1182"
+        ],
+        "viewBox": [
+          25.1845,
+          761.022,
+          8.3724,
+          12.2017
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-rothan-live.svg",
+        "elements": [
+          "scscan1183..1197"
+        ],
+        "viewBox": [
+          501.78,
+          137.78,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Lt Plasma Cannon",
+      "sourceComponentId": "component-narn-rothan-v2-2e-sf-w-07",
+      "weaponRecordSha256": "055d8331ab00d314856b0e9f96c552f08e2b6589fb1c9913783051a0410c0687",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn rothan plasma destroyer",
+        "page": 1,
+        "pdfSha256": "9c56a81273e1ec919f84b6eb03bbe18a264e8b9b3e418ab2bd795b04a3244846",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "96ea69872b0b467ee89e3e49a53ab23601d1a75e19957d86a408d4a26af2ed14"
+    },
+    "weapon:light-pulse-cannon": {
+      "component": {
+        "source": "public/images/narn-jadul-live.svg",
+        "elements": [
+          "scscan1754..1769"
+        ],
+        "viewBox": [
+          330.025,
+          150.584,
+          27.2,
+          46.8912
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-jadul-live.svg",
+        "elements": [
+          "scscan1664..1671"
+        ],
+        "viewBox": [
+          24.6538,
+          761.031,
+          9.445,
+          15.94327
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-jadul-live.svg",
+        "elements": [
+          "scscan1785..1807"
+        ],
+        "viewBox": [
+          501.78,
+          197.38,
+          90.44,
+          73.04
+        ]
+      },
+      "label": "Lt Pulse Cannon",
+      "sourceComponentId": "component-narn-jadul-v2-2e-sf-w-17",
+      "weaponRecordSha256": "e94a639f3632fd058608590524e58243bddfa10eace77263f7b5189ca80f0127",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn ja'dul civilian starbase",
+        "page": 1,
+        "pdfSha256": "87c8e445bbb1e4f84d2d4d3916d3b1ca89fea1d9e826f1c423fc1d62e23e57e8",
+        "paths": 16,
+        "cells": 4
+      },
+      "reviewSha256": "7ad4a1cf794a4b43e68f07e398e9ec9b717bc640510ca9571c3e9c1c1c212c9d"
+    },
+    "weapon:lightning-cannon": {
+      "component": {
+        "source": "public/images/vorlon-dreadnought-live.svg",
+        "elements": [
+          "scscan2134..2165"
+        ],
+        "viewBox": [
+          138.324,
+          335.626,
+          69.3711,
+          86.8491
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-dreadnought-live.svg",
+        "elements": [
+          "scscan2199..2200"
+        ],
+        "viewBox": [
+          22.6006,
+          717.228,
+          15.7046,
+          19.428
+        ]
+      },
+      "card": {
+        "source": "public/images/vorlon-dreadnought-live.svg",
+        "elements": [
+          "scscan2729..2774",
+          "scscan3011..3025"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          234.94
+        ]
+      },
+      "label": "Lightning Cannon",
+      "sourceComponentId": "component-vorlon-dreadnought-v2-2e-sf-lightning-3",
+      "weaponRecordSha256": "f99a6432cbc5b22f8555475be91a89922c63fa6a10ec81d97d30433565f88daf",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon dreadnought",
+        "page": 1,
+        "pdfSha256": "41fb36f5e9767ded147bf396124f3e197d5ad4cd141fd4351e99a7a33660c3c7",
+        "paths": 32,
+        "cells": 15
+      },
+      "reviewSha256": "d027e64307013db668c2fc57e8b53273d89b93d192e76250246f8ff8116f5873"
+    },
+    "weapon:lightning-gun": {
+      "component": {
+        "source": "public/images/vorlon-strike-cruiser-live.svg",
+        "elements": [
+          "scscan1623..1646"
+        ],
+        "viewBox": [
+          178.252,
+          253.793,
+          58.0673,
+          70.8491
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-strike-cruiser-live.svg",
+        "elements": [
+          "scscan1719..1720"
+        ],
+        "viewBox": [
+          22.3933,
+          717.554,
+          17.9099,
+          21.7447
+        ]
+      },
+      "card": {
+        "source": "public/images/vorlon-strike-cruiser-live.svg",
+        "elements": [
+          "scscan1721..1785"
+        ],
+        "viewBox": [
+          501.78,
+          80.28,
+          90.44,
+          261.94
+        ]
+      },
+      "label": "Lightning Gun",
+      "sourceComponentId": "component-vorlon-strike-cruiser-v1-2e-wa-lightning-1",
+      "weaponRecordSha256": "a2352cc02fac446c7e62b2cacae4e91ec4178a737dab4bf8678ded4702fd161c",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon strike cruiser",
+        "page": 1,
+        "pdfSha256": "b2433715038d00a55dda70080959552897dd41f7c37e9b8287144b0c83f74b10",
+        "paths": 24,
+        "cells": 11
+      },
+      "reviewSha256": "b5e1c47a598499e9c10e232f85d7a395facf9f034d52c4865442c32368cdf08c"
+    },
+    "weapon:mag-gun": {
+      "component": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2390..2409"
+        ],
+        "viewBox": [
+          384.025,
+          641.525,
+          52.2685,
+          44.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2098..2099"
+        ],
+        "viewBox": [
+          21.8799,
+          644.777,
+          15.0549,
+          17.7176
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2667..2681"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Mag Gun",
+      "sourceComponentId": "component-narn-jastat-v2-2e-sf-w-05",
+      "weaponRecordSha256": "a3d2548feb6afadac77d97cd1632d48c9724e2d7d68c419ec59708806c0f4fa6",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn ja'stat starbase",
+        "page": 1,
+        "pdfSha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
+        "paths": 20,
+        "cells": 9
+      },
+      "reviewSha256": "8a25eee4adf754bd07ddbb6466a8aca0c771d7b2ae3728243a4ba0fce2828954"
+    },
+    "weapon:matter-cannon": {
+      "component": {
+        "source": "public/images/centauri-kraken-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan1717..1732"
+        ],
+        "viewBox": [
+          254.025,
+          177.995,
+          30.7,
+          53.7303
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-kraken-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan1848..1849"
+        ],
+        "viewBox": [
+          24.0488,
+          721.274,
+          10.5999,
+          18.1999
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-kraken-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan3256..3270"
+        ],
+        "viewBox": [
+          501.78,
+          198.48,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Matter Cannon",
+      "sourceComponentId": "component-centauri-kraken-v2-2e-sf-w-13",
+      "weaponRecordSha256": "c1f09f7322ad8e8a079a2c888251e6191f3ece922d447fd4f353671108e7ad24",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri kraken starbase",
+        "page": 1,
+        "pdfSha256": "0db06e343b5f9b97aa19d9a2b39eada23531a96971772e6f98fcc3518c45d4df",
+        "paths": 16,
+        "cells": 7
+      },
+      "reviewSha256": "a3b90bd7abf3c9e54e1d27f9bbad04a052d45dd04c8a6c99ae287980efa7168e"
+    },
+    "weapon:medium-blast-cannon": {
+      "component": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan642..653"
+        ],
+        "viewBox": [
+          292.775,
+          285.495,
+          30.7,
+          40.2303
+        ]
+      },
+      "icon": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan657..658"
+        ],
+        "viewBox": [
+          22.7125,
+          718.101,
+          10.6,
+          13.745
+        ]
+      },
+      "card": {
+        "source": "public/images/belt-alliance-heavy-gunboat-v2-2e-sf2-live.svg",
+        "elements": [
+          "scscan920..936"
+        ],
+        "viewBox": [
+          505.78,
+          207.48,
+          90.44,
+          73.04
+        ]
+      },
+      "label": "Med Blast Cannon",
+      "sourceComponentId": "component-belt-alliance-heavy-gunboat-v2-2e-sf2-weapon-2",
+      "weaponRecordSha256": "5eceeab3fd4345bea30cf5d1194f087d691d25f12d877687ac87dae7fa1a4519",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Belt Alliance Heavy Gunboat",
+        "page": 1,
+        "pdfSha256": "2d1d8a197c02ea6f4c2b9bccbbcb0a75d09b7c5809a9f6ea064185b651abe559",
+        "paths": 12,
+        "cells": 5
+      },
+      "reviewSha256": "f9d0da632ce2a3b57ec90af40aafa684cd6cd95d4ddfbe2bf1473ed04a7baee7"
+    },
+    "weapon:medium-bolter": {
+      "component": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1753..1776"
+        ],
+        "viewBox": [
+          251.338,
+          202.609,
+          23.95,
+          57.366
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1777..1784"
+        ],
+        "viewBox": [
+          26.3012,
+          704.324,
+          8.3722,
+          19.3992
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-hecate-beta-live.svg",
+        "elements": [
+          "scscan1583..1603"
+        ],
+        "viewBox": [
+          501.78,
+          137.78,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Medium Bolter",
+      "sourceComponentId": "component-earth-hecate-beta-v1-2e-v3-w-06",
+      "weaponRecordSha256": "b103cfd5466497941f8e68392ba07c6339141c979d537c8cbd84798ee0881339",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hecate-beta cruiser",
+        "page": 1,
+        "pdfSha256": "4d5ab381598efad856c131128019e4fc09a1a2ebcfedf4f2531dc25c45c1b72b",
+        "paths": 24,
+        "cells": 8
+      },
+      "reviewSha256": "de466cdbeaa32b96769ae79052fe83f44df96efd68cc4bb3abaa7c81a3b70f76"
+    },
+    "weapon:medium-laser-cannon": {
+      "component": {
+        "source": "public/images/earth-nova-alpha-live.svg",
+        "elements": [
+          "scscan1950..1963"
+        ],
+        "viewBox": [
+          453.775,
+          402.87,
+          23.95,
+          46.6053
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-nova-alpha-live.svg",
+        "elements": [
+          "scscan2090..2091"
+        ],
+        "viewBox": [
+          26.0512,
+          747.475,
+          8.3724,
+          15.8487
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-nova-alpha-live.svg",
+        "elements": [
+          "scscan1823..1837"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Med Laser Cannon",
+      "sourceComponentId": "component-earth-nova-alpha-v2-2e-sf2-w-10",
+      "weaponRecordSha256": "70db3fb32be3ef9db1f4ccc73a6cf60aae00749ab7cac4cdc23c8d9386d7e667",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth nova-alpha dreadnought",
+        "page": 1,
+        "pdfSha256": "9c0b2ab8bbe6c637a783870805412f41310ce8feb96c7b9c751a5c72144d3075",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "8ca4c5ada83e38860fa22652e9d8d933ecde01c845aa42c0d117cdf1bc33af35"
+    },
+    "weapon:medium-phasing-pulse-cannon": {
+      "component": {
+        "source": "public/images/shadow-scout-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan719..734"
+        ],
+        "viewBox": [
+          336.775,
+          265.311,
+          32.95,
+          56.622
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-scout-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan751..752"
+        ],
+        "viewBox": [
+          22.5933,
+          755.618,
+          11.3424,
+          19.1543
+        ]
+      },
+      "card": {
+        "source": "public/images/shadow-scout-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan771..788"
+        ],
+        "viewBox": [
+          505.78,
+          76.98,
+          90.44,
+          82.04
+        ]
+      },
+      "label": "Med Phasing PC",
+      "sourceComponentId": "component-shadow-scout-v2-2e-sf-weapon-2",
+      "weaponRecordSha256": "2d1045ae3b803546c83d57217199bbfd5b8daf218f7a509f1126dc6325363d8c",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow scout",
+        "page": 1,
+        "pdfSha256": "599b327c64603e82e6d03cfd5e0229dc753e7cb8ddee90fee2da3ebe4d62b94a",
+        "paths": 16,
+        "cells": 7
+      },
+      "reviewSha256": "1e14ee6a1636a075755ed788f2d8d56d457a338ffa371866eddceb94a41eeec6"
+    },
+    "weapon:medium-plasma-cannon": {
+      "component": {
+        "source": "public/images/centauri-taras-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan474..476"
+        ],
+        "viewBox": [
+          203.371,
+          413.563,
+          28.616,
+          40.898
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-taras-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan478"
+        ],
+        "viewBox": [
+          27.165,
+          732.316,
+          10.773,
+          15.2432
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-taras-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan479..485"
+        ],
+        "viewBox": [
+          506.78,
+          88.98,
+          85.34,
+          57.44
+        ]
+      },
+      "label": "Med Plasma",
+      "sourceComponentId": "component-centauri-taras-v1-2e-v6-weapon-1",
+      "weaponRecordSha256": "3647240bbe2062540fc72eb39ef614b962becf0fb45c051abd9c6cdba12aea15",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri taras strike destroyer",
+        "page": 1,
+        "pdfSha256": "d71a3fa98575fe2f9f96695e3709c217c002b0005596b0741ad4327b09bccaf1",
+        "paths": 3,
+        "cells": 5
+      },
+      "reviewSha256": "7062f7bea6c1f22ebe2f300be4852e21d401823676b21f1ff17b3a6f5c32fb28"
+    },
+    "weapon:medium-pulse-cannon": {
+      "component": {
+        "source": "public/images/earth-hyperion-pulse-cruiser-live.svg",
+        "elements": [
+          "scscan1600..1623"
+        ],
+        "viewBox": [
+          92.4482,
+          513.275,
+          60.141,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-hyperion-pulse-cruiser-live.svg",
+        "elements": [
+          "scscan1561..1572"
+        ],
+        "viewBox": [
+          24.3611,
+          725.128,
+          12.0849,
+          20.3163
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-hyperion-pulse-cruiser-live.svg",
+        "elements": [
+          "scscan1756..1782"
+        ],
+        "viewBox": [
+          501.78,
+          151.28,
+          90.44,
+          73.04
+        ]
+      },
+      "label": "Med Pulse Cannon",
+      "sourceComponentId": "component-earth-hyperion-pulse-cruiser-v2-2e-sf-w-06",
+      "weaponRecordSha256": "0eaab09ae84882c7ddb6a2324195980e8feab99f48780d0fb72eae90713f742a",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth hyperion pulse cruiser",
+        "page": 1,
+        "pdfSha256": "61e5c7b5fda3db951feeb815c1ed5adc1da09542db69d745178d9814d6dc2422",
+        "paths": 24,
+        "cells": 6
+      },
+      "reviewSha256": "f487519a6af451d1db87c899dbf446492ad97e9d2b4783af856ed8ac5daf6c52"
+    },
+    "weapon:molecular-disruptor": {
+      "component": {
+        "source": "public/images/sharaal-live.svg",
+        "elements": [
+          "scscan2838..2855"
+        ],
+        "viewBox": [
+          136.525,
+          272.809,
+          23.95,
+          68.666
+        ]
+      },
+      "icon": {
+        "source": "public/images/sharaal-live.svg",
+        "elements": [
+          "scscan2894..2895"
+        ],
+        "viewBox": [
+          24.0512,
+          686.483,
+          8.3724,
+          23.1288
+        ]
+      },
+      "card": {
+        "source": "public/images/sharaal-live.svg",
+        "elements": [
+          "scscan2911..2927"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          72.94
+        ]
+      },
+      "label": "Molec. Disruptor",
+      "sourceComponentId": "component-minbari-sharaal-v2-2e-sf-md-3",
+      "weaponRecordSha256": "59293379152b28e17178a3433b0d405d84c3d46021eaafa6e467f25fe959bf48",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "minbari sharaal war cruiser",
+        "page": 1,
+        "pdfSha256": "6f69898528476af98548e4eb80e716a9887adc2598303ae863329de78e392d33",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "9a2c185425b56db24224a12cf9722ab63dd8882817e7cffbd65d39712c7fee4a"
+    },
+    "weapon:molecular-pulsar": {
+      "component": {
+        "source": "public/images/minbari-black-star-ii-v1-2e-g-live.svg",
+        "elements": [
+          "scscan605..606",
+          "scscan609..624"
+        ],
+        "viewBox": [
+          159.025,
+          311.64,
+          37.45,
+          67.3347
+        ]
+      },
+      "icon": {
+        "source": "public/images/minbari-black-star-ii-v1-2e-g-live.svg",
+        "elements": [
+          "scscan607..608"
+        ],
+        "viewBox": [
+          25.08,
+          708.174,
+          12.8095,
+          22.6557
+        ]
+      },
+      "card": {
+        "source": "public/images/minbari-black-star-ii-v1-2e-g-live.svg",
+        "elements": [
+          "scscan1356..1375"
+        ],
+        "viewBox": [
+          504.08,
+          138.78,
+          90.44,
+          94.44
+        ]
+      },
+      "label": "Molec. Pulsar",
+      "sourceComponentId": "component-minbari-black-star-ii-v1-2e-g-pulsar-4",
+      "weaponRecordSha256": "46b2f6c18485a00e42dbdf567d6ad7c8262ab107c20eadf19c46a1f6c5ff0211",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Bstar",
+        "page": 1,
+        "pdfSha256": "75f7aaf7951889c4a80fafa7c7b5b52cf93c5a9a8b375ae8e0f6ef7b93f444fa",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "899cfaf63e3e22a15df1f580e699c27a835d585c6d8ba6d646c3b8b1ff0137f8"
+    },
+    "weapon:molecular-slicer-beam": {
+      "component": {
+        "source": "public/images/shadow-carrier-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan535..568"
+        ],
+        "viewBox": [
+          292.45,
+          274.312,
+          33.8503,
+          85.1628
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-carrier-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan569..572"
+        ],
+        "viewBox": [
+          23.8735,
+          754.421,
+          8.6749,
+          21.0188
+        ]
+      },
+      "card": {
+        "source": "public/images/shadow-carrier-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan769..791"
+        ],
+        "viewBox": [
+          505.78,
+          76.98,
+          90.44,
+          100.04
+        ]
+      },
+      "label": "Slicer Beam",
+      "sourceComponentId": "component-shadow-carrier-v2-2e-sf-slicer",
+      "weaponRecordSha256": "9c01d728211a98b8f9a8f64a54b4a460e41f7ad7126f21508d5296b957fcee28",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow carrier",
+        "page": 1,
+        "pdfSha256": "effee1a87b508d023417c32ddd192ef3f2848d17f9a772f70f8657cb396d811d",
+        "paths": 34,
+        "cells": 15
+      },
+      "reviewSha256": "d26f9f786897c34db272b2bf88e4c52e6108136c83133b5bdb7ae393a4f08f6c"
+    },
+    "weapon:multiphased-cutter": {
+      "component": {
+        "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan780..805"
+        ],
+        "viewBox": [
+          204.138,
+          351.388,
+          50.7227,
+          41.95
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan774..779"
+        ],
+        "viewBox": [
+          21.1599,
+          756.016,
+          14.3125,
+          17.2074
+        ]
+      },
+      "card": {
+        "source": "public/images/shadow-destroyer-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan850..868"
+        ],
+        "viewBox": [
+          505.78,
+          157.98,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Multiphase Cutter",
+      "sourceComponentId": "component-shadow-destroyer-v2-2e-sf-weapon-3",
+      "weaponRecordSha256": "82c88c445802ba7e4fae38d866b45c41fa86c67a5f16d1437b94d4e91fba7a3d",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow destroyer",
+        "page": 1,
+        "pdfSha256": "a83a192f6993ce7c4df4f7f8ea53ece66148e6707967adbf222828e427ed71d4",
+        "paths": 26,
+        "cells": 10
+      },
+      "reviewSha256": "6d08400cc837589b8c5ddd377e036231f5b40acce7509e847e62bf1d4adeb685"
+    },
+    "weapon:neutron-laser": {
+      "component": {
+        "source": "public/images/minbari-drala-fi-v1-r1-live.svg",
+        "elements": [
+          "scscan2825..2846"
+        ],
+        "viewBox": [
+          222.025,
+          643.775,
+          23.95,
+          79.916
+        ]
+      },
+      "icon": {
+        "source": "public/images/minbari-drala-fi-v1-r1-live.svg",
+        "elements": [
+          "scscan3964..3965"
+        ],
+        "viewBox": [
+          27.0475,
+          679.607,
+          6.4544,
+          20.3065
+        ]
+      },
+      "card": {
+        "source": "public/images/minbari-drala-fi-v1-r1-live.svg",
+        "elements": [
+          "scscan3775..3792"
+        ],
+        "viewBox": [
+          504.08,
+          79.28,
+          90.44,
+          61.34
+        ]
+      },
+      "label": "Neutron Laser",
+      "sourceComponentId": "component-minbari-drala-fi-v1-r1-neutron-7",
+      "weaponRecordSha256": "815c7fc926d9d49456d58fda307bbe390b885f9509b9f696b8816de82117e18f",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "drala fi black star flagship",
+        "page": 1,
+        "pdfSha256": "15cb3e1fbeb4ec95e4609aceae71044c1f783f3a6b548851e79058a2970261d8",
+        "paths": 22,
+        "cells": 10
+      },
+      "reviewSha256": "f1dea1dcb4eda665646de4c579d7853704b52dec0279a330c917432aa3896256"
+    },
+    "weapon:particle-cannon": {
+      "component": {
+        "source": "public/images/civilian-freedom-station-live.svg",
+        "elements": [
+          "scscan1488..1505"
+        ],
+        "viewBox": [
+          36.9937,
+          511.025,
+          50.95,
+          23.95
+        ]
+      },
+      "icon": {
+        "source": "public/images/civilian-freedom-station-live.svg",
+        "elements": [
+          "scscan1602..1603"
+        ],
+        "viewBox": [
+          26.5712,
+          758.821,
+          8.3725,
+          17.2829
+        ]
+      },
+      "card": {
+        "source": "public/images/civilian-freedom-station-live.svg",
+        "elements": [
+          "scscan1604..1618"
+        ],
+        "viewBox": [
+          503.48,
+          79.28,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Particle Cannon",
+      "sourceComponentId": "component-civilian-freedom-station-w-04",
+      "weaponRecordSha256": "f01cb7b9e617befcce0d690d8223875e28cafd189a9be1b53035403ce11ea2e7",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Freedom Station",
+        "page": 1,
+        "pdfSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+        "paths": 18,
+        "cells": 8
+      },
+      "reviewSha256": "da1891528249f8482e9915ef4015beb86868e85c5a0352fb220e44797ae515c8"
+    },
+    "weapon:particle-hammer": {
+      "component": {
+        "source": "public/images/drazi-dudroma-c-v1-2e-s8-live.svg",
+        "elements": [
+          "scscan593..606"
+        ],
+        "viewBox": [
+          155.262,
+          261.055,
+          35.6014,
+          41.4285
+        ]
+      },
+      "icon": {
+        "source": "public/images/drazi-dudroma-c-v1-2e-s8-live.svg",
+        "elements": [
+          "scscan957..958"
+        ],
+        "viewBox": [
+          24.0287,
+          707.506,
+          12.9435,
+          14.9904
+        ]
+      },
+      "card": {
+        "source": "public/images/drazi-dudroma-c-v1-2e-s8-live.svg",
+        "elements": [
+          "scscan942..956"
+        ],
+        "viewBox": [
+          504.08,
+          66.18,
+          90.44,
+          60.54
+        ]
+      },
+      "label": "Particle Hammer",
+      "sourceComponentId": "component-drazi-dudroma-c-v1-2e-s8-w-01",
+      "weaponRecordSha256": "1b25fe99a1012a4972a4e992d7383b112ab17b240ae2b03c2d8a46b2f98bb68e",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Dudroma-C",
+        "page": 1,
+        "pdfSha256": "175fb14f1efd1a4e221bb60a362f9616fdb3fcae10129b975aaff558aa5a5677",
+        "paths": 14,
+        "cells": 12
+      },
+      "reviewSha256": "05122790e52e36872b6f175dda8457796da3711a08fd57fe6d5d887714f49ff9"
+    },
+    "weapon:particle-projector": {
+      "component": {
+        "source": "public/images/centauri-privateer-pillum-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan645..647"
+        ],
+        "viewBox": [
+          439.781,
+          344.498,
+          37.454,
+          22.819
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-privateer-pillum-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan635"
+        ],
+        "viewBox": [
+          27.965,
+          753.461,
+          9.173,
+          14.82
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-privateer-pillum-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan636..641"
+        ],
+        "viewBox": [
+          506.78,
+          201.48,
+          85.34,
+          57.44
+        ]
+      },
+      "label": "Part. Projector",
+      "sourceComponentId": "component-centauri-privateer-pillum-v1-2e-v6-w-08",
+      "weaponRecordSha256": "c42491ae50213a81eeb63c0765dd37abe81dd9b833422745e5feab0b763c2395",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri privateer pillum command ship",
+        "page": 1,
+        "pdfSha256": "ba804cce8be7fda511a3c7d330268a48d7f4745eea5672e4f248bb1b7993c696",
+        "paths": 3,
+        "cells": 6
+      },
+      "reviewSha256": "2af8a6b0a833190a9529ca9e7c446a6c43851b453893740dcb99258fe86a732e"
+    },
+    "weapon:planet-cracker-beam": {
+      "component": {
+        "source": "public/images/vorlon-planet-killer-live.svg",
+        "elements": [
+          "scscan2715..2716",
+          "scscan2740..2959"
+        ],
+        "viewBox": [
+          253.525,
+          227.056,
+          116.2,
+          112.169
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-planet-killer-live.svg",
+        "elements": [
+          "scscan2717..2718"
+        ],
+        "viewBox": [
+          22.7692,
+          740.619,
+          15.2937,
+          14.8875
+        ]
+      },
+      "card": {
+        "source": "public/images/vorlon-planet-killer-live.svg",
+        "elements": [
+          "scscan2719..2739"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          100.04
+        ]
+      },
+      "label": "Planet Cracker",
+      "sourceComponentId": "component-vorlon-planet-killer-v2-2e-sf-planet-cracker-beam",
+      "weaponRecordSha256": "1c740b5f9e2775b32230bc39458f88e109831ff2688ef33486712ed51ff5b7ba",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon planet-killer",
+        "page": 1,
+        "pdfSha256": "5892dd5df9f4b4b6eb2084d06f03c3dcb2be8538a2a34737d43cbe0a40dc2a41",
+        "paths": 222,
+        "cells": 110
+      },
+      "reviewSha256": "9bbde026d16b2e7622c98a7ecd2840bc12dcc0b63a1604300bd0bc9af7da65e6"
+    },
+    "weapon:plasma-accelerator": {
+      "component": {
+        "source": "public/images/centauri-marcanos-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan1609",
+          "scscan1611",
+          "scscan1613",
+          "scscan1615..1637"
+        ],
+        "viewBox": [
+          286.275,
+          189.275,
+          44.2,
+          39.7
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-marcanos-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan1669..1678"
+        ],
+        "viewBox": [
+          21.8492,
+          741.654,
+          15.0551,
+          13.57
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-marcanos-v2-2e-sf-live.svg",
+        "elements": [
+          "scscan1950..1977"
+        ],
+        "viewBox": [
+          501.78,
+          79.28,
+          90.44,
+          95.44
+        ]
+      },
+      "label": "Plasma Accel.",
+      "sourceComponentId": "component-centauri-marcanos-v2-2e-sf-w-01",
+      "weaponRecordSha256": "b91b925c6626f91b8dd76a3e3c1c27bf6eebd5c39127728a2e149d3e76244848",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri marcanos civilian base",
+        "page": 1,
+        "pdfSha256": "6a449d0d1f1d159ef255e035f9a13eee8dce87bb829ad81c83dfdd0cb8e3a548",
+        "paths": 26,
+        "cells": 10
+      },
+      "reviewSha256": "59d0a85fe9ba8ebb5720d4d5edc4443c792b5d6f1c53db1869575d4c4ba091e5"
+    },
+    "weapon:plasma-stream": {
+      "component": {
+        "source": "public/images/mograth-churio-live.svg",
+        "elements": [
+          "scscan719..738"
+        ],
+        "viewBox": [
+          289.525,
+          254.833,
+          44.2,
+          46.1421
+        ]
+      },
+      "icon": {
+        "source": "public/images/mograth-churio-live.svg",
+        "elements": [
+          "scscan809..810"
+        ],
+        "viewBox": [
+          21.9269,
+          707.769,
+          15.0551,
+          15.6959
+        ]
+      },
+      "card": {
+        "source": "public/images/mograth-churio-live.svg",
+        "elements": [
+          "scscan865..884"
+        ],
+        "viewBox": [
+          503.48,
+          79.28,
+          90.44,
+          95.44
+        ]
+      },
+      "label": "Plasma Stream",
+      "sourceComponentId": "component-centauri-mograth-churio-plasma-stream",
+      "weaponRecordSha256": "0ac927530213d6401fe5717bdb45cf415fbb0e725392eabd68467f732b2fb19e",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri mograth frigate",
+        "page": 1,
+        "pdfSha256": "432e42bdf68fe67a2e245842670a647fb27f8fecedfb50bcfc72cecff1c73ba8",
+        "paths": 20,
+        "cells": 9
+      },
+      "reviewSha256": "20b704a12412d1ec6c9f14f0d0eb5538be74f0a237cbef924212a803b680a14a"
+    },
+    "weapon:pulsar-mine": {
+      "component": {
+        "source": "public/images/narn-gkarith-live.svg",
+        "elements": [
+          "scscan1459..1472"
+        ],
+        "viewBox": [
+          286.025,
+          727.525,
+          44.2,
+          52.9191
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-gkarith-live.svg",
+        "elements": [
+          "scscan1457..1458"
+        ],
+        "viewBox": [
+          23.3474,
+          756.038,
+          15.0549,
+          17.9324
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-gkarith-live.svg",
+        "elements": [
+          "scscan1773..1789"
+        ],
+        "viewBox": [
+          501.68,
+          79.18,
+          90.44,
+          73.04
+        ]
+      },
+      "label": "Pulsar Mine",
+      "sourceComponentId": "component-narn-gkarith-v2-2e-sf-w-02",
+      "weaponRecordSha256": "6e6fd2d12d2220ba9e1735aaec47c9f3840b0240a42d8fb42c4cc6d8d2e8ce9c",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn g'karith patrol cruiser",
+        "page": 1,
+        "pdfSha256": "8398e611dbc858141b0e77a0a41f1562df907221ed038f14ac565026f4561bd4",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "d4a65eaaa1665d57276c95916a89deb85a0e5aea60562683f355116260a393fd"
+    },
+    "weapon:railgun": {
+      "component": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan851..870"
+        ],
+        "viewBox": [
+          72.9947,
+          358.025,
+          53.7303,
+          30.7
+        ]
+      },
+      "icon": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan625..626"
+        ],
+        "viewBox": [
+          25.0642,
+          747.351,
+          10.5998,
+          13.7449
+        ]
+      },
+      "card": {
+        "source": "public/images/earth-orion-live.svg",
+        "elements": [
+          "scscan2416..2430"
+        ],
+        "viewBox": [
+          503.48,
+          151.28,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Railgun",
+      "sourceComponentId": "component-earth-orion-v2-2e-sf-w-16",
+      "weaponRecordSha256": "320fcd8082c0d2aadce5b1c1a28695571823db6612ad7bfa3f45dcd335dd158c",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "earth orion",
+        "page": 1,
+        "pdfSha256": "12cd453c4381024f8d10ccbda7c942ecf35377a2704b5139f54d8dcaa2c6615f",
+        "paths": 20,
+        "cells": 9
+      },
+      "reviewSha256": "534d51a64868349418ec87c9540ba04734126aa3b06a54c960e025cd2ec4e6a6"
+    },
+    "weapon:sentinel-point-defence": {
+      "component": {
+        "source": "public/images/centauri-tatros-v3-2e-wcr-live.svg",
+        "elements": [
+          "scscan735..744"
+        ],
+        "viewBox": [
+          217.715,
+          424.019,
+          25.45,
+          30.4051
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-tatros-v3-2e-wcr-live.svg",
+        "elements": [
+          "scscan773..774"
+        ],
+        "viewBox": [
+          30.2265,
+          759.016,
+          8.8694,
+          10.5022
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-tatros-v3-2e-wcr-live.svg",
+        "elements": [
+          "scscan757..766",
+          "scscan770..771"
+        ],
+        "viewBox": [
+          503.98,
+          137.78,
+          90.44,
+          39.24
+        ]
+      },
+      "label": "Sentinel PD",
+      "sourceComponentId": "component-centauri-tatros-v3-2e-wcr-sentinel-4",
+      "weaponRecordSha256": "c641a97bdcf361c24340fd384f16f4965182719860f5f731b4333d374759a35f",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri tatros escort frigate",
+        "page": 1,
+        "pdfSha256": "dfea2711b9a7d8d4750f117f119662f84253f0ca327c9f480edf1cacf43a6f0a",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "ff9e9012984846076e50859f93638ff855993cd3f24e0ab1a89d5d53080e0253"
+    },
+    "weapon:shock-cannon": {
+      "component": {
+        "source": "public/images/shaveen-police-leader-live.svg",
+        "elements": [
+          "scscan776..789",
+          "scscan808..816"
+        ],
+        "viewBox": [
+          298.385,
+          300.967,
+          30.7,
+          51.8253
+        ]
+      },
+      "icon": {
+        "source": "public/images/shaveen-police-leader-live.svg",
+        "elements": [
+          "scscan774..775"
+        ],
+        "viewBox": [
+          27.3793,
+          738.912,
+          10.6,
+          14.4874
+        ]
+      },
+      "card": {
+        "source": "public/images/shaveen-police-leader-live.svg",
+        "elements": [
+          "scscan845..849",
+          "scscan851..865"
+        ],
+        "viewBox": [
+          504.08,
+          172.98,
+          90.44,
+          93.24
+        ]
+      },
+      "label": "Shock Cannon",
+      "sourceComponentId": "component-minbari-shaveen-police-leader-v3-2e-v4-shock-2",
+      "weaponRecordSha256": "ad716e6dca8675a11bf84111af39727306d40a23d2362a605e197cb50f4dd634",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "minbari shaveen police leader",
+        "page": 1,
+        "pdfSha256": "be579a536edcdfc9aa114965507cf5b7ec258785f102b7b65691cb2b917e3024",
+        "paths": 23,
+        "cells": 6
+      },
+      "reviewSha256": "0ff8ddb3f08998f57f9f532681c1111e650bb3776bfa1fa00535cc7c7b51598f"
+    },
+    "weapon:standard-particle-beam": {
+      "component": {
+        "source": "public/images/civilian-freedom-station-live.svg",
+        "elements": [
+          "scscan1250..1259"
+        ],
+        "viewBox": [
+          287.316,
+          206.067,
+          17.2,
+          48.7
+        ]
+      },
+      "icon": {
+        "source": "public/images/civilian-freedom-station-live.svg",
+        "elements": [
+          "scscan1270..1271"
+        ],
+        "viewBox": [
+          27.3066,
+          738.526,
+          6.1448,
+          16.5398
+        ]
+      },
+      "card": {
+        "source": "public/images/civilian-freedom-station-live.svg",
+        "elements": [
+          "scscan1319..1333"
+        ],
+        "viewBox": [
+          503.48,
+          137.78,
+          90.44,
+          59.44
+        ]
+      },
+      "label": "Std Particle Beam",
+      "sourceComponentId": "component-civilian-freedom-station-w-09",
+      "weaponRecordSha256": "3917f4dfaed31f21f28bc858cb22da4a093c4ff843c62e89aeefcf33df54025b",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "Freedom Station",
+        "page": 1,
+        "pdfSha256": "dd96a42ffd8fb8c3567f8c3be7586a6e808e4d1bdfa29c7696ecc766d2150474",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "290b99fc61da4a3a5bb6fe07ed79ab5fac7e408a94b568c2f666894e201aff65"
+    },
+    "weapon:tactical-laser": {
+      "component": {
+        "source": "public/images/centauri-equata-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan501..503"
+        ],
+        "viewBox": [
+          279.838,
+          185.724,
+          28.45,
+          42.2141
+        ]
+      },
+      "icon": {
+        "source": "public/images/centauri-equata-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan501..503"
+        ],
+        "viewBox": [
+          279.838,
+          185.724,
+          28.45,
+          42.2141
+        ]
+      },
+      "card": {
+        "source": "public/images/centauri-equata-v1-2e-v6-live.svg",
+        "elements": [
+          "scscan495..500"
+        ],
+        "viewBox": [
+          506.78,
+          88.88,
+          85.34,
+          57.44
+        ]
+      },
+      "label": "Tactical Laser",
+      "sourceComponentId": "component-centauri-equata-v1-2e-v6-weapon-1",
+      "weaponRecordSha256": "1bf537efee48c9750e306d1f65e2529668f5882dbb702252331f7fee11492e78",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "centauri equata intruder",
+        "page": 1,
+        "pdfSha256": "e14f9faf1c6cf1ce2abb76dc6ebbbb4c24606279585ef4731b2751452b0844ef",
+        "paths": 3,
+        "cells": 5
+      },
+      "reviewSha256": "674441c6bf7d7311d7f9f7d3a086955379e9ed7d1030e2caedb0afb45d4546f9"
+    },
+    "weapon:twin-array": {
+      "component": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan1074..1087"
+        ],
+        "viewBox": [
+          273.775,
+          178.025,
+          30.7,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan1058..1059"
+        ],
+        "viewBox": [
+          24.1074,
+          666.72,
+          10.5998,
+          12.0849
+        ]
+      },
+      "card": {
+        "source": "public/images/narn-jastat-live.svg",
+        "elements": [
+          "scscan2769..2783"
+        ],
+        "viewBox": [
+          501.78,
+          274.98,
+          90.44,
+          61.04
+        ]
+      },
+      "label": "Twin Array",
+      "sourceComponentId": "component-narn-jastat-v2-2e-sf-w-21",
+      "weaponRecordSha256": "122e1f3ec74dd2ca358900bfa722408c075b2fa5cb7f29820b0d4c15afaa3ca4",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "narn ja'stat starbase",
+        "page": 1,
+        "pdfSha256": "355c407f9797fa1751e991065053c53458e124b93e2878a768a5e56cba071a91",
+        "paths": 14,
+        "cells": 6
+      },
+      "reviewSha256": "ef0aabb428e7828d82faf8ed331e6867981cb7721076551c3a7b8d2196c765b0"
+    },
+    "weapon:vortex-disruptor": {
+      "component": {
+        "source": "public/images/shadow-cruiser-v2-2e-sf-primordial-live.svg",
+        "elements": [
+          "scscan785..794"
+        ],
+        "viewBox": [
+          320.561,
+          438.811,
+          49.5174,
+          37.9135
+        ]
+      },
+      "icon": {
+        "source": "public/images/shadow-cruiser-v2-2e-sf-primordial-live.svg",
+        "elements": [
+          "scscan799..800"
+        ],
+        "viewBox": [
+          19.8062,
+          761.322,
+          16.8096,
+          12.9804
+        ]
+      },
+      "card": {
+        "source": "public/images/shadow-cruiser-v2-2e-sf-primordial-live.svg",
+        "elements": [
+          "scscan997..1013"
+        ],
+        "viewBox": [
+          505.78,
+          175.98,
+          90.44,
+          75.24
+        ]
+      },
+      "label": "Vortex Disruptor",
+      "sourceComponentId": "component-shadow-cruiser-v2-2e-sf-primordial-vortex",
+      "weaponRecordSha256": "94708dc355c7319466abb282968df3cb2cdf117cfbeae43abf646fa723182ab0",
+      "cardStatus": "approved",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "shadow cruiser",
+        "page": 1,
+        "pdfSha256": "86ae9bec7c12802ec61aeeb85f0ace54634d14ed764f0664db3c966b46649343",
+        "paths": 10,
+        "cells": 4
+      },
+      "reviewSha256": "fae6de2feab084df10c0cd815db29095d433544810b55b88f534fca1da2fa8dc"
+    },
+    "kind:em-shield": {
+      "component": {
+        "source": "public/images/vorlon-destroyer-escort-live.svg",
+        "elements": [
+          "scscan1250..1266"
+        ],
+        "viewBox": [
+          230.501,
+          290.525,
+          40.7194,
+          35.2
+        ]
+      },
+      "icon": {
+        "source": "public/images/vorlon-destroyer-escort-live.svg",
+        "elements": [
+          "scscan1267..1270"
+        ],
+        "viewBox": [
+          23.4975,
+          758.887,
+          13.9124,
+          12.08817
+        ]
+      },
+      "label": "EM Shield",
+      "sourceComponentId": "component-vorlon-destroyer-escort-v2-2e-sf-shield-forward-port",
+      "gridReview": {
+        "status": "verified",
+        "sheet": "vorlon destroyer escort",
+        "page": 1,
+        "pdfSha256": "219f4866517f5b7d7d019815493321606ddd23d79fcb2de36c09c72fe806b785",
+        "paths": 16,
+        "cells": 6
+      },
+      "reviewSha256": "728bdb4d88570659aceec111278e80b5834fa10e93da788717a6ef3f805cab39"
+    }
+  },
+  "legacyAliases": {
+    "forward-structure": "component-confederation-constellation-v1-2e-st-forward-structure",
+    "primary-structure": "component-confederation-constellation-v1-2e-st-primary-structure",
+    "aft-structure": "component-confederation-constellation-v1-2e-st-aft-structure",
+    "hangar": "component-confederation-constellation-v1-2e-st-hangar",
+    "sensors": "component-confederation-constellation-v1-2e-st-sensors",
+    "command-control": "component-confederation-constellation-v1-2e-st-command",
+    "shield-generator": "component-confederation-constellation-v1-2e-st-regen-generator",
+    "impulse-engine": "component-confederation-constellation-v1-2e-st-engine",
+    "jump-engine": "component-confederation-constellation-v1-2e-st-jump-aft-centre",
+    "reactor": "component-confederation-constellation-v1-2e-st-reactor",
+    "tractor": "component-confederation-constellation-v1-2e-st-tractor",
+    "warp-engine": "component-confederation-constellation-v1-2e-st-warp-1",
+    "thruster": "component-confederation-constellation-v1-2e-st-aft-thrust-1",
+    "regenerator": "component-confederation-constellation-v1-2e-st-regen-0",
+    "em-gravitic-shield": "component-confederation-constellation-v1-2e-st-hybrid-0",
+    "phaser-mount": "component-confederation-constellation-v1-2e-st-phaser-0",
+    "interceptor-mount": "component-confederation-constellation-v1-2e-st-interceptor-0",
+    "photon-torpedo-mount": "component-confederation-constellation-v1-2e-st-photon-forward"
+  },
+  "linksSha256": "1a52aa35fb8df10ea337b42472dda87f7bd2cce37f891cf68bb63335ae52fda5"
+}

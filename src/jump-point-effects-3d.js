@@ -68,10 +68,10 @@ const fragmentShader=`
   #include <colorspace_fragment>
  }`;
 export function createJumpPointAnimator(scene,render,{now=()=>performance.now(),schedule=cb=>requestAnimationFrame(cb),cancel=id=>cancelAnimationFrame(id),reducedMotion=()=>typeof window!=='undefined'&&(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false),loadTexture=()=>createJumpSpiralTexture()}={}){
- const geometry=jumpFunnelGeometry(),entryGeometry=new THREE.ConeGeometry(2,6,3),entryMaterial=new THREE.MeshBasicMaterial({color:0xffd98a}),entries=new Map();let alive=true,frame=null,texture;
+ const geometry=jumpFunnelGeometry(),entryGeometry=new THREE.ConeGeometry(2,6,3),entryMaterial=new THREE.MeshBasicMaterial({color:0xffd98a}),entries=new Map(),fixedGates=new WeakMap();let alive=true,frame=null,texture;
  const redraw=()=>{if(alive)render();};texture=loadTexture(redraw);texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;texture.colorSpace=THREE.NoColorSpace;
  function apply(entry,t){const sample=entry.visual.sample(t,reducedMotion());entry.body.scale.setScalar(sample.scale);entry.body.visible=sample.opacity>0;const u=entry.body.material.uniforms;u.time.value=sample.time;u.opacity.value=sample.opacity;u.ignition.value=sample.ignition;entry.body.material.uniforms.exitVortex.value=entry.colour==='blue'?1:0;entry.group.userData.jumpVisualState=entry.retired||sample.closing?'closing':entry.visual.status;return sample;}
- function release(entry){scene.remove(entry.group);entry.group.userData.jumpVisualFinished=true;entry.body.material.dispose();entries.delete(entry.group);}
+ function release(entry){entry.group.removeFromParent();entry.group.userData.jumpVisualFinished=true;entry.body.material.dispose();entries.delete(entry.group);}
  function tick(){frame=null;if(!alive)return;const t=now();for(const entry of [...entries.values()])if(apply(entry,t).finished)release(entry);render();if([...entries.values()].some(e=>e.retired||e.visual.arrivalComplete||!reducedMotion()))frame=schedule(tick);}
  function wake(){if(alive&&frame===null)frame=schedule(tick);}
  function create(point){
@@ -83,7 +83,34 @@ export function createJumpPointAnimator(scene,render,{now=()=>performance.now(),
  }
  function sync(group,point){const e=entries.get(group);if(!e)return;e.visual.sync(point,now());apply(e,now());wake();}
  function retire(group){const e=entries.get(group);if(!e)return;e.retired=true;e.visual.close(now());wake();}
+ // The fixed gate's physical struts are rendered separately. Reuse the same
+ // funnel and clock in the plane between them, without the entry arrow.
+ function syncFixedGate(parent,point){
+  let group=fixedGates.get(parent);
+  const active=point.status==='open'||point.status==='forming';
+  if(!active){
+   if(group){retire(group);fixedGates.delete(parent);}
+   return;
+  }
+  if(!group){
+   group=create({...point,status:'forming'});
+   group.children[1].visible=false;
+   group.children[0].position.y=0;
+   group.rotation.x=-Math.PI/2;
+   group.scale.set(.96,.85,.3);
+   group.position.y=1.5;
+   parent.add(group);fixedGates.set(parent,group);
+  }
+  sync(group,point);
+ }
+ function removeFixedGate(parent){
+  const group=fixedGates.get(parent);
+  if(!group)return;
+  const entry=entries.get(group);
+  if(entry)release(entry);
+  fixedGates.delete(parent);
+ }
  const motionQuery=typeof window!=='undefined'?window.matchMedia?.('(prefers-reduced-motion: reduce)'):null;motionQuery?.addEventListener?.('change',wake);
  function dispose(){motionQuery?.removeEventListener?.('change',wake);alive=false;if(frame!==null)cancel(frame);frame=null;for(const e of [...entries.values()])release(e);geometry.dispose();entryGeometry.dispose();entryMaterial.dispose();texture.dispose();}
- return {create,sync,retire,dispose,snapshot:()=>[...entries.values()].map(e=>({id:e.group.userData.shipId,status:e.group.userData.jumpVisualState,colour:e.colour,scale:e.body.scale.x,time:e.body.material.uniforms.time.value,materialId:e.body.material.uuid,textureLoaded:!!texture.image,triangles:geometry.index.count/3,textureId:texture.uuid,textureKind:texture.isDataTexture?'continuous-spiral':'injected'})),get size(){return entries.size;}};
+ return {create,sync,retire,syncFixedGate,removeFixedGate,dispose,snapshot:()=>[...entries.values()].map(e=>({id:e.group.userData.shipId,status:e.group.userData.jumpVisualState,colour:e.colour,scale:e.body.scale.x,time:e.body.material.uniforms.time.value,materialId:e.body.material.uuid,textureLoaded:!!texture.image,triangles:geometry.index.count/3,textureId:texture.uuid,textureKind:texture.isDataTexture?'continuous-spiral':'injected'})),get size(){return entries.size;}};
 }

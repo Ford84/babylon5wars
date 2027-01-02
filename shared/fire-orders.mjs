@@ -1,3 +1,4 @@
+import {isBlastWeapon,blastAmmoTypes} from './freedom-refit-weapon-rules.mjs';
 import {isStarbase} from './starbase-rules.mjs';
 import {massDriverResearchMount,massDriverResearchTarget,massDriverResearchTerrain,massDriverDarkMatterHexes} from './specialist-warfare.mjs';
 import {isSlicer,isFullSlicer,isHeavyStandardPiercing} from './shadow-stage6-weapons.mjs';
@@ -118,6 +119,10 @@ export function validateFireDeclaration({playerId,ships,fire,turn,ewSnapshot,eli
    if(shot.chargeTurns==null&&shot.rateOfFireTurns==null)throw new RangeError('Choose a charge interval / rate of fire');
    firingInterval(weapon,shot);
   }else if(shot.chargeTurns!==undefined||shot.rateOfFireTurns!==undefined)throw new RangeError('Weapon has no variable firing interval');
+  if(isBlastWeapon(card.id)){
+   const ammoType=shot.ammoType??'basic',ammo=ship.private_state?.trial?.weaponReadiness?.[mount.id]?.[shot.gun]?.ammo;
+   if(!blastAmmoTypes(card.id).includes(ammoType)||!Number.isInteger(ammo?.[ammoType])||ammo[ammoType]<=0)throw new RangeError('Selected blast ammunition unavailable');
+  }else if(shot.ammoType!==undefined)throw new RangeError('Ammunition selection requires a blast cannon');
   out.push({...shot,mode});
  }
  const orders=new Map();
@@ -151,6 +156,14 @@ export function validateDefensiveAssignment({playerId,ships,declarations,assignm
   if(!weapon||weapon.intercept===null)throw new RangeError('Gun cannot intercept');
   const defenderHull=hullProfile(byId.get(a.shipId)?.public_state?.libraryId),prongs=defender.vorlon?.mountIds??[mount.id];
   if(!prongs.every(id=>canProtectShot({defender:byId.get(a.shipId),source:byId.get(attack.shipId),shot:attack,units:ships,mount:defenderHull.weaponMounts.find(m=>m.id===id),directions})))throw new RangeError('Incoming attacker outside defensive firing arc or friendly protection geometry');
+  if(weapon.id==='flak-cannon'&&attack.targetId!==a.shipId&&String(attack.fighter?attack.weaponCategory:attackingHull?.weapons.find(w=>w.id===attackingMount?.weaponId)?.class).toLowerCase()==='laser')throw new RangeError('Flak cannot protect friendly units against lasers');
+  if(isBlastWeapon(weapon.id)){
+   const ammoType=defender.ammoType??'basic',ammo=byId.get(a.shipId)?.private_state?.trial?.weaponReadiness?.[a.mountId]?.[a.gun]?.ammo;
+   if(a.ammoType!==undefined&&a.ammoType!==ammoType)throw new RangeError('Defensive ammunition must match reserved ammunition');
+   if(!blastAmmoTypes(weapon.id).includes(ammoType)||!Number.isInteger(ammo?.[ammoType])||ammo[ammoType]<=0)throw new RangeError('Selected defensive blast ammunition unavailable');
+   used.add(key);out.push({...a,ammoType});continue;
+  }
+  if(a.ammoType!==undefined)throw new RangeError('Ammunition selection requires a blast cannon');
   used.add(key);out.push({...a});
  }
  return {assignments:out};
