@@ -21,6 +21,6 @@ function Fixture(){
   next.regenerativeShields.strength.port=23;
   return next;
  })}>Update live condition</button>
- <ShipSystems ship={ship} onClose={()=>{}} windowed/></>;
+ <ShipSystems ship={ship} turn={1} onClose={()=>{}} windowed/></>;
 }
 createRoot(document.getElementById('root')).render(<Fixture/>);
