@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import '../../src/style.css';
 import ShipSystems from '../../src/ShipSystems.jsx';
 import hull from '../../shared/ships/confederation/confederation-constellation-v1-2e-st.mjs';
 import {newCondition} from '../../shared/ship-condition.mjs';
