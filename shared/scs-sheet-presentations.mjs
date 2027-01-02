@@ -1,3 +1,4 @@
+import {WAR_PREVIEW} from './war-preview.mjs';
 // Presentation coordinates for source-preserving SCS sheets.
 // Reviewed source records remain in their original coordinate system.
 import approved from './scs-preserved-presentations.json' with {type:'json'};
@@ -19,7 +20,16 @@ function tracks(value,transform){
  }
  return value;
 }
-export const preservedSheetPaths=new Set([migrated,...Object.values(approved.sheets).map(p=>p.sheet)]);
+export const preservedSheetPaths=new Set([migrated,WAR_PREVIEW.scsImage,...Object.values(approved.sheets).map(p=>p.sheet)]);
+// Resolve the same artwork in the viewer and in asset validation. Preserved
+// sheets already contain the live geometry and do not have a separate twin.
+export function scsArtworkUrl(source){
+ if(preservedSheetPaths.has(source))return source;
+ if(typeof source!=='string'||!/^\/images\/[a-z0-9-]+-schematic\.svg$/.test(source))return null;
+ const url=source==='/images/civilian-freedom-station-2258-schematic.svg'
+  ?'/images/civilian-freedom-station-2258-live.svg':source.replace(/-v\d+-schematic\.svg$/,'-live.svg');
+ return url===source?null:url;
+}
 // Released artwork has its own coordinate space. Resolve it at display time
 // so catalogue records, combat rules and source comparisons stay unchanged.
 export function preservedPresentation(hull){

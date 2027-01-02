@@ -1,7 +1,7 @@
 import React,{useEffect,useState,useRef,startTransition} from 'react';
 import {hideScsPositionedWhitespace} from './scs-positioned-text.mjs';
 import {scsFontSubstitution} from './scs-font-substitutions.mjs';
-import {preservedSheetPaths as preservedSheets} from '../shared/scs-sheet-presentations.mjs';
+import {preservedSheetPaths as preservedSheets,scsArtworkUrl} from '../shared/scs-sheet-presentations.mjs';
 
 // Only trusted, same-origin generated SCS assets are accepted.
 export default function ScsArtwork({source}){
@@ -9,9 +9,8 @@ export default function ScsArtwork({source}){
  useEffect(()=>{
   let active=true;const ownerDocument=artworkRef.current?.ownerDocument??document;
   const controller=new AbortController();
-  if(!preservedSheets.has(source)&&!/^\/images\/[a-z0-9-]+-schematic\.svg$/.test(source))return;
-  const url=preservedSheets.has(source)?source:source==='/images/civilian-freedom-station-2258-schematic.svg'?'/images/civilian-freedom-station-2258-live.svg':source.replace(/-v\d+-schematic\.svg$/,'-live.svg');
-  if(url===source&&!preservedSheets.has(source))return;
+  const url=scsArtworkUrl(source);
+  if(!url)return;
   (async()=>{
    try{
     const response=await fetch(url,{signal:controller.signal});

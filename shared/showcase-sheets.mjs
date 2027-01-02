@@ -1,3 +1,4 @@
+import {WAR_PREVIEW} from './war-preview.mjs';
 import {PESTILENCE_PREVIEW} from './pestilence-preview.mjs';
 import {hullProfile} from './hull-registry.mjs';
 import {historicalReactorRefitNote} from './historical-reactor-refits.mjs';
@@ -28,6 +29,7 @@ const minbariReferences = {
 const fighterIds=Object.fromEntries(Object.entries(FIGHTER_MODELS).map(([id,m])=>[m.id,id]));
 export function showcaseSheet(model){
  if(!model)return null;
+ if(model.id===WAR_PREVIEW.id)return {kind:'hull-reference',id:model.id,label:WAR_PREVIEW.label,url:WAR_PREVIEW.scsImage,button:'Preview War SCS',note:WAR_PREVIEW.previewNote};
  if(model.id===PESTILENCE_PREVIEW.id)return {kind:'hull-reference',id:model.id,label:model.label??PESTILENCE_PREVIEW.label,url:PESTILENCE_PREVIEW.scsImage,button:'Preview Pestilence SCS',note:'Custom Pestilence control sheet · Raider conversion · preview only.'};
  const id=Object.hasOwn(aliases,model.id)?aliases[model.id]:model.id;
  const hull=hullProfile(id);
