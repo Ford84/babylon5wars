@@ -17,6 +17,25 @@
       ],
       "fields": {},
       "customIconId": "hybrid-shield-icon"
+    },
+    {
+      "id": "custom-card-twin-linked-heavy-particle-cannon",
+      "kind": "weapon-card",
+      "label": "Twin-linked Heavy Particle Cannon",
+      "weaponId": "twin-linked-heavy-particle-cannon",
+      "status": "custom-derived",
+      "matchBasis": "custom-derived",
+      "file": "custom-artwork/twin-linked-heavy-particle-cannon-card.svg",
+      "sha256": "9cd9d2b953c17dac72adb967d37812ff2764ddf606eabb5325e1c4994371e3ef",
+      "viewBox": [
+        0,
+        0,
+        104,
+        78
+      ],
+      "fields": {},
+      "iconId": "twin-linked-heavy-particle-cannon-icon",
+      "weaponRecordSha256": "15db96ad43dd3a251a5d329ea74e9836639c3ca649e9762f08c8ce6102dce0cf"
     }
   ],
   "icons": {
@@ -89,10 +108,24 @@
       "fields": {},
       "status": "provisional",
       "sourceNote": "Nebula Heavy Phaser legend; PDF SHA256 9cc146679d650e364c651f942dfb9fee8b5307faab19c81d01e0501b938dcf4c; XVIII added inside base"
+    },
+    "twin-linked-heavy-particle-cannon-icon": {
+      "file": "custom-artwork/twin-linked-heavy-particle-cannon-icon.svg",
+      "sha256": "0a84e71206f3b211eca176390af2c02c1da4f33b54b4ffb8a47d51e49163ffe9",
+      "viewBox": [
+        0,
+        0,
+        25,
+        24
+      ],
+      "fields": {},
+      "status": "custom-derived",
+      "sourceNote": "Two linked copies of the Warlock Heavy Particle Cannon key icon."
     }
   },
   "componentIcons": {
-    "weapon:confederation-mk-xviii-phaser": "heavy-phaser-xviii"
+    "weapon:confederation-mk-xviii-phaser": "heavy-phaser-xviii",
+    "weapon:twin-linked-heavy-particle-cannon": "twin-linked-heavy-particle-cannon-icon"
   },
   "notes": "User-approved hybrid layout. Phaser numerals are visual identifiers for the three listed profiles.",
   "sourceComponentIcons": {

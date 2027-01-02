@@ -24,7 +24,7 @@ code{overflow-wrap:anywhere}#command{display:block;white-space:pre-wrap;backgrou
 <main>
 <aside>
 <input id="query" placeholder="Search weapon, component, hull or ID" aria-label="Search catalogue">
-<select id="kind" aria-label="Artwork type"><option value="">All artwork</option><option value="weapon-card">Weapon cards</option><option value="ship-component">Ship components</option><option value="weapon-arc">Weapon arcs</option></select>
+<select id="kind" aria-label="Artwork type"><option value="">All artwork</option><option value="weapon-card">Weapon cards</option><option value="weapon-icon">Weapon icons</option><option value="ship-component">Ship components</option><option value="weapon-arc">Weapon arcs</option></select>
 <label><input type="checkbox" id="instances" style="width:auto"> Include historical source entries</label>
 <small id="count"></small><div id="results"></div><button id="more">Show more</button>
 </aside>
@@ -48,8 +48,10 @@ const $=id=>document.getElementById(id);
 const sharedCards=new Map(SCS_SHARED.filter(e=>e.kind==='weapon-card').map(e=>[e.weaponId,e]));
 for(const e of SCS_SHARED) SCS_CRITICAL_LINKS.components[e.id]=[e.tableId,e.weaponId];
 const sources=SCS_CATALOGUE.filter(e=>e.status!=='generated-from-record');
+const customIcons=new Map(sources.filter(e=>e.kind==='weapon-icon').map(e=>[e.id,e]));
 const rejectedGrids=new Set(SCS_REJECTED_GRIDS);
 for(const e of sources) {
+ if(e.iconId && customIcons.has(e.iconId)) e.icon=customIcons.get(e.iconId);
  if(rejectedGrids.has(e.id)){
   e.grid={status:'held-reconstructed'};
   e.status=e.grid.status;
@@ -62,7 +64,7 @@ let matches=[],limit=100;
 function render(){
  const words=$('query').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
  const kind=$('kind').value;
- const catalogue=SCS_SHARED.concat(sources.filter(e=>e.kind==="weapon-arc"||$("instances").checked));
+ const catalogue=SCS_SHARED.concat(sources.filter(e=>e.kind==="weapon-arc"||e.status==="custom-derived"||$("instances").checked));
  matches=catalogue.filter(e=>(!kind||e.kind===kind)&&words.every(w=>
    [e.id,e.label,e.weaponId,e.source].join(' ').toLowerCase().includes(w)));
  $('results').replaceChildren();
@@ -90,12 +92,12 @@ function showCritical(e){
 function select(e,icon=false){
  const key=$('key-view');
  key.hidden=!e.icon;
- key.textContent=icon?'View component':'View key icon';
+ key.textContent=icon?(e.kind==='weapon-card'?'View card':'View component'):'View key icon';
  key.onclick=()=>select(e,!icon);
  showCritical(e);
  $('title').textContent=e.label;
  $('detail').textContent=e.id+' · '+e.status+' · '+e.source;
- const [x,y,w,h]=icon?e.icon.crop:e.crop,[sw,sh]=e.size;
+ const [x,y,w,h]=icon?e.icon.crop:e.crop,[sw,sh]=icon?(e.icon.size||e.size):e.size;
  const scale=Math.min(5,560/w,580/h);
  const stage=$('stage'),img=$('art');
  stage.hidden=false;stage.style.width=w*scale+'px';stage.style.height=h*scale+'px';
@@ -106,6 +108,8 @@ function select(e,icon=false){
   :e.grid?.status==='held-reconstructed'
   ?'Placement blocked. This custom damage grid was reconstructed.'+
    (e.status==='missing-printed-icon'?' The card also lacks a printed weapon icon.':'')
+  :e.status==='custom-derived'
+  ?'Custom linked variant. The weapon profile is staged pending linked-raking combat support.'
   :e.status==='missing-printed-icon'
   ?'Automatic placement is blocked. The original card has no weapon icon.'
   :'Source-region preview. Check labels, adjacent artwork and damage geometry before inserting.';

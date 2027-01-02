@@ -151,3 +151,21 @@ Import completed sheets through the [ship import guide](ship-import-guide.md). A
 ## Sheet templates
 
 Start new layouts with the [standard sheet template](scs-sheet-templates.md). The composer supports named regions, editable ship fields and automatic weapon-card placement.
+## Custom twin-linked Heavy Particle Cannon
+
+The custom profile links two Heavy Particle Cannon guns. It uses one hit roll
+and a shared hit location, with separate raking volleys and armour resolution.
+The parent card supplies range, fire control and recharge. Power is assumed
+to be twice the parent rating. This is a custom interpretation, not a printed
+AoG weapon card.
+
+The [icon](../assets/scs-catalogue/custom-artwork/twin-linked-heavy-particle-cannon-icon.svg)
+reuses two Warlock source key vectors. The
+[card](../assets/scs-catalogue/custom-artwork/twin-linked-heavy-particle-cannon-card.svg)
+uses the source frame and bundled City lettering. Rebuild both with
+`python3 scripts/scs-catalogue/build-twin-linked-heavy-particle.py` and
+review the artwork and record digests in `custom-artwork.json` after changes.
+
+The profile is staged in the weapon catalogue. Ship fire remains disabled
+until linked raking resolution is implemented and tested. A ship-specific
+damage grid and mount arc must be supplied when placing the system.
