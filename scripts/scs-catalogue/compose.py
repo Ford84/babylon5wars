@@ -442,6 +442,9 @@ def card_area(plan,root):
             if len(values)!=4:raise ValueError("Invalid weapon card area marker")
             area=dict(zip(("x","y","width","height"),values))
             area["gap"]=float(markers[0].get("data-weapon-card-gap","0"))
+            # Keep the pinned standard shell unchanged for historical rebuilds.
+            # New automatic card placements share the source frame edges.
+            if root.get("data-template-id")=="standard-ship":area["gap"]=0
         elif list(map(float,root.get("viewBox","").replace(","," ").split()))==[0,0,612,792]:
             area={"x":505.5,"y":76.8,"width":91,"height":700,"gap":0}
         else:

@@ -105,4 +105,4 @@
 <path transform="matrix(1,0,0,-1,0,793)" stroke-width=".75" stroke-linecap="butt" stroke-miterlimit="4" stroke-linejoin="miter" fill="none" stroke="#231f20" d="M101.25 15.75V205.873H15.75V15.75H101.25Z" id="scscan1491" />
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="10.125" font-family="City" font-weight="500" id="scscan1580"><tspan y="-196.873" x="18 20.743876 25.806376 31.294127 37.622255 40.366128 46.269 51.54413 56.60663 62.09438 67.58213 73.910259 76.65413 81.92925 84.67313 90.16087">ICON RECOGNITION</tspan></text>
 <text fill="#231f20" xml:space="preserve" transform="matrix(1 0 -0 1 0 793)" font-size="7" font-family="City" font-weight="500" id="scscan1603" data-slot="versionLabel"><tspan y="-760.4998" x="218.25" /></text>
-</g></g><g data-weapon-card-area="505.5 78.5 91 700" data-weapon-card-gap="0" /></svg>
+</g></g><g data-weapon-card-area="505.5 78.5 91 700" data-weapon-card-gap="3" /></svg>

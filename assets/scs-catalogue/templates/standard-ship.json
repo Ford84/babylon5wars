@@ -12,7 +12,7 @@
     "sha256": "2df57a46c00884a8c1a8fc2328140ff04e00e5f423b56c75a5df32636b7e755f"
   },
   "shell": "standard-ship.svg",
-  "shellSha256": "c1586d7ee24d10e4c3fc55d7ade042bec159299bce79b5d23a005288201dc433",
+  "shellSha256": "4e85da87604333b3a5a884aa44ab2c13307bc1261fddff6939ff31bd2019d9f9",
   "staticElements": [
     "scscan3",
     "scscan4",
@@ -132,7 +132,7 @@
         91,
         700
       ],
-      "gap": 0
+      "gap": 3
     },
     "legend": {
       "bounds": [
