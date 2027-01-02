@@ -12,6 +12,10 @@ on:
       - 'shared/scs-sheet-presentations.mjs'
       - 'public/images/confederation-constellation*'
       - 'scripts/scs-catalogue/**'
+      - 'scripts/confederation-constellation-review.mjs'
+      - 'scripts/ship-capability-report.mjs'
+      - 'shared/confederation-constellation-test.mjs'
+      - 'shared/ships/confederation/**'
       - 'scripts/constellation-migration-visual.mjs'
       - 'tests/fixtures/confederation-migration*'
       - 'tests/confederation-constellation*'
@@ -40,6 +44,7 @@ jobs:
       - run: python3 scripts/scs-catalogue/migrate-confederation-constellation.py verify
       - run: python3 -m unittest discover -s tests -p 'test_confederation*.py'
       - run: node --test tests/confederation-constellation-presentation.test.mjs tests/confederation-constellation-source-variant.test.mjs tests/confederation-constellation-variant-compatibility.test.mjs tests/scs-constellation-reference.test.mjs tests/scs-vector-catalogue.test.mjs
+      - run: node --test tests/confederation-constellation-runtime.test.mjs tests/confederation-constellation-registration.test.mjs tests/confederation-constellation-propulsion.test.mjs tests/confederation-constellation-shields.test.mjs tests/confederation-constellation-weapons.test.mjs tests/confederation-constellation-battle.test.mjs
       - run: npm run build
       - run: node scripts/constellation-migration-visual.mjs
       - uses: actions/upload-artifact@v4
