@@ -726,6 +726,7 @@
     "basic-fighter-missile": "weapon-basic",
     "light-ballistic-torpedo": "weapon-basic",
     "light-ion-torpedo": "weapon-basic",
-    "federation-photon-torpedo": "weapon-basic"
+    "federation-photon-torpedo": "weapon-basic",
+    "twin-linked-heavy-particle-cannon": "weapon-basic"
   }
 }

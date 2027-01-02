@@ -20,6 +20,8 @@ test('custom linked profile preserves the parent statistics and separates volley
   assert.equal(twin.powerRequired, 2 * base.powerRequired);
   assert.equal(twin.verification.registeredForShipFire, false);
   assert.deepEqual(JSON.parse(read('weapon-records.json'))[twin.id], twin);
+  const critical = JSON.parse(read('critical-links.json')).byWeapon;
+  assert.equal(critical[twin.id], critical[base.id]);
 });
 
 test('linked icon and card are bound to vector artwork in the catalogue', () => {
